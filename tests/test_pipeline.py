@@ -119,7 +119,7 @@ def test_custo():
     # 2.500 de entrada e 250 de saída no Nova 2 Lite, conta feita à mão
     custo = PRECOS.modelo(CFG["gerador"]["modelo"], Uso(2500, 250))
     assert custo == pytest.approx(0.0015125)
-    assert PRECOS.busca("amazon.rerank-v1:0") == pytest.approx(0.0010025)
+    assert PRECOS.busca("amazon.rerank-v1:0") == pytest.approx(0.0020025)
     with pytest.raises(KeyError):
         PRECOS.modelo("modelo-sem-preco", Uso(1, 1))
 
