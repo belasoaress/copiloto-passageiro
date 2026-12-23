@@ -1,4 +1,6 @@
-# As três configurações comparadas. A muda só o corte; B corta por artigo; C soma o rerank à B.
+# A, B e C são as configurações comparadas. A B corta por artigo e repete norma e capítulo no topo
+# de cada arquivo; a C soma o rerank à B. A B_sem_topo só existe na medição local: separa o efeito
+# do corte do efeito do topo.
 regiao: us-west-2
 gerador:
   modelo: us.amazon.nova-2-lite-v1:0
@@ -16,6 +18,9 @@ configs:
   B_por_artigo:
     kb_env: KB_B_POR_ARTIGO
     corte_local: artigo     # um arquivo por artigo, sem corte
+    top_k: 5
+  B_sem_topo:
+    corte_local: artigo_sem_topo
     top_k: 5
   C_rerank:
     kb_env: KB_B_POR_ARTIGO

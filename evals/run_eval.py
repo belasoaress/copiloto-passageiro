@@ -15,9 +15,11 @@ import os
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import yaml
+from botocore.exceptions import BotoCoreError, ClientError
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
@@ -73,7 +75,8 @@ def avaliar_busca(itens: list[dict], buscador: retrieve.Buscador) -> list[dict]:
     for item in (i for i in itens if i["tipo"] != "recusa"):
         trechos = buscador.buscar(item["pergunta"])
         linhas.append(
-            {"id": item["id"], "categoria": item["categoria"]} | metrics.busca(item, trechos)
+            {"id": item["id"], "categoria": item["categoria"], "split": item["split"]}
+            | metrics.busca(item, trechos)
         )
     return linhas
 
@@ -85,12 +88,17 @@ def rodar_bedrock(
     caixa: Caixa,
     rerank: str | None = None,
     modelo_juiz: generate.ModeloBedrock | None = None,
+    gravar: Callable[[dict], None] = lambda linha: None,
 ) -> tuple[list[dict], bool]:
-    """Devolve as linhas e se terminou. Ao bater no teto, entrega o que já foi medido."""
+    """Devolve as linhas e se terminou. No teto ou em erro da AWS, entrega o que já foi medido.
+
+    `gravar` recebe cada linha assim que ela fica pronta: o que já foi pago não se perde.
+    """
     sistema = generate.PROMPT.read_text(encoding="utf-8")
     prompt_juiz = juiz.PROMPT.read_text(encoding="utf-8")
     linhas: list[dict] = []
     for item in itens:
+        linha = None
         try:
             custo_busca = caixa.precos.busca(rerank)
             caixa.reservar(custo_busca)
@@ -122,9 +130,12 @@ def rodar_bedrock(
                     modelo_juiz, prompt_juiz, juiz.montar(item, resposta.texto, trechos), "juiz"
                 )
                 linha |= {"juiz": juiz.ler_nota(nota), "custo_juiz_usd": custo_juiz}
-        except TetoAtingido as aviso:
-            print(f"PAROU: {aviso}", file=sys.stderr)
+        except (TetoAtingido, ClientError, BotoCoreError) as motivo:
+            print(f"PAROU em {item['id']}: {motivo}", file=sys.stderr)
             return linhas, False
+        finally:
+            if linha:
+                gravar(linha)
     return linhas, True
 
 
@@ -147,6 +158,7 @@ def resumir(itens: list[dict], linhas: list[dict], caixa: Caixa, completo: bool)
             n: sum(x["correcao"] == n for x in notas)
             for n in ("correta", "parcial", "errada", "invalida")
         },
+        "atualidade": metrics.atualidade(itens, linhas) or "não medida",
         "fieis": sum(x["fiel"] is True for x in notas),
         "latencia_ms": {
             nome: {p: metrics.percentil([li[f"{nome}_ms"] for li in linhas], p) for p in (50, 95)}
@@ -183,16 +195,22 @@ def relatorio_local(subset: str, medidas: dict[str, list[dict]]) -> str:
     for nome, medida in medidas.items():
         v = [media([li[m] for li in medida]) for m in BUSCA]
         linhas.append(f"| {nome} | {v[0]:.0%} | {v[1]:.0%} | {v[2]:.0%} | {v[3]:.2f} |")
-    if len(medidas) == 2:
-        (na, a), (nb, b) = medidas.items()
+    (na, a), *outras = medidas.items()
+    for nb, b in outras:
         linhas += ["", f"Diferença {nb} menos {na}, com intervalo de 95% (bootstrap pareado):", ""]
         for m in ("hit1", "hit5", "mrr5"):
             d, lo, hi = metrics.bootstrap_pareado([x[m] for x in a], [x[m] for x in b])
             leitura = "sem diferença clara" if lo <= 0 <= hi else "diferença clara"
             linhas.append(f"- {m}: {d:+.2f} [{lo:+.2f}; {hi:+.2f}], {leitura}")
     for nome, medida in medidas.items():
-        erros = [f"{li['id']} ({li['categoria']})" for li in medida if not li["hit5"]]
-        linhas += ["", f"Sem evidência no top 5, {nome}: {', '.join(erros) or 'nenhuma'}."]
+        falhas = [li for li in medida if not li["hit5"]]
+        # As de teste saem só em número: ver quais falharam convida a ajustar o código por elas.
+        dev = [f"{li['id']} ({li['categoria']})" for li in falhas if li["split"] == "dev"]
+        linhas += [
+            "",
+            f"Sem evidência no top 5, {nome}: {len(falhas)}. "
+            f"Só as de dev por nome: {', '.join(dev) or 'nenhuma'}.",
+        ]
     return "\n".join(linhas) + "\n"
 
 
@@ -239,26 +257,31 @@ def main() -> int:
     caixa_geral = 0.0
     for nome in args.config:
         c = cfg["configs"][nome]
+        if "kb_env" not in c:
+            raise SystemExit(f"{nome} só existe na medição local")
         buscador = retrieve.BuscadorBedrock(agente, os.environ[c["kb_env"]], c, regiao)
         for n in range(1, args.runs + 1):
             caixa = Caixa(precos, args.max_usd - caixa_geral)
-            linhas, completo = rodar_bedrock(
-                itens,
-                buscador,
-                generate.ModeloBedrock(runtime, cfg["gerador"]),
-                caixa,
-                c.get("rerank"),
-                generate.ModeloBedrock(runtime, cfg["juiz"]) if n <= args.juiz_runs else None,
-            )
-            caixa_geral += caixa.total
             quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
             base = RESULTADOS / f"{quando}-{nome}-{args.subset}-r{n}"
+            with base.with_suffix(".jsonl").open("w", encoding="utf-8", buffering=1) as saida:
+                linhas, completo = rodar_bedrock(
+                    itens,
+                    buscador,
+                    generate.ModeloBedrock(runtime, cfg["gerador"]),
+                    caixa,
+                    c.get("rerank"),
+                    generate.ModeloBedrock(runtime, cfg["juiz"]) if n <= args.juiz_runs else None,
+                    lambda li, saida=saida: print(json.dumps(li, ensure_ascii=False), file=saida),
+                )
+            caixa_geral += caixa.total
             resumo = resumir(itens, linhas, caixa, completo)
-            resumo |= {"config": nome, "subset": args.subset, "commit": versao_git()}
-            base.with_suffix(".jsonl").write_text(
-                "".join(json.dumps(li, ensure_ascii=False) + "\n" for li in linhas),
-                encoding="utf-8",
-            )
+            resumo |= {
+                "origem": "Bedrock",
+                "config": nome,
+                "subset": args.subset,
+                "commit": versao_git(),
+            }
             base.with_suffix(".json").write_text(
                 json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8"
             )

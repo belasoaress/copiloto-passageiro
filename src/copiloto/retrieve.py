@@ -52,12 +52,14 @@ def cortar_fixo(
 
 
 def carregar_corpus(pasta_txt: Path, corte: str) -> list[Trecho]:
-    pasta = pasta_txt / {"fixo": "inteiro", "artigo": "artigos"}[corte]
+    pasta = pasta_txt / {"fixo": "inteiro"}.get(corte, "artigos")
     trechos = []
     for arq in sorted(pasta.glob("*.md")):
         meta = json.loads(arq.with_name(arq.name + ".metadata.json").read_text(encoding="utf-8"))
         meta = meta["metadataAttributes"]
         texto = arq.read_text(encoding="utf-8")
+        if corte == "artigo_sem_topo":
+            texto = texto.split("\n\n", 1)[1]
         partes = cortar_fixo(texto) if corte == "fixo" else [texto]
         trechos += [Trecho(p, meta["doc_id"], meta.get("artigo")) for p in partes]
     if not trechos:

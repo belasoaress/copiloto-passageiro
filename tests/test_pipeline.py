@@ -161,6 +161,40 @@ def test_teto_no_meio_guarda_o_que_ja_mediu():
     assert (r["completo"], r["perguntas"]) == (False, 1)
 
 
+def test_erro_da_aws_no_meio_guarda_o_que_ja_mediu():
+    cliente = boto3.client("bedrock-runtime", **FALSO)
+    gravadas = []
+    with Stubber(cliente) as stub:
+        stub.add_response("converse", converse("Sim"))
+        stub.add_client_error("converse", "ThrottlingException", "devagar", 429)
+        linhas, completo = run_eval.rodar_bedrock(
+            [ITEM, ITEM | {"id": "q2"}, ITEM | {"id": "q3"}],
+            BuscadorFalso(),
+            ModeloBedrock(cliente, CFG["gerador"]),
+            run_eval.Caixa(PRECOS, 1.0),
+            gravar=gravadas.append,
+        )
+    assert completo is False
+    assert [li["id"] for li in linhas] == [li["id"] for li in gravadas] == ["q1"]
+
+
+def test_erro_no_juiz_guarda_a_resposta_ja_paga():
+    cliente = boto3.client("bedrock-runtime", **FALSO)
+    gravadas = []
+    with Stubber(cliente) as stub:
+        stub.add_response("converse", converse("Sim"))
+        stub.add_client_error("converse", "ThrottlingException", "devagar", 429)
+        run_eval.rodar_bedrock(
+            [ITEM],
+            BuscadorFalso(),
+            ModeloBedrock(cliente, CFG["gerador"]),
+            run_eval.Caixa(PRECOS, 1.0),
+            modelo_juiz=ModeloBedrock(cliente, CFG["juiz"]),
+            gravar=gravadas.append,
+        )
+    assert [li["resposta"] for li in gravadas] == ["Sim"]
+
+
 def test_recusa_nao_entra_na_media_da_busca():
     item = {
         "id": "q9",
@@ -177,7 +211,18 @@ def test_recusa_nao_entra_na_media_da_busca():
     assert r["recusa"]["recusou_certo"] == 1
 
 
-@pytest.mark.parametrize("texto", ["sem json", '{"correcao":"otima"}', "{quebrado", '{"a":1}'])
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "sem json",
+        '{"correcao":"otima"}',
+        "{quebrado",
+        '{"a":1}',
+        '{"correcao":["correta"],"afirmacoes":[],"regra_vigente":true}',
+        '{"correcao":"correta","afirmacoes":[{"apoiada":"false"}],"regra_vigente":true}',
+        '{"correcao":"correta","afirmacoes":[],"regra_vigente":"true"}',
+    ],
+)
 def test_nota_fora_do_formato_e_invalida(texto):
     cliente = boto3.client("bedrock-runtime", **FALSO)
     with Stubber(cliente) as stub:

@@ -24,3 +24,13 @@ def classificar(resposta: str) -> str:
         if texto.startswith(normalizar(frase)):
             return nome
     return RESPONDEU
+
+
+def texto_alem_da_recusa(resposta: str) -> str:
+    """O que sobra numa recusa depois de tirar a frase fixa e o aviso. Pode ser afirmação solta."""
+    if classificar(resposta) == RESPONDEU:
+        return ""
+    texto = normalizar(resposta)
+    for frase in (RECUSA_1, RECUSA_2, AVISO):
+        texto = texto.replace(normalizar(frase), "")
+    return texto.strip("\"'* ")

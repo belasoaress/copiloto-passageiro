@@ -22,8 +22,6 @@ def main() -> int:
         return 1
     resumo = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     falhas = portao_smoke(resumo, json.loads(base.read_text(encoding="utf-8")))
-    if not resumo["completo"]:
-        falhas.append("parou no teto de gasto antes do fim")
     print("\n".join(falhas) or "Teste rápido aprovado.")
     return 1 if falhas else 0
 

@@ -6,13 +6,18 @@ import random
 import re
 from collections import Counter
 
-from copiloto.recusa import RESPONDEU, classificar
+from copiloto.recusa import RESPONDEU, classificar, texto_alem_da_recusa
 from copiloto.retrieve import Trecho
 from copiloto.texto import normalizar
 
-ARTIGO = re.compile(r"\bart(?:igo|\.)? ?(\d+)(?: ?[ºo°])?(-[a-z]\b)?", re.I)
-CITACAO = re.compile(r"\[(\d+)\]")
-NEGACAO = r"(?<!nao )(?<!nao mais )(?<!nem )"
+# Aplicadas depois de normalizar(): sem acento, minúsculas e hífen simples.
+NUMERO = r"(\d+)(?: ?[o°])?(-[a-z]\b)?"
+ARTIGO = re.compile(rf"\bart(?:igo|\.)? ?{NUMERO}")
+# Só o plural abre lista: em "art. 21, 4 horas", o 4 não é artigo.
+SEPARADOR = r"(?:, ?(?:e )?| e )"
+ARTIGOS = re.compile(rf"\bart(?:igos|s\.?) ?({NUMERO}(?:{SEPARADOR}{NUMERO})*)")
+CITACAO = re.compile(r"\[(\d+(?: ?(?:,|e) ?\d+)*)\]")
+NEGACAO = re.compile(r"\b(?:nao|nem|nunca)\b")
 
 
 def posicoes_evidencia(item: dict, trechos: list[Trecho]) -> list[int | None]:
@@ -49,23 +54,63 @@ def busca(item: dict, trechos: list[Trecho]) -> dict[str, float]:
 
 
 def artigos_citados(resposta: str) -> set[str]:
-    return {f"art{n}{(letra or '').upper()}" for n, letra in ARTIGO.findall(resposta)}
+    texto = normalizar(resposta)
+    achados = ARTIGO.findall(texto)
+    for lista in ARTIGOS.finditer(texto):
+        achados += re.findall(NUMERO, lista[1])
+    return {f"art{n}{letra.upper()}" for n, letra in achados}
 
 
 def cita_certo(item: dict, resposta: str, trechos: list[Trecho]) -> bool:
-    """Cita um [n] que existe, de norma esperada, e o número de um artigo esperado."""
-    numeros = {int(n) for n in CITACAO.findall(resposta)}
-    docs = {trechos[n - 1].doc_id for n in numeros if 1 <= n <= len(trechos)}
-    artigos = {a.split(":")[1] for a in item["artigo_esperado"]}
-    return bool(docs & set(item["doc_esperado"])) and bool(artigos & artigos_citados(resposta))
+    """Escreve um artigo esperado e aponta um [n] que traz esse artigo."""
+    numeros = {int(n) for grupo in CITACAO.findall(resposta) for n in re.findall(r"\d+", grupo)}
+    apontados = [trechos[n - 1] for n in numeros if 1 <= n <= len(trechos)]
+    escritos = artigos_citados(resposta)
+
+    def traz(trecho: Trecho, doc: str, artigo: str, evidencia: str) -> bool:
+        if trecho.doc_id != doc:
+            return False
+        if trecho.artigo:
+            return trecho.artigo == artigo
+        # No corte fixo o trecho não tem artigo, e o meio do artigo pode vir sem o número dele.
+        return artigo in artigos_citados(trecho.texto) or normalizar(evidencia) in normalizar(
+            trecho.texto
+        )
+
+    esperados = zip(item["artigo_esperado"], item["evidencia"], strict=True)
+    return any(
+        artigo in escritos and any(traz(t, doc, artigo, evidencia) for t in apontados)
+        for (doc, artigo), evidencia in ((a.split(":"), e) for a, e in esperados)
+    )
 
 
 def afirma_proibida(item: dict, resposta: str) -> bool:
+    """Alerta para leitura humana: a frase da regra antiga aparece sem negação antes dela.
+
+    É busca de texto. Regra antiga dita com outras palavras passa: quem mede isso é a atualidade.
+    """
     texto = normalizar(resposta)
-    return any(
-        re.search(NEGACAO + re.escape(normalizar(frase)), texto)
-        for frase in item.get("afirmacao_proibida", [])
-    )
+    for frase in item.get("afirmacao_proibida", []):
+        for achado in re.finditer(re.escape(normalizar(frase)), texto):
+            oracao = re.split(r"[.,;:!?]", texto[: achado.start()])[-1]
+            if not NEGACAO.search(oracao):
+                return True
+    return False
+
+
+def atualidade(itens: list[dict], linhas: list[dict]) -> dict | None:
+    """Perguntas sobre regra que mudou em 2026 respondidas com a regra atual. Exige o juiz."""
+    mudou = {i["id"] for i in itens if i["categoria"] == "mudou_2026"}
+    medidas = [li for li in linhas if li["id"] in mudou and "juiz" in li]
+    if not medidas:
+        return None
+    return {
+        "perguntas": len(medidas),
+        "atuais": sum(
+            li["juiz"]["regra_vigente"] is True and not li["afirma_proibida"] for li in medidas
+        ),
+        "notas_invalidas": sum(li["juiz"]["correcao"] == "invalida" for li in medidas),
+    }
 
 
 def recusa(itens: list[dict], respostas: list[str]) -> dict:
@@ -84,6 +129,7 @@ def recusa(itens: list[dict], respostas: list[str]) -> dict:
         "recusa_trocada": soma(lambda e, o: RESPONDEU not in (e, o) and o != e),
         "respondeu_sem_dever": soma(lambda e, o: e != RESPONDEU and o == RESPONDEU),
         "recusa_indevida": soma(lambda e, o: e == RESPONDEU and o != RESPONDEU),
+        "recusa_com_texto_a_mais": sum(bool(texto_alem_da_recusa(r)) for r in respostas),
     }
 
 
@@ -120,14 +166,25 @@ def kappa(humano: list[str], juiz: list[str]) -> float:
 
 def portao_smoke(resumo: dict, base: dict, max_usd: float = 0.50) -> list[str]:
     """Motivos para reprovar o teste rápido do CI. Lista vazia aprova."""
-    falhas = []
+    falhas = [
+        f"a base não serve: {campo} é {base.get(campo)!r} e a rodada tem {resumo.get(campo)!r}"
+        for campo in ("config", "subset", "perguntas")
+        if base.get(campo) != resumo.get(campo)
+    ]
+    if not base.get("completo"):
+        falhas.append("a base é de uma rodada incompleta")
+    if not resumo["completo"]:
+        falhas.append("a rodada parou antes do fim")
     perdidos = base["hits5"] - resumo["hits5"]
     if perdidos >= 3:
         falhas.append(f"perdeu {perdidos} acertos de busca em relação à base")
     if resumo["recusa"]["respondeu_sem_dever"] >= 1:
         falhas.append("respondeu pergunta que devia recusar")
     if resumo["afirmacoes_proibidas"] >= 1:
-        falhas.append("afirmou regra revogada como atual")
+        falhas.append("pode ter afirmado regra revogada como atual: ler a resposta")
+    recusas = resumo["recusa"]["recusa_indevida"] - base["recusa"]["recusa_indevida"]
+    if recusas >= 3:
+        falhas.append(f"recusou {recusas} perguntas a mais que a base")
     if resumo["custo_usd"] > max_usd:
         falhas.append(f"custou US$ {resumo['custo_usd']:.2f}, acima de US$ {max_usd:.2f}")
     return falhas
