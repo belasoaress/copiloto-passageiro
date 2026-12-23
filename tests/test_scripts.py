@@ -120,6 +120,18 @@ def test_conferir_baixa_e_nao_grava(tmp_path, monkeypatch, no_site, codigo):
     assert (tmp_path / "raw" / f"{fonte['doc_id']}.html").read_bytes() == b"a" * 20_000
 
 
+def test_conferir_segue_quando_um_site_cai(monkeypatch, capsys):
+    def baixar(url):
+        raise fetch.FalhaNoDownload(url)
+
+    monkeypatch.setattr(fetch, "baixar", baixar)
+    monkeypatch.setattr("sys.argv", ["fetch.py", "--conferir"])
+    assert fetch.main() == 1
+    saida = capsys.readouterr()
+    assert saida.err.count("NÃO CONFERIDA") == len(fetch.ler_fontes())
+    assert "0 normas conferidas" in saida.out
+
+
 @pytest.mark.parametrize(
     ("nomes", "valor", "motivo"),
     [

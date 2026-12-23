@@ -26,6 +26,10 @@ AGENTE = "copiloto-passageiro/0.1 (projeto de estudo)"
 TAMANHO_MINIMO = 10_000
 
 
+class FalhaNoDownload(RuntimeError):
+    pass
+
+
 def ler_fontes() -> list[dict]:
     return yaml.safe_load((AQUI / "fontes.yaml").read_text(encoding="utf-8"))["fontes"]
 
@@ -53,9 +57,7 @@ def baixar(url: str) -> bytes:
             capture_output=True,
         )
         if saida.returncode:
-            raise SystemExit(
-                f"não deu para baixar {url}: curl saiu com {saida.returncode}"
-            ) from erro
+            raise FalhaNoDownload(f"{url}: curl saiu com {saida.returncode}") from erro
         return saida.stdout
 
 
@@ -76,7 +78,7 @@ def main() -> int:
         ap.error("use --so-manifesto ou --conferir, não os dois")
     RAW.mkdir(exist_ok=True)
     antigo = ler_manifesto()
-    linhas, mudou = [], []
+    linhas, mudou, sem_resposta = [], [], []
     for fonte in ler_fontes():
         doc = fonte["doc_id"]
         destino = RAW / f"{doc}.html"
@@ -84,7 +86,14 @@ def main() -> int:
             conteudo = destino.read_bytes()
         else:
             print(f"baixando {doc}")
-            conteudo = baixar(fonte["url"])
+            try:
+                conteudo = baixar(fonte["url"])
+            except FalhaNoDownload as erro:
+                if not args.conferir:
+                    raise SystemExit(f"não deu para baixar {erro}") from erro
+                print(f"  NÃO CONFERIDA: {erro}", file=sys.stderr)
+                sem_resposta.append(doc)
+                continue
         if len(conteudo) < TAMANHO_MINIMO:
             raise SystemExit(f"{doc}: resposta com {len(conteudo)} bytes, pequena demais")
         sha = hashlib.sha256(conteudo).hexdigest()
@@ -110,8 +119,10 @@ def main() -> int:
         print("Hash diferente do manifesto:", ", ".join(mudou))
         print("Releia a norma antes de rodar a avaliação: a regra pode ter mudado.")
     if args.conferir:
-        print("Conferência terminada:", f"{len(mudou)} de {len(linhas)} normas mudaram")
-        return 1 if mudou else 0
+        print(f"{len(linhas)} normas conferidas, {len(mudou)} mudaram")
+        if sem_resposta:
+            print("Sem resposta do site, tente de novo:", ", ".join(sem_resposta))
+        return 1 if mudou or sem_resposta else 0
     with MANIFESTO.open("w", encoding="utf-8", newline="") as arq:
         w = csv.DictWriter(arq, CAMPOS, lineterminator="\n")
         w.writeheader()
