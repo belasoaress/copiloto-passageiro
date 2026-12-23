@@ -9,6 +9,7 @@ Com Bedrock (gasta crédito; o teto é obrigatório):
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import json
 import os
@@ -30,6 +31,8 @@ from evals import juiz, metrics  # noqa: E402
 GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
 RESULTADOS = RAIZ / "evals/results"
 BUSCA = ["hit1", "hit5", "hit5_completo", "mrr5"]
+COLUNAS = ["run_id", "config", "id", *BUSCA, "hit5_artigo", "cita_certo", "afirma_proibida"]
+COLUNAS += ["correcao", "fiel", "regra_vigente", "busca_ms", "geracao_ms", "custo_usd"]
 
 
 class TetoAtingido(RuntimeError):
@@ -172,6 +175,30 @@ def resumir(itens: list[dict], linhas: list[dict], caixa: Caixa, completo: bool)
     }
 
 
+def gravar_csv(caminho: Path, linhas: list[dict]) -> None:
+    """Uma linha por pergunta, só com números e notas: pode ir para o repositório."""
+    with caminho.open("w", encoding="utf-8", newline="") as arq:
+        w = csv.DictWriter(arq, COLUNAS, extrasaction="ignore", lineterminator="\n")
+        w.writeheader()
+        w.writerows(li | li.get("juiz", {}) for li in linhas)
+
+
+def bases_da_aws(cfg: dict, nomes: list[str]) -> dict[str, str]:
+    """{configuração: id da Knowledge Base}. Confere tudo antes da primeira chamada paga."""
+    bases = {}
+    for nome in nomes:
+        config = cfg["configs"].get(nome)
+        if config is None:
+            raise SystemExit(f"{nome} não existe em configs.yaml")
+        if "kb_env" not in config:
+            raise SystemExit(f"{nome} só existe na medição local")
+        # No GitHub Actions, variável não definida chega como texto vazio.
+        bases[nome] = os.environ.get(config["kb_env"], "").strip()
+        if not bases[nome]:
+            raise SystemExit(f"falta a variável {config['kb_env']}, usada por {nome}")
+    return bases
+
+
 def versao_git() -> str:
     saida = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], cwd=RAIZ, capture_output=True, text=True
@@ -179,7 +206,8 @@ def versao_git() -> str:
     return saida.stdout.strip() or "sem-commit"
 
 
-def relatorio_local(subset: str, medidas: dict[str, list[dict]]) -> str:
+def relatorio_local(subset: str, medidas: dict[str, list[dict]], com_artigo: set[str]) -> str:
+    """`com_artigo`: configurações em que cada trecho sabe de qual artigo veio."""
     n = len(next(iter(medidas.values())))
     linhas = [
         "# Busca local (BM25), sem AWS",
@@ -189,12 +217,15 @@ def relatorio_local(subset: str, medidas: dict[str, list[dict]]) -> str:
         "Estes números medem a busca por palavras no computador. **Não são resultado do Titan nem "
         "do Bedrock.** O gold set ainda é rascunho, sem revisão humana.",
         "",
-        "| Configuração | hit@1 | hit@5 | hit@5 com todas as normas | MRR@5 |",
-        "|---|---|---|---|---|",
+        "| Configuração | hit@1 | hit@5 | hit@5 com todas as normas | MRR@5 | hit@5 por artigo |",
+        "|---|---|---|---|---|---|",
     ]
     for nome, medida in medidas.items():
         v = [media([li[m] for li in medida]) for m in BUSCA]
-        linhas.append(f"| {nome} | {v[0]:.0%} | {v[1]:.0%} | {v[2]:.0%} | {v[3]:.2f} |")
+        artigo = "não se aplica"
+        if nome in com_artigo:
+            artigo = f"{media([li['hit5_artigo'] for li in medida]):.0%}"
+        linhas.append(f"| {nome} | {v[0]:.0%} | {v[1]:.0%} | {v[2]:.0%} | {v[3]:.2f} | {artigo} |")
     (na, a), *outras = medidas.items()
     for nb, b in outras:
         linhas += ["", f"Diferença {nb} menos {na}, com intervalo de 95% (bootstrap pareado):", ""]
@@ -238,18 +269,22 @@ def main() -> int:
     if args.local:
         medidas = {}
         for nome in args.config:
-            c = cfg["configs"][nome]
+            c = cfg["configs"].get(nome)
+            if c is None:
+                raise SystemExit(f"{nome} não existe em configs.yaml")
             if "rerank" in c:
                 raise SystemExit(f"{nome} usa rerank, que só existe no Bedrock")
             corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", c["corte_local"])
             medidas[nome] = avaliar_busca(itens, retrieve.BuscadorLocal(corpus, c["top_k"]))
-        texto = relatorio_local(args.subset, medidas)
+        com_artigo = {n for n in medidas if cfg["configs"][n]["corte_local"] != "fixo"}
+        texto = relatorio_local(args.subset, medidas, com_artigo)
         (RESULTADOS / f"local-{args.subset}.md").write_text(texto, encoding="utf-8")
         print(texto)
         return 0
 
     import boto3
 
+    bases = bases_da_aws(cfg, args.config)
     regiao = cfg["regiao"]
     runtime = boto3.client("bedrock-runtime", region_name=regiao)
     agente = boto3.client("bedrock-agent-runtime", region_name=regiao)
@@ -257,14 +292,18 @@ def main() -> int:
     caixa_geral = 0.0
     for nome in args.config:
         c = cfg["configs"][nome]
-        if "kb_env" not in c:
-            raise SystemExit(f"{nome} só existe na medição local")
-        buscador = retrieve.BuscadorBedrock(agente, os.environ[c["kb_env"]], c, regiao)
+        buscador = retrieve.BuscadorBedrock(agente, bases[nome], c, regiao)
         for n in range(1, args.runs + 1):
             caixa = Caixa(precos, args.max_usd - caixa_geral)
             quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
             base = RESULTADOS / f"{quando}-{nome}-{args.subset}-r{n}"
+            rodada = {"run_id": base.name, "config": nome}
             with base.with_suffix(".jsonl").open("w", encoding="utf-8", buffering=1) as saida:
+
+                def gravar(linha: dict, saida=saida, rodada=rodada) -> None:
+                    linha |= rodada
+                    print(json.dumps(linha, ensure_ascii=False), file=saida)
+
                 linhas, completo = rodar_bedrock(
                     itens,
                     buscador,
@@ -272,8 +311,9 @@ def main() -> int:
                     caixa,
                     c.get("rerank"),
                     generate.ModeloBedrock(runtime, cfg["juiz"]) if n <= args.juiz_runs else None,
-                    lambda li, saida=saida: print(json.dumps(li, ensure_ascii=False), file=saida),
+                    gravar,
                 )
+            gravar_csv(base.with_suffix(".csv"), linhas)
             caixa_geral += caixa.total
             resumo = resumir(itens, linhas, caixa, completo)
             resumo |= {

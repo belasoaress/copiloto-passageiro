@@ -1,10 +1,12 @@
 # Textos das normas: o repositório publica só a lista e os hashes
 corpus/raw/
 corpus/txt/
-# Resultados completos carregam trechos das normas; o resumo é versionado
+# O .jsonl carrega trechos das normas e fica fora; resumo (.json) e tabela (.csv) são versionados
 evals/results/*
 !evals/results/.gitkeep
 !evals/results/local-*.md
+!evals/results/*.json
+!evals/results/*.csv
 infra/cdk.out/
 .venv/
 __pycache__/

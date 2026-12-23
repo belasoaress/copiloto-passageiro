@@ -23,6 +23,10 @@ jobs:
       - run: uv run ruff format --check .
       # As normas não estão no repositório; os testes que precisam delas são pulados.
       - run: uv run pytest -q
+      # Valores de exemplo, para gerar também as stacks do CI e do corte.
       - run: uv run --group infra python infra/app.py
+        env:
+          COPILOTO_EMAIL_ALERTA: alerta@example.com
+          COPILOTO_REPO_GITHUB: dono@123/repo@456
       # W3005 vem de código gerado pelo próprio CDK.
       - run: uv run --group infra cfn-lint -i W3005 -- infra/cdk.out/*.template.json

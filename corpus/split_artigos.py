@@ -30,6 +30,7 @@ CABECALHO = re.compile(
     r"^(T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O)\s+([IVXLC]+(?:-[A-Z])?)\b\W*(.*)$", re.I
 )
 ANEXO = re.compile(r"^ANEXO\b\s*([IVX]*)", re.I)
+TRATADO = re.compile(r"^CONVENÇÃO PARA ")
 FIM = re.compile(r"^(Publicad[oa] no D|Este texto não substitui|Bras[íi]lia, \d|_{5,})", re.I)
 NIVEL = {"T": 0, "C": 1, "S": 2}
 
@@ -44,6 +45,24 @@ class Parte:
     @property
     def texto(self) -> str:
         return "\n".join(self.linhas)
+
+
+def sem_assinatura(linhas: list[str]) -> list[str]:
+    """A norma inteira, com ementa e títulos, sem quem assinou e sem o rodapé da página."""
+    saida: list[str] = []
+    dentro = True
+    for linha in linhas:
+        if "Diretor-Presidente" in linha and len(linha) < 200:
+            if dentro and linha.startswith("Diretor") and saida and saida[-1].isupper():
+                saida.pop()
+            dentro = False
+        elif FIM.match(linha) and any(ARTIGO.match(li) for li in saida):
+            dentro = False
+        elif any(r.match(linha) for r in (CABECALHO, ARTIGO, ANEXO, TRATADO)):
+            dentro = True
+        if dentro:
+            saida.append(linha)
+    return saida
 
 
 def cortar(linhas: list[str]) -> list[Parte]:
@@ -115,7 +134,7 @@ def processar(fonte: dict, acessado_em: str) -> list[Parte]:
     data = "/".join(reversed(acessado_em.split("-")))
     base = {"doc_id": doc, "tipo": fonte["tipo"], "ano": fonte["ano"]}
     selo = f"texto compilado consultado em {data}"
-    corpo = "\n\n".join(p.texto for p in partes)
+    corpo = "\n".join(sem_assinatura(linhas))
     gravar(TXT / "inteiro" / f"{doc}.md", f"{fonte['titulo']} · {selo}\n\n{corpo}", base)
     for p in partes:
         topo = " · ".join(x for x in [fonte["titulo"], p.capitulo, p.rotulo, selo] if x)

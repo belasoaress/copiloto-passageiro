@@ -13,7 +13,9 @@ juiz:
 configs:
   A_fixo:
     kb_env: KB_A_FIXO
-    corte_local: fixo       # 300 tokens com 20% de sobreposição
+    corte_local: fixo
+    trecho_tokens: 300      # a infra e o corte local conferem estes dois valores em teste
+    sobreposicao_pct: 20
     top_k: 5
   B_por_artigo:
     kb_env: KB_B_POR_ARTIGO

@@ -7,9 +7,10 @@ Configuração, por contexto do CDK (`-c chave=valor`) ou variável de ambiente:
 - email_alerta / COPILOTO_EMAIL_ALERTA: quem recebe o alerta. Sem ele, o CLI barra o deploy.
 - repo_github / COPILOTO_REPO_GITHUB: repositório do CI. Sem ele, a stack de CI não é criada.
 - oidc_provider_arn / COPILOTO_OIDC_PROVIDER_ARN: provedor do GitHub já existente (opcional).
-- papel_dev / COPILOTO_PAPEL_DEV: nome do papel IAM de dev que o corte também bloqueia (opcional).
+- papel_dev / COPILOTO_PAPEL_DEV: nome do papel IAM de dev que o corte também bloqueia.
 
-Sem repo_github e sem papel_dev não há a quem aplicar o corte automático de US$ 20.
+Sem repo_github e sem papel_dev não há a quem aplicar o corte automático de US$ 20, e o CLI barra o
+deploy.
 """
 
 import os
@@ -71,11 +72,10 @@ def montar(app: cdk.App) -> None:
             papel_dev=papel_dev,
             env=env,
         )
-    else:
-        print(
-            "copiloto-corte não criada: falta email_alerta, ou repo_github/papel_dev. "
-            "Sem ela o orçamento só avisa, não bloqueia o Bedrock.",
-            file=sys.stderr,
+    elif email:
+        # Sem o corte o orçamento só avisa. Barra o deploy pelo CLI; o synth offline continua.
+        cdk.Annotations.of(guard).add_error(
+            "Sem papel_dev ou repo_github não há corte automático: informe -c papel_dev=..."
         )
 
     cdk.Tags.of(app).add("projeto", "copiloto-passageiro")

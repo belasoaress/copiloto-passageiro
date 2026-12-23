@@ -48,6 +48,18 @@ Resultados reproduzidos em memória. Linhas do commit acima.
 13. A Res. 813 (arts. 1º e 3º) repete evidências de 7 perguntas cujo gabarito é a Res. 400. Achar só essa cópia conta como erro: medida conservadora, a declarar no artigo.
 14. Três execuções com temperatura 0 não são três amostras. A unidade do intervalo é a pergunta: tirar a média das execuções antes do bootstrap.
 
+### Situação dos 14 itens depois das correções
+
+| Itens | Situação |
+|---|---|
+| 1 | Parcial: a q043 nova contradiz a regra antiga e está em `teste`. Medir bem exige a proposta 1 da seção 4 |
+| 2 | Resolvido como alerta para leitura humana; paráfrase depende do juiz |
+| 3 a 9 | Resolvidos, com teste |
+| 10 | Declarado; `B_sem_topo` mede a diferença no computador |
+| 11 a 14 | Aceitos como limites, em `docs/arquitetura.md`; a média por pergunta está em `evals/comparar.py` |
+
+Os números das seções 1 e 2 são do commit `ea464c9`. Depois disso a config A passou a incluir ementa e títulos, que antes ficavam de fora. O resultado local atual está em `evals/results/local-todos.md`.
+
 ## 3. Ordens, por prioridade (até 16h40, local, custo zero)
 
 O Maestro executa ou delega. Cada correção entra com teste que falha antes e passa depois.

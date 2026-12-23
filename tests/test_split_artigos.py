@@ -1,5 +1,5 @@
 from copiloto.texto import html_para_linhas
-from corpus.split_artigos import cortar
+from corpus.split_artigos import cortar, sem_assinatura
 
 NORMA = """
 <div id="content-core">
@@ -39,6 +39,19 @@ def test_artigo_citado_entre_aspas_fica_na_norma_que_altera():
 
 def test_anexo_nao_abre_artigo_e_rodape_sai():
     assert partes()["anexoI"].linhas == ["ANEXO I", "TABELA", "Art. 9º", "17.500"]
+
+
+def test_norma_inteira_guarda_titulos_e_tira_assinatura_e_rodape():
+    linhas = sem_assinatura(["Ementa da norma.", *html_para_linhas(NORMA)])
+    assert linhas[:3] == ["Ementa da norma.", "CAPÍTULO II", "DA EXECUÇÃO"]
+    assert linhas[-3:] == ["TABELA", "Art. 9º", "17.500"]
+    assert not {"FULANO DE TAL", "Diretor-Presidente", "rodapé"} & set(linhas)
+
+
+def test_preambulo_do_tratado_volta_depois_da_assinatura_do_decreto():
+    decreto = ["Art. 1º A Convenção será executada.", "Brasília, 27 de setembro", "FULANO"]
+    tratado = ["CONVENÇÃO PARA A UNIFICAÇÃO", "Preâmbulo.", "Artigo 1 – Âmbito"]
+    assert sem_assinatura(decreto + tratado) == [decreto[0], *tratado]
 
 
 def test_tratado_separa_artigos_do_decreto():

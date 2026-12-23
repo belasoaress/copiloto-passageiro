@@ -10,15 +10,17 @@ Assistente em português que responde sobre direitos do passageiro aéreo citand
 
 As regras mudaram em 2026. A Resolução 813 revogou o inciso I do art. 27 da Resolução 400 e a 819 mudou, um mês depois, a data em que parte dela passa a valer. Um assistente que decorou o texto antigo pode responder errado com toda a confiança. Aqui cada resposta é comparada com o texto em vigor.
 
+**Pergunta central: quando a regra muda, quem está velho, o modelo ou o corpus? E a busca ajuda ou atrapalha?** O raciocínio está em [docs/direcao-tecnica.md](docs/direcao-tecnica.md).
+
 ## O que é comparado
 
 | Configuração | Corte do texto | Reordenação |
 |---|---|---|
 | `A_fixo` | Pedaços de 300 tokens com 20% de sobreposição | — |
-| `B_por_artigo` | Um arquivo por artigo da norma | — |
+| `B_por_artigo` | Um arquivo por artigo, com norma e capítulo no topo | — |
 | `C_rerank` | Igual à B | Amazon Rerank 1.0 |
 
-As perguntas, as métricas e o prompt são os mesmos nas três. O desenho está em [docs/arquitetura.md](docs/arquitetura.md).
+As perguntas, as métricas e o prompt são os mesmos nas três. A `B_sem_topo` existe só na medição local, para separar o efeito do corte do efeito do topo. O desenho está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Rodar no computador (sem AWS e sem custo)
 
@@ -29,36 +31,64 @@ uv sync
 uv run python corpus/fetch.py            # baixa 8 normas das páginas oficiais
 uv run python corpus/split_artigos.py    # separa por artigo
 uv run pytest
-uv run python evals/run_eval.py --local --config A_fixo B_por_artigo --subset todos
+uv run python evals/run_eval.py --local --config A_fixo B_sem_topo B_por_artigo --subset todos
 ```
 
 A medição local usa busca por palavras (BM25). Ela serve para testar o código e o gold set, e **não prevê o resultado do Bedrock**. O último resultado está em [evals/results/local-todos.md](evals/results/local-todos.md).
 
-O texto das normas não fica no repositório. `corpus/manifest.csv` guarda o endereço e o hash de cada página, e `python corpus/fetch.py --conferir` avisa se alguma mudou.
+O texto das normas não fica no repositório. `corpus/manifest.csv` guarda o endereço e o hash de cada página, e `uv run python corpus/fetch.py --conferir` baixa de novo e avisa se alguma mudou.
 
 ## Rodar na AWS (gasta crédito)
 
 **Só comece com o crédito visível em Billing → Credits.** Estimativa do projeto inteiro: cerca de US$ 6, com teto de US$ 20. É conta de planejamento, ainda não medida.
 
+Precisa também do [AWS CDK CLI](https://docs.aws.amazon.com/cdk/v2/guide/getting-started.html) e de um **papel IAM comum** para trabalhar (`PAPEL_DEV` abaixo). Não use root. Papel criado pelo IAM Identity Center (`AWSReservedSSO_...`) não serve, porque o corte automático não consegue bloqueá-lo: entre pelo Identity Center e assuma o papel comum.
+
 ```bash
-bash scripts/check_account.sh
+uv sync --all-groups
+uv run python scripts/conferir_conta.py
 cd infra
 cdk bootstrap
-cdk deploy --all -c email_alerta=SEU_EMAIL
+cdk deploy --all -c email_alerta=SEU_EMAIL -c papel_dev=PAPEL_DEV
 cd ..
-uv run python scripts/ingest.py --config A_fixo       --bucket BUCKET --kb KB_A --data-source FONTE_A
-uv run python scripts/ingest.py --config B_por_artigo --bucket BUCKET --kb KB_B --data-source FONTE_B
+aws iam attach-role-policy --role-name PAPEL_DEV --policy-arn ARN_NEGAR_MARKETPLACE
+uv run python scripts/ingest.py --config A_fixo       --bucket BUCKET --kb KB_A --data-source FONTE_A --max-usd 0.05
+uv run python scripts/ingest.py --config B_por_artigo --bucket BUCKET --kb KB_B --data-source FONTE_B --max-usd 0.05
 export KB_A_FIXO=KB_A KB_B_POR_ARTIGO=KB_B
 uv run python evals/run_eval.py --config B_por_artigo --subset dev --max-usd 0.50
 ```
 
-Os nomes em maiúsculas saem no fim do `cdk deploy`. O `--max-usd` é obrigatório: antes de cada chamada, o programa calcula o pior caso e para se ele passar do teto.
+Os outros nomes em maiúsculas saem no fim do `cdk deploy`. O `--max-usd` é obrigatório: o programa calcula o pior caso antes de gastar e para se ele passar do teto.
+
+### Travas de gasto
+
+- **Consumo:** aviso em 25%, 50% e 80% de US$ 20. A 100%, o Bedrock é negado ao `PAPEL_DEV` e ao CI. Sem `papel_dev` ou `repo_github`, o deploy é barrado.
+- **Cartão:** aviso no primeiro centavo cobrado depois dos créditos.
+- **Marketplace:** o papel de trabalho não pode assinar modelo de terceiros.
+- **Limites destas travas:** o orçamento é mensal, soma a conta inteira e lê o gasto com atraso. Se o projeto passar de um mês, some à mão. O corte não alcança o usuário root.
+
+### GitHub Actions (opcional)
+
+Para medir pelo CI, publique também com `-c repo_github=...` (o formato está em `infra/stacks/ci_oidc_stack.py`) e crie no repositório as variáveis `AWS_ROLE_ARN`, `KB_A_FIXO` e `KB_B_POR_ARTIGO`. O teste rápido só roda depois que existir `evals/baseline.json`, tirado da primeira medição.
+
+### Comparar e calibrar
+
+```bash
+uv run python evals/comparar.py evals/results/RODADA_A.jsonl evals/results/RODADA_B.jsonl
+uv run python evals/calibrar.py exportar evals/results/RODADA_B.jsonl --saida rotular.csv
+uv run python evals/calibrar.py medir evals/results/RODADA_B.jsonl --planilha rotular.csv
+```
+
+O primeiro gera a tabela com intervalo de 95%. Os outros comparam o juiz automático com uma pessoa, que não vê a nota dele. Com kappa abaixo de 0,6, a nota do juiz não deve ser publicada.
 
 ### Apagar tudo
 
+Antes, desanexe a política do Marketplace. Se o corte automático disparou, reverta a ação no console do AWS Budgets. O IAM não apaga política anexada, e o `destroy` pararia no meio. Repita as mesmas opções `-c` do deploy, senão as stacks opcionais ficam para trás.
+
 ```bash
+aws iam detach-role-policy --role-name PAPEL_DEV --policy-arn ARN_NEGAR_MARKETPLACE
 cd infra
-cdk destroy --all
+cdk destroy --all -c email_alerta=SEU_EMAIL -c papel_dev=PAPEL_DEV
 aws s3vectors list-vector-buckets --region us-west-2
 aws bedrock-agent list-knowledge-bases --region us-west-2
 ```

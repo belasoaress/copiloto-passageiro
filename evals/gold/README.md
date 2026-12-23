@@ -19,5 +19,5 @@
 
 1. Outra pessoa revisa 10 perguntas sorteadas e assina em `revisor`.
 2. A dona do projeto lê as 50 e aprova.
-3. Rodar `python corpus/fetch.py` e conferir se algum hash mudou.
+3. Rodar `uv run python corpus/fetch.py --conferir` e reler a norma que tiver mudado.
 4. Criar a tag `gold-v1`. Depois disso, mudança vira `gold_v2.jsonl`.

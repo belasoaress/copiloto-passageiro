@@ -1,12 +1,17 @@
 """Garantias da infraestrutura, conferidas no template gerado. Nada aqui chama a AWS."""
 
+from pathlib import Path
+
 import pytest
+import yaml
 
 cdk = pytest.importorskip("aws_cdk")
 
 from aws_cdk.assertions import Annotations, Match, Template  # noqa: E402
 
-from infra.app import montar  # noqa: E402
+from copiloto import retrieve  # noqa: E402
+from infra.app import REGIAO, montar  # noqa: E402
+from infra.stacks import modelos  # noqa: E402
 
 EMAIL = "alerta@example.com"
 REPO = "dono@123/repo@456"
@@ -226,3 +231,35 @@ def test_marketplace_negado_no_ci_e_na_politica_para_o_dev(templates):
 def test_sem_email_o_deploy_e_barrado():
     guard = _app().node.find_child("copiloto-guard")
     Annotations.from_stack(guard).has_error("*", Match.string_like_regexp("email_alerta"))
+
+
+def test_sem_papel_para_cortar_o_deploy_e_barrado():
+    app = _app(email_alerta=EMAIL)
+    guard = app.node.find_child("copiloto-guard")
+    erros = Annotations.from_stack(guard).find_error("*", Match.string_like_regexp("papel_dev"))
+    assert len(erros) == 1
+
+
+def test_infra_e_configs_yaml_dizem_o_mesmo(templates):
+    raiz = Path(__file__).resolve().parents[1]
+    cfg = yaml.safe_load((raiz / "configs.yaml").read_text(encoding="utf-8"))
+    assert cfg["regiao"] == REGIAO
+    assert cfg["gerador"]["modelo"] == f"us.{modelos.GERADOR}"
+    assert cfg["juiz"]["modelo"] == f"us.{modelos.JUIZ}"
+    assert cfg["configs"]["C_rerank"]["rerank"] == modelos.RERANK
+    fixo = cfg["configs"]["A_fixo"]
+    templates["copiloto-kb"].has_resource_properties(
+        "AWS::Bedrock::DataSource",
+        {
+            "VectorIngestionConfiguration": {
+                "ChunkingConfiguration": {
+                    "FixedSizeChunkingConfiguration": {
+                        "MaxTokens": fixo["trecho_tokens"],
+                        "OverlapPercentage": fixo["sobreposicao_pct"],
+                    }
+                }
+            }
+        },
+    )
+    assert fixo["trecho_tokens"] * 4 == retrieve.TAMANHO_FIXO
+    assert retrieve.TAMANHO_FIXO * fixo["sobreposicao_pct"] // 100 == retrieve.SOBREPOSICAO

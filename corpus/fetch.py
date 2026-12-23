@@ -47,10 +47,15 @@ def baixar(url: str) -> bytes:
             raise
         print(f"  urllib falhou ({erro}); tentando curl", file=sys.stderr)
         saida = subprocess.run(
-            [curl, "-fsSL", "--http1.1", "-m", "90", "-A", AGENTE, url],
+            # O Planalto derruba conexões de vez em quando: tenta de novo, com pausa.
+            [curl, "-fsSL", "--http1.1", "-m", "40", "--retry", "3", "--retry-delay", "3"]
+            + ["--retry-all-errors", "-A", AGENTE, url],
             capture_output=True,
-            check=True,
         )
+        if saida.returncode:
+            raise SystemExit(
+                f"não deu para baixar {url}: curl saiu com {saida.returncode}"
+            ) from erro
         return saida.stdout
 
 
@@ -64,16 +69,18 @@ def ler_manifesto() -> dict[str, dict]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--so-manifesto", action="store_true", help="usa os arquivos já baixados")
-    ap.add_argument("--conferir", action="store_true", help="só compara os hashes, não grava")
+    ap.add_argument("--conferir", action="store_true", help="baixa e compara, sem gravar")
     args = ap.parse_args()
 
+    if args.so_manifesto and args.conferir:
+        ap.error("use --so-manifesto ou --conferir, não os dois")
     RAW.mkdir(exist_ok=True)
     antigo = ler_manifesto()
     linhas, mudou = [], []
     for fonte in ler_fontes():
         doc = fonte["doc_id"]
         destino = RAW / f"{doc}.html"
-        if args.so_manifesto or args.conferir:
+        if args.so_manifesto:
             conteudo = destino.read_bytes()
         else:
             print(f"baixando {doc}")
@@ -82,7 +89,7 @@ def main() -> int:
             raise SystemExit(f"{doc}: resposta com {len(conteudo)} bytes, pequena demais")
         sha = hashlib.sha256(conteudo).hexdigest()
         anterior = antigo.get(doc, {})
-        if anterior and anterior["sha256"] != sha:
+        if (anterior or args.conferir) and anterior.get("sha256") != sha:
             mudou.append(doc)
         if not (args.so_manifesto or args.conferir):
             destino.write_bytes(conteudo)
@@ -103,6 +110,7 @@ def main() -> int:
         print("Hash diferente do manifesto:", ", ".join(mudou))
         print("Releia a norma antes de rodar a avaliação: a regra pode ter mudado.")
     if args.conferir:
+        print("Conferência terminada:", f"{len(mudou)} de {len(linhas)} normas mudaram")
         return 1 if mudou else 0
     with MANIFESTO.open("w", encoding="utf-8", newline="") as arq:
         w = csv.DictWriter(arq, CAMPOS, lineterminator="\n")
