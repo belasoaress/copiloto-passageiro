@@ -1,0 +1,272 @@
+"""Roda o gold set em uma configuração e grava os resultados.
+
+Sem AWS e sem custo, só a busca:
+  python evals/run_eval.py --local --config A_fixo B_por_artigo --subset todos
+Com Bedrock (gasta crédito; o teto é obrigatório):
+  python evals/run_eval.py --config B_por_artigo --subset dev --max-usd 0.50
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
+
+from copiloto import generate, pricing, retrieve  # noqa: E402
+from evals import juiz, metrics  # noqa: E402
+
+GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
+RESULTADOS = RAIZ / "evals/results"
+BUSCA = ["hit1", "hit5", "hit5_completo", "mrr5"]
+
+
+class TetoAtingido(RuntimeError):
+    pass
+
+
+class Caixa:
+    """Soma o gasto e barra a chamada que, no pior caso, passaria do teto."""
+
+    def __init__(self, precos: pricing.Precos, max_usd: float):
+        self.precos, self.max_usd = precos, max_usd
+        self.sistema = self.juiz = 0.0
+
+    @property
+    def total(self) -> float:
+        return self.sistema + self.juiz
+
+    def reservar(self, valor: float) -> None:
+        if self.total + valor > self.max_usd:
+            raise TetoAtingido(f"gasto US$ {self.total:.4f}; a próxima chamada pode furar o teto")
+
+    def conversar(self, modelo: generate.ModeloBedrock, sistema: str, mensagem: str, conta: str):
+        # Dois caracteres por token é pessimista de propósito: o teto erra para o lado seguro.
+        pior = pricing.Uso((len(sistema) + len(mensagem)) // 2, modelo.max_tokens)
+        self.reservar(self.precos.modelo(modelo.modelo, pior))
+        resposta = modelo.conversar(sistema, mensagem)
+        custo = self.precos.modelo(modelo.modelo, resposta.uso)
+        setattr(self, conta, getattr(self, conta) + custo)
+        return resposta, custo
+
+
+def ler_gold(subset: str) -> list[dict]:
+    itens = [json.loads(li) for li in GOLD.read_text(encoding="utf-8").splitlines()]
+    return [i for i in itens if subset in ("todos", i["split"])]
+
+
+def media(valores: list[float]) -> float:
+    return sum(valores) / len(valores) if valores else 0.0
+
+
+def avaliar_busca(itens: list[dict], buscador: retrieve.Buscador) -> list[dict]:
+    linhas = []
+    for item in (i for i in itens if i["tipo"] != "recusa"):
+        trechos = buscador.buscar(item["pergunta"])
+        linhas.append(
+            {"id": item["id"], "categoria": item["categoria"]} | metrics.busca(item, trechos)
+        )
+    return linhas
+
+
+def rodar_bedrock(
+    itens: list[dict],
+    buscador: retrieve.Buscador,
+    gerador: generate.ModeloBedrock,
+    caixa: Caixa,
+    rerank: str | None = None,
+    modelo_juiz: generate.ModeloBedrock | None = None,
+) -> tuple[list[dict], bool]:
+    """Devolve as linhas e se terminou. Ao bater no teto, entrega o que já foi medido."""
+    sistema = generate.PROMPT.read_text(encoding="utf-8")
+    prompt_juiz = juiz.PROMPT.read_text(encoding="utf-8")
+    linhas: list[dict] = []
+    for item in itens:
+        try:
+            custo_busca = caixa.precos.busca(rerank)
+            caixa.reservar(custo_busca)
+            t0 = time.perf_counter()
+            trechos = buscador.buscar(item["pergunta"])
+            t1 = time.perf_counter()
+            caixa.sistema += custo_busca
+            mensagem = generate.montar_mensagem(item["pergunta"], trechos)
+            t2 = time.perf_counter()
+            resposta, custo = caixa.conversar(gerador, sistema, mensagem, "sistema")
+            t3 = time.perf_counter()
+            linha = {
+                "id": item["id"],
+                "resposta": resposta.texto,
+                "parada": resposta.motivo_parada,
+                "trechos": [vars(t) for t in trechos],
+                "tokens": vars(resposta.uso),
+                "busca_ms": (t1 - t0) * 1000,
+                "geracao_ms": (t3 - t2) * 1000,
+                "custo_usd": custo + custo_busca,
+            }
+            if item["tipo"] != "recusa":
+                linha |= metrics.busca(item, trechos)
+                linha["cita_certo"] = metrics.cita_certo(item, resposta.texto, trechos)
+                linha["afirma_proibida"] = metrics.afirma_proibida(item, resposta.texto)
+            linhas.append(linha)
+            if modelo_juiz and item["tipo"] != "recusa":
+                nota, custo_juiz = caixa.conversar(
+                    modelo_juiz, prompt_juiz, juiz.montar(item, resposta.texto, trechos), "juiz"
+                )
+                linha |= {"juiz": juiz.ler_nota(nota), "custo_juiz_usd": custo_juiz}
+        except TetoAtingido as aviso:
+            print(f"PAROU: {aviso}", file=sys.stderr)
+            return linhas, False
+    return linhas, True
+
+
+def resumir(itens: list[dict], linhas: list[dict], caixa: Caixa, completo: bool) -> dict:
+    por_id = {i["id"]: i for i in itens}
+    com_norma = [li for li in linhas if "hit5" in li]
+    notas = [li["juiz"] for li in linhas if "juiz" in li]
+    custo = media([li["custo_usd"] for li in linhas])
+    return {
+        "completo": completo,
+        "perguntas": len(linhas),
+        "hits5": int(sum(li["hit5"] for li in com_norma)),
+        **{m: media([li[m] for li in com_norma]) for m in BUSCA},
+        "cita_certo": media([float(li["cita_certo"]) for li in com_norma]),
+        "afirmacoes_proibidas": sum(li["afirma_proibida"] for li in com_norma),
+        "recusa": metrics.recusa(
+            [por_id[li["id"]] for li in linhas], [li["resposta"] for li in linhas]
+        ),
+        "correcao": {
+            n: sum(x["correcao"] == n for x in notas)
+            for n in ("correta", "parcial", "errada", "invalida")
+        },
+        "fieis": sum(x["fiel"] is True for x in notas),
+        "latencia_ms": {
+            nome: {p: metrics.percentil([li[f"{nome}_ms"] for li in linhas], p) for p in (50, 95)}
+            for nome in ("busca", "geracao")
+            if linhas
+        },
+        "custo_usd": caixa.sistema,
+        "custo_juiz_usd": caixa.juiz,
+        "custo_por_pergunta_usd": custo,
+        "custo_por_1000_perguntas_brl": caixa.precos.em_reais(custo * 1000),
+    }
+
+
+def versao_git() -> str:
+    saida = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], cwd=RAIZ, capture_output=True, text=True
+    )
+    return saida.stdout.strip() or "sem-commit"
+
+
+def relatorio_local(subset: str, medidas: dict[str, list[dict]]) -> str:
+    n = len(next(iter(medidas.values())))
+    linhas = [
+        "# Busca local (BM25), sem AWS",
+        "",
+        f"{dt.date.today():%d/%m/%Y} · subset {subset} · {n} perguntas com resposta na norma.",
+        "",
+        "Estes números medem a busca por palavras no computador. **Não são resultado do Titan nem "
+        "do Bedrock.** O gold set ainda é rascunho, sem revisão humana.",
+        "",
+        "| Configuração | hit@1 | hit@5 | hit@5 com todas as normas | MRR@5 |",
+        "|---|---|---|---|---|",
+    ]
+    for nome, medida in medidas.items():
+        v = [media([li[m] for li in medida]) for m in BUSCA]
+        linhas.append(f"| {nome} | {v[0]:.0%} | {v[1]:.0%} | {v[2]:.0%} | {v[3]:.2f} |")
+    if len(medidas) == 2:
+        (na, a), (nb, b) = medidas.items()
+        linhas += ["", f"Diferença {nb} menos {na}, com intervalo de 95% (bootstrap pareado):", ""]
+        for m in ("hit1", "hit5", "mrr5"):
+            d, lo, hi = metrics.bootstrap_pareado([x[m] for x in a], [x[m] for x in b])
+            leitura = "sem diferença clara" if lo <= 0 <= hi else "diferença clara"
+            linhas.append(f"- {m}: {d:+.2f} [{lo:+.2f}; {hi:+.2f}], {leitura}")
+    for nome, medida in medidas.items():
+        erros = [f"{li['id']} ({li['categoria']})" for li in medida if not li["hit5"]]
+        linhas += ["", f"Sem evidência no top 5, {nome}: {', '.join(erros) or 'nenhuma'}."]
+    return "\n".join(linhas) + "\n"
+
+
+def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--config", nargs="+", required=True)
+    ap.add_argument("--subset", choices=["dev", "teste", "todos"], default="dev")
+    ap.add_argument("--local", action="store_true", help="só a busca, no computador, sem custo")
+    ap.add_argument("--runs", type=int, default=1)
+    ap.add_argument("--juiz-runs", type=int, default=0, help="em quantas execuções usar o juiz")
+    ap.add_argument("--max-usd", type=float, help="teto da rodada inteira, juiz incluído")
+    args = ap.parse_args(argv)
+    if not args.local and not (args.max_usd and args.max_usd > 0):
+        ap.error("--max-usd é obrigatório quando usa a AWS")
+    return args
+
+
+def main() -> int:
+    args = argumentos()
+    cfg = yaml.safe_load((RAIZ / "configs.yaml").read_text(encoding="utf-8"))
+    itens = ler_gold(args.subset)
+
+    if args.local:
+        medidas = {}
+        for nome in args.config:
+            c = cfg["configs"][nome]
+            if "rerank" in c:
+                raise SystemExit(f"{nome} usa rerank, que só existe no Bedrock")
+            corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", c["corte_local"])
+            medidas[nome] = avaliar_busca(itens, retrieve.BuscadorLocal(corpus, c["top_k"]))
+        texto = relatorio_local(args.subset, medidas)
+        (RESULTADOS / f"local-{args.subset}.md").write_text(texto, encoding="utf-8")
+        print(texto)
+        return 0
+
+    import boto3
+
+    regiao = cfg["regiao"]
+    runtime = boto3.client("bedrock-runtime", region_name=regiao)
+    agente = boto3.client("bedrock-agent-runtime", region_name=regiao)
+    precos = pricing.Precos(RAIZ / "evals/config/pricing.yaml")
+    caixa_geral = 0.0
+    for nome in args.config:
+        c = cfg["configs"][nome]
+        buscador = retrieve.BuscadorBedrock(agente, os.environ[c["kb_env"]], c, regiao)
+        for n in range(1, args.runs + 1):
+            caixa = Caixa(precos, args.max_usd - caixa_geral)
+            linhas, completo = rodar_bedrock(
+                itens,
+                buscador,
+                generate.ModeloBedrock(runtime, cfg["gerador"]),
+                caixa,
+                c.get("rerank"),
+                generate.ModeloBedrock(runtime, cfg["juiz"]) if n <= args.juiz_runs else None,
+            )
+            caixa_geral += caixa.total
+            quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
+            base = RESULTADOS / f"{quando}-{nome}-{args.subset}-r{n}"
+            resumo = resumir(itens, linhas, caixa, completo)
+            resumo |= {"config": nome, "subset": args.subset, "commit": versao_git()}
+            base.with_suffix(".jsonl").write_text(
+                "".join(json.dumps(li, ensure_ascii=False) + "\n" for li in linhas),
+                encoding="utf-8",
+            )
+            base.with_suffix(".json").write_text(
+                json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            print(json.dumps(resumo, ensure_ascii=False, indent=2))
+            if not completo:
+                return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

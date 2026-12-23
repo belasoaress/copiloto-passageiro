@@ -1,0 +1,25 @@
+# As três configurações comparadas. A muda só o corte; B corta por artigo; C soma o rerank à B.
+regiao: us-west-2
+gerador:
+  modelo: us.amazon.nova-2-lite-v1:0
+  max_tokens: 400
+  temperatura: 0
+juiz:
+  modelo: us.amazon.nova-pro-v1:0
+  max_tokens: 1000
+  temperatura: 0
+configs:
+  A_fixo:
+    kb_env: KB_A_FIXO
+    corte_local: fixo       # 300 tokens com 20% de sobreposição
+    top_k: 5
+  B_por_artigo:
+    kb_env: KB_B_POR_ARTIGO
+    corte_local: artigo     # um arquivo por artigo, sem corte
+    top_k: 5
+  C_rerank:
+    kb_env: KB_B_POR_ARTIGO
+    corte_local: artigo
+    top_k_busca: 20
+    top_k: 5
+    rerank: amazon.rerank-v1:0
