@@ -1,0 +1,59 @@
+# Lista de normas do corpus. fetch.py baixa e grava o hash em manifest.csv.
+# base_legal: textos de leis e atos oficiais não têm proteção autoral (Lei 9.610/1998, art. 8º, IV).
+fontes:
+  - doc_id: res400
+    titulo: Resolução ANAC nº 400/2016
+    tipo: resolucao
+    ano: 2016
+    url: https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016
+    vigente_em: "2026-11-25"
+    obs: Condições gerais de transporte. Texto compilado com as Resoluções 800 e 813.
+  - doc_id: res813
+    titulo: Resolução ANAC nº 813/2026
+    tipo: resolucao
+    ano: 2026
+    url: https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/2026/resolucao-813
+    vigente_em: "2026-10-26"
+    obs: Altera a Resolução 400. Mudanças no art. 20 valem desde 25/11/2026.
+  - doc_id: res819
+    titulo: Resolução ANAC nº 819/2026
+    tipo: resolucao
+    ano: 2026
+    url: https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/2026/resolucao-819
+    vigente_em: "2026-10-26"
+    obs: Muda as datas de vigência da Resolução 813.
+  - doc_id: res800
+    titulo: Resolução ANAC nº 800/2026
+    tipo: resolucao
+    ano: 2026
+    url: https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/2026/resolucao-no-800-09-03-2026-1
+    vigente_em: "2026-09-14"
+    obs: Passageiro indisciplinado. O art. 12, que altera a Resolução 400, vale desde 13/04/2026.
+  - doc_id: res280
+    titulo: Resolução ANAC nº 280/2013
+    tipo: resolucao
+    ano: 2013
+    url: https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2013/resolucao-no-280-de-11-07-2013
+    vigente_em: ""
+    obs: Acessibilidade e assistência especial (PNAE).
+  - doc_id: res807
+    titulo: Resolução ANAC nº 807/2026
+    tipo: resolucao
+    ano: 2026
+    url: https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/2026/resolucao-807
+    vigente_em: "2026-07-08"
+    obs: Assento contíguo para menores de 16 anos. Cumprimento provisório de sentença.
+  - doc_id: cba
+    titulo: Código Brasileiro de Aeronáutica (Lei nº 7.565/1986)
+    tipo: lei
+    ano: 1986
+    url: https://www.planalto.gov.br/ccivil_03/leis/l7565compilado.htm
+    vigente_em: ""
+    obs: Texto compilado do Planalto.
+  - doc_id: montreal
+    titulo: Convenção de Montreal (Decreto nº 5.910/2006)
+    tipo: tratado
+    ano: 2006
+    url: https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/decreto/d5910.htm
+    vigente_em: ""
+    obs: Voos internacionais. Limites do texto promulgado; revisões posteriores dos valores não estão aqui.
