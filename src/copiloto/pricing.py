@@ -35,3 +35,16 @@ class Precos:
 
     def em_reais(self, usd: float) -> float:
         return usd * self._t["cambio"]["brl_por_usd"]
+
+
+class SemCusto:
+    """Preços da versão no próprio computador: não há cobrança por chamada."""
+
+    def modelo(self, modelo: str, uso: Uso) -> float:
+        return 0.0
+
+    def busca(self, rerank: str | None = None) -> float:
+        return 0.0
+
+    def em_reais(self, usd: float) -> float:
+        return 0.0

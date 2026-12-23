@@ -1,0 +1,153 @@
+"""Versão sem nuvem: IA aberta rodando no próprio computador, pelo llama.cpp.
+
+Usa o mesmo prompt, o mesmo corpus e as mesmas métricas da versão da AWS. Trocar de uma para a
+outra é trocar o buscador e o modelo. Os resultados de uma não valem para a outra.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Iterator
+from dataclasses import replace
+from pathlib import Path
+
+from copiloto.generate import Resposta
+from copiloto.pricing import Uso
+from copiloto.retrieve import BuscadorLocal, Trecho
+
+INSTRUCAO = "Encontre o artigo de norma da aviação civil que responde à pergunta do passageiro"
+ESPERA_S = 180
+
+
+class FalhaLocal(RuntimeError):
+    pass
+
+
+def _post(url: str, corpo: dict) -> dict:
+    pedido = urllib.request.Request(
+        url, json.dumps(corpo).encode(), {"Content-Type": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(pedido, timeout=300) as saida:
+            return json.load(saida)
+    except urllib.error.HTTPError as erro:
+        detalhe = erro.read().decode("utf-8", "replace")[:300]
+        raise FalhaLocal(f"a IA local recusou o pedido: {detalhe}") from erro
+    except OSError as erro:
+        raise FalhaLocal(f"a IA local não respondeu em {url}: {erro}") from erro
+
+
+class ModeloLocal:
+    """Mesma interface de ModeloBedrock."""
+
+    def __init__(self, config: dict):
+        self.modelo, self.max_tokens = config["modelo"], config["max_tokens"]
+        self._url = f"http://127.0.0.1:{config['porta']}/v1/chat/completions"
+        self._temperatura = config["temperatura"]
+
+    def conversar(self, sistema: str, mensagem: str) -> Resposta:
+        saida = _post(
+            self._url,
+            {
+                "messages": [
+                    {"role": "system", "content": sistema},
+                    {"role": "user", "content": mensagem},
+                ],
+                "max_tokens": self.max_tokens,
+                "temperature": self._temperatura,
+                "seed": 42,
+                "chat_template_kwargs": {"enable_thinking": False},
+            },
+        )
+        escolha = saida["choices"][0]
+        uso = Uso(saida["usage"]["prompt_tokens"], saida["usage"]["completion_tokens"])
+        return Resposta(escolha["message"]["content"].strip(), uso, escolha["finish_reason"])
+
+
+def embedding(config: dict) -> Callable[[list[str]], list[list[float]]]:
+    url = f"http://127.0.0.1:{config['porta']}/v1/embeddings"
+
+    def calcular(textos: list[str]) -> list[list[float]]:
+        dados = sorted(_post(url, {"input": textos})["data"], key=lambda d: d["index"])
+        return [d["embedding"] for d in dados]
+
+    return calcular
+
+
+class BuscadorSentido:
+    """Busca por significado. Guarda os vetores em disco, porque calcular todos leva minutos."""
+
+    def __init__(self, trechos: list[Trecho], calcular, modelo: str, cache: Path, top_k: int = 5):
+        self.trechos, self.top_k, self._calcular = trechos, top_k, calcular
+        textos = [t.texto for t in trechos]
+        marca = hashlib.sha256("\0".join([modelo, *textos]).encode()).hexdigest()[:16]
+        arq = cache / f"vetores-{marca}.json"
+        if arq.exists():
+            self._vetores = json.loads(arq.read_text(encoding="utf-8"))
+            return
+        self._vetores = []
+        for i in range(0, len(textos), 8):
+            self._vetores += calcular(textos[i : i + 8])
+        cache.mkdir(parents=True, exist_ok=True)
+        arq.write_text(json.dumps(self._vetores), encoding="utf-8")
+
+    def buscar(self, pergunta: str) -> list[Trecho]:
+        # Os vetores já chegam com tamanho 1: o produto é a semelhança.
+        (alvo,) = self._calcular([f"Instruct: {INSTRUCAO}\nQuery:{pergunta}"])
+        notas = [sum(x * y for x, y in zip(alvo, v, strict=True)) for v in self._vetores]
+        ordem = sorted(range(len(notas)), key=lambda i: -notas[i])[: self.top_k]
+        return [replace(self.trechos[i], score=notas[i]) for i in ordem]
+
+
+def montar_buscador(tipo: str, trechos: list[Trecho], config: dict, cache: Path, top_k: int):
+    if tipo == "palavras":
+        return BuscadorLocal(trechos, top_k)
+    emb = config["embedding"]
+    return BuscadorSentido(trechos, embedding(emb), emb["modelo"], cache, top_k)
+
+
+def _no_ar(porta: int) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{porta}/health", timeout=2) as saida:
+            return saida.status == 200
+    except OSError:
+        return False
+
+
+@contextlib.contextmanager
+def servidores(config: dict, raiz: Path) -> Iterator[None]:
+    """Liga o que ainda não estiver no ar e desliga no fim só o que ligou."""
+    pasta = Path(os.environ.get("COPILOTO_IA_LOCAL", raiz.parent / "ia-local"))
+    ligados: list[subprocess.Popen] = []
+    try:
+        for papel in ("gerador", "embedding"):
+            c = config[papel]
+            if _no_ar(c["porta"]):
+                continue
+            nomes = ("llama-server.exe", "llama-server")
+            exe = next((a for n in nomes for a in pasta.glob(f"llama/**/{n}")), None)
+            modelo = pasta / c["arquivo"]
+            if not exe or not modelo.exists():
+                raise FalhaLocal(f"falta o llama-server ou {modelo.name} em {pasta}: ver o README")
+            comando = [str(exe), "-m", str(modelo), "--host", "127.0.0.1"]
+            comando += ["--port", str(c["porta"]), *map(str, c["opcoes"])]
+            with (pasta / f"{papel}.log").open("wb") as log:
+                ligados.append(subprocess.Popen(comando, stdout=log, stderr=log))
+            limite = time.monotonic() + ESPERA_S
+            while not _no_ar(c["porta"]):
+                if ligados[-1].poll() is not None or time.monotonic() > limite:
+                    raise FalhaLocal(f"o {papel} não ligou: ver {pasta / (papel + '.log')}")
+                time.sleep(1)
+        yield
+    finally:
+        for processo in ligados:
+            processo.terminate()
+        for processo in ligados:
+            processo.wait(timeout=20)

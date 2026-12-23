@@ -4,6 +4,8 @@ Sem AWS e sem custo, só a busca:
   python evals/run_eval.py --local --config A_fixo B_por_artigo --subset todos
 Com Bedrock (gasta crédito; o teto é obrigatório):
   python evals/run_eval.py --config B_por_artigo --subset dev --max-usd 0.50
+Com a IA aberta no próprio computador, sem custo (ver README):
+  python evals/run_eval.py --ia-local --config B_por_artigo --subset todos
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
 
-from copiloto import generate, pricing, retrieve  # noqa: E402
+from copiloto import generate, local, pricing, retrieve  # noqa: E402
 from evals import juiz, metrics  # noqa: E402
 
 GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
@@ -42,7 +44,7 @@ class TetoAtingido(RuntimeError):
 class Caixa:
     """Soma o gasto e barra a chamada que, no pior caso, passaria do teto."""
 
-    def __init__(self, precos: pricing.Precos, max_usd: float):
+    def __init__(self, precos: pricing.Precos | pricing.SemCusto, max_usd: float):
         self.precos, self.max_usd = precos, max_usd
         self.sistema = self.juiz = 0.0
 
@@ -133,7 +135,7 @@ def rodar_bedrock(
                     modelo_juiz, prompt_juiz, juiz.montar(item, resposta.texto, trechos), "juiz"
                 )
                 linha |= {"juiz": juiz.ler_nota(nota), "custo_juiz_usd": custo_juiz}
-        except (TetoAtingido, ClientError, BotoCoreError) as motivo:
+        except (TetoAtingido, ClientError, BotoCoreError, local.FalhaLocal) as motivo:
             print(f"PAROU em {item['id']}: {motivo}", file=sys.stderr)
             return linhas, False
         finally:
@@ -256,13 +258,51 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--config", nargs="+", required=True)
     ap.add_argument("--subset", choices=["dev", "teste", "todos"], default="dev")
     ap.add_argument("--local", action="store_true", help="só a busca, no computador, sem custo")
+    ap.add_argument("--ia-local", action="store_true", help="busca e resposta no computador")
+    ap.add_argument("--busca", choices=["palavras", "sentido"], default="sentido")
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--juiz-runs", type=int, default=0, help="em quantas execuções usar o juiz")
     ap.add_argument("--max-usd", type=float, help="teto da rodada inteira, juiz incluído")
     args = ap.parse_args(argv)
-    if not args.local and not (args.max_usd and args.max_usd > 0):
+    if not (args.local or args.ia_local) and not (args.max_usd and args.max_usd > 0):
         ap.error("--max-usd é obrigatório quando usa a AWS")
     return args
+
+
+def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> int:
+    """Uma execução por configuração, sem juiz: a IA pequena não serve para dar nota."""
+    ia = cfg["local"]
+    with local.servidores(ia, RAIZ):
+        for nome in args.config:
+            c = cfg["configs"].get(nome)
+            if c is None or "rerank" in c:
+                raise SystemExit(f"{nome} não roda no computador")
+            corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", c["corte_local"])
+            buscador = local.montar_buscador(args.busca, corpus, ia, RAIZ / ".cache", c["top_k"])
+            quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
+            base = RESULTADOS / f"{quando}-ia-local-{nome}-{args.subset}"
+            caixa = Caixa(pricing.SemCusto(), 0.0)
+            with base.with_suffix(".jsonl").open("w", encoding="utf-8", buffering=1) as saida:
+
+                def gravar(linha: dict, saida=saida, rodada=base.name, nome=nome) -> None:
+                    linha |= {"run_id": rodada, "config": nome}
+                    print(json.dumps(linha, ensure_ascii=False), file=saida)
+
+                modelo = local.ModeloLocal(ia["gerador"])
+                linhas, completo = rodar_bedrock(itens, buscador, modelo, caixa, gravar=gravar)
+            gravar_csv(base.with_suffix(".csv"), linhas)
+            resumo = resumir(itens, linhas, caixa, completo) | {
+                "origem": f"computador local, {modelo.modelo}, busca por {args.busca}",
+                "config": nome,
+                "subset": args.subset,
+                "commit": versao_git(),
+            }
+            texto = json.dumps(resumo, ensure_ascii=False, indent=2)
+            base.with_suffix(".json").write_text(texto, encoding="utf-8")
+            print(texto)
+            if not completo:
+                return 2
+    return 0
 
 
 def main() -> int:
@@ -285,6 +325,9 @@ def main() -> int:
         (RESULTADOS / f"local-{args.subset}.md").write_text(texto, encoding="utf-8")
         print(texto)
         return 0
+
+    if args.ia_local:
+        return medir_ia_local(args, cfg, itens)
 
     import boto3
 

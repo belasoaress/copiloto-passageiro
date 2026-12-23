@@ -30,3 +30,17 @@ configs:
     top_k_busca: 20
     top_k: 5
     rerank: amazon.rerank-v1:0
+# Versão sem nuvem, para demonstração. Não faz parte da comparação A, B e C.
+local:
+  gerador:
+    modelo: Qwen3-4B-Q4_K_M
+    arquivo: Qwen3-4B-Q4_K_M.gguf
+    porta: 8081
+    opcoes: ["-ngl", 99, "-fa", "on", "-c", 6144, "-np", 1]
+    max_tokens: 400
+    temperatura: 0
+  embedding:
+    modelo: Qwen3-Embedding-0.6B-Q8_0
+    arquivo: emb.gguf
+    porta: 8082
+    opcoes: ["--device", "none", "--embedding", "--pooling", "last", "-c", 8192, "-b", 8192, "-ub", 8192, "-np", 1]
