@@ -18,6 +18,7 @@
 ## Pontos para a revisão humana
 
 - Revisão por IA em 23/12/2026: 8 perguntas com ajuste sugerido, 6 corrigidas (q008, q011, q018, q043, q044 e q045). Não conta como revisão humana.
+- Aprovação por uma segunda IA, no mesmo dia: ela respondeu às 50 pela norma antes de ver o gabarito (`aprovacao-ia-respostas.jsonl`) e depois comparou (`aprovacao-ia.jsonl`). Aprovou 47 e pediu ajuste em q018, q044 e q046, todos aplicados. É o mesmo modelo que escreveu as perguntas, então pode repetir os mesmos enganos. Também não conta como revisão humana.
 - **q028 e q050 esperam decisão:** medem o texto do Decreto 5.910, com aviso de que o valor pode ser maior. A ANAC já informa 1.519 DES para bagagem. Usar os valores novos exige incluir a fonte no corpus.
 - As 10 de maior risco, boas para ler além das sorteadas: q028, q050, q044, q043, q041, q011, q030, q045, q047 e q010.
 

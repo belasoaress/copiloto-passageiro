@@ -4,7 +4,7 @@ Assistente em português que responde sobre direitos do passageiro aéreo citand
 
 > **Projeto de estudo. Não é canal oficial da ANAC nem orientação jurídica.**
 
-**Situação em 23/12/2026:** a parte local funciona. Nada foi criado na AWS e nenhum resultado do Bedrock existe ainda. O gold set é rascunho, sem revisão humana.
+**Situação em 23/12/2026:** a parte local funciona. Nada foi criado na AWS e nenhum resultado do Bedrock existe ainda. O gold set passou por uma segunda IA, que respondeu às 50 perguntas pela norma antes de ver o gabarito. **Ainda não há revisão humana.**
 
 ## Por que este tema
 
@@ -37,6 +37,26 @@ uv run python evals/run_eval.py --local --config A_fixo B_sem_topo B_por_artigo 
 A medição local usa busca por palavras (BM25). Ela serve para testar o código e o gold set, e **não prevê o resultado do Bedrock**. O último resultado está em [evals/results/local-todos.md](evals/results/local-todos.md).
 
 O texto das normas não fica no repositório. `corpus/manifest.csv` guarda o endereço e o hash de cada página, e `uv run python corpus/fetch.py --conferir` baixa de novo e avisa se alguma mudou.
+
+## Usar com uma IA no próprio computador (sem custo)
+
+É a versão de demonstração: a mesma separação por artigo e o mesmo prompt, com modelos abertos no lugar dos da AWS. Ela **não mostra o que o Bedrock faria**.
+
+| Parte | Aqui | Na AWS |
+|---|---|---|
+| Busca | Qwen3-Embedding-0.6B | Titan V2 e Bedrock Knowledge Bases |
+| Resposta | Qwen3-4B (Q4_K_M) | Nova 2 Lite |
+
+1. Crie uma pasta `ia-local` ao lado deste projeto (ou indique outra em `COPILOTO_IA_LOCAL`).
+2. Em `ia-local/llama`, abra o pacote do [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) para a sua placa. O teste foi com a versão b13665.
+3. Em `ia-local`, salve `Qwen3-4B-Q4_K_M.gguf` ([origem](https://huggingface.co/Qwen/Qwen3-4B-GGUF)) e o arquivo Q8_0 do [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) com o nome `emb.gguf`.
+
+```bash
+uv run python scripts/app_local.py       # abre a tela em http://127.0.0.1:8000
+uv run python evals/run_eval.py --ia-local --config B_por_artigo --subset todos
+```
+
+A primeira abertura calcula os vetores das normas e levou perto de 5 minutos. Em uma GTX 1650 de 4 GB cada resposta leva cerca de 20 segundos. A tela só atende o próprio computador e não guarda perguntas.
 
 ## Rodar na AWS (gasta crédito)
 
