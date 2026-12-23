@@ -29,7 +29,8 @@ class Precos:
         """Consulta ao índice e rerank. O embedding da pergunta (dezenas de tokens) fica fora."""
         valor = self._t["s3vectors"]["consultas_por_milhao"] / MILHAO
         if rerank:
-            valor += self._t["rerank"][rerank]["por_1000_consultas"] / 1000
+            p = self._t["rerank"][rerank]
+            valor += p["consultas_por_busca"] * p["por_1000_consultas"] / 1000
         return valor
 
     def em_reais(self, usd: float) -> float:

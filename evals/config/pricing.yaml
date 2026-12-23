@@ -8,7 +8,9 @@ modelos:                              # por 1 milhão de tokens
   us.amazon.nova-pro-v1:0: {entrada: 0.80, saida: 3.20}
   amazon.titan-embed-text-v2:0: {entrada: 0.02, saida: 0}
 rerank:
-  amazon.rerank-v1:0: {por_1000_consultas: 1.00}
+  # Até 100 pedaços de 512 tokens por consulta. Com 20 artigos longos pode passar de 100,
+  # então toda busca conta como 2 consultas: o custo mostrado é o máximo, não o exato.
+  amazon.rerank-v1:0: {por_1000_consultas: 1.00, consultas_por_busca: 2}
 s3vectors:
   consultas_por_milhao: 2.50
 cambio:
