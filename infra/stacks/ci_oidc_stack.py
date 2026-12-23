@@ -14,6 +14,7 @@ import aws_cdk as cdk
 from aws_cdk import aws_iam as iam
 from constructs import Construct
 
+from infra.stacks.guard_stack import negar_marketplace
 from infra.stacks.modelos import (
     EMBEDDING,
     GERADOR,
@@ -56,7 +57,7 @@ class CiOidcStack(cdk.Stack):
                 client_id_list=["sts.amazonaws.com"],
             ).attr_arn
 
-        papel = iam.Role(
+        self.papel = papel = iam.Role(
             self,
             "PapelCi",
             max_session_duration=cdk.Duration.hours(1),
@@ -98,4 +99,6 @@ class CiOidcStack(cdk.Stack):
         papel.add_to_policy(
             iam.PolicyStatement(sid="Rerank", actions=["bedrock:Rerank"], resources=["*"])
         )
+        # Hoje nada concede isto ao papel; a negação vale mesmo que alguém conceda depois.
+        papel.add_to_policy(negar_marketplace())
         cdk.CfnOutput(self, "PapelCiArn", value=papel.role_arn)
