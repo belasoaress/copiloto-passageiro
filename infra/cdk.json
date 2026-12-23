@@ -1,0 +1,5 @@
+{
+  "app": "uv run --group infra python app.py",
+  "output": "cdk.out",
+  "versionReporting": false
+}
