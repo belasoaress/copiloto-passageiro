@@ -57,6 +57,10 @@ def test_citar_artigo_que_nao_esta_no_trecho_nao_vale():
         ("Art. 21. O transportador", True),
         ("atraso por mais de quatro horas", True),
         ("dez quilos", False),
+        ("Art. 28. Na forma do art. 21, o prazo.", False),
+        ("fim do anterior. Art. 21. O transportador", True),
+        ("o limite do número 1 do Artigo 21", False),
+        ("III - outro\nArtigo 21 – Título", True),
     ],
 )
 def test_citacao_no_corte_fixo_que_nao_tem_artigo(texto, certo):
@@ -81,6 +85,7 @@ def test_artigo_com_letra_nao_se_confunde_com_o_numero():
         ("A regra foi revogada.", False),
         ("Não é verdade que você tem direito a internet.", False),
         ("Não se preocupe: você tem direito a internet.", True),
+        ("Você não paga nada e tem direito a internet.", True),
         ("Você não tem direito a internet. Aliás, tem direito a internet.", True),
     ],
 )

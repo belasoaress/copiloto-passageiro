@@ -1,15 +1,19 @@
 """Comandos que mexem com a AWS ou com a rede, testados com respostas falsas."""
 
 import csv
+import http.client
+import io
+import subprocess
 
 import boto3
 import pytest
 import yaml
+from botocore.exceptions import NoCredentialsError
 from botocore.stub import Stubber
 
 from copiloto.pricing import Precos
 from corpus import fetch
-from evals import calibrar, run_eval
+from evals import calibrar, portao, run_eval
 from scripts import conferir_conta, ingest
 from tests.test_pipeline import CFG, FALSO, RAIZ
 
@@ -132,6 +136,49 @@ def test_conferir_segue_quando_um_site_cai(monkeypatch, capsys):
     assert "0 normas conferidas" in saida.out
 
 
+@pytest.mark.parametrize("cai", [b"curto", http.client.IncompleteRead(b"")])
+def test_conferir_segue_com_resposta_ruim(monkeypatch, capsys, cai):
+    class Resposta(io.BytesIO):
+        def read(self, *_):
+            if isinstance(cai, Exception):
+                raise cai
+            return cai
+
+    falhou = subprocess.CompletedProcess([], 56, b"", b"")
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", lambda *a, **k: Resposta())
+    monkeypatch.setattr(fetch.shutil, "which", lambda nome: "curl")
+    monkeypatch.setattr(fetch.subprocess, "run", lambda *a, **k: falhou)
+    monkeypatch.setattr("sys.argv", ["fetch.py", "--conferir"])
+    assert fetch.main() == 1
+    assert capsys.readouterr().err.count("NÃO CONFERIDA") == len(fetch.ler_fontes())
+
+
+@pytest.mark.parametrize("teto", ["nan", "0"])
+def test_teto_da_ingestao_barra_antes_de_abrir_a_aws(monkeypatch, tmp_path, teto):
+    (tmp_path / "a.md").write_text("x" * 1000, encoding="utf-8")
+    monkeypatch.setattr(ingest, "listar", lambda pasta: [tmp_path / "a.md"])
+    monkeypatch.setattr(ingest.boto3, "client", lambda *a, **k: pytest.fail("abriu a AWS"))
+    opcoes = ["--config", "A_fixo", "--bucket", "b", "--kb", "k", "--data-source", "d"]
+    monkeypatch.setattr("sys.argv", ["ingest.py", *opcoes, "--max-usd", teto])
+    with pytest.raises(SystemExit, match="nada foi enviado"):
+        ingest.main()
+
+
+def test_conferir_conta_sem_login_explica(monkeypatch):
+    def sem_login(*_):
+        raise NoCredentialsError
+
+    monkeypatch.setattr(conferir_conta, "conferir", sem_login)
+    monkeypatch.setattr(conferir_conta.boto3, "client", lambda *a, **k: None)
+    with pytest.raises(SystemExit, match="sem acesso à conta"):
+        conferir_conta.main()
+
+
+def test_portao_nao_aceita_dois_resumos(capsys):
+    assert portao.main(["antigo.json", "novo.json"]) == 1
+    assert "um resumo só" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize(
     ("nomes", "valor", "motivo"),
     [
@@ -175,9 +222,30 @@ def test_calibracao_conta_nota_invalida_como_discordancia():
         {"rodada": "r1", "id": f"q{n}", "rotulo_humano": r}
         for n, r in enumerate(["correta", "Correta ", "errada", "errada"])
     ]
-    medido = calibrar.medir(rotulos, JULGADAS)
+    medido = calibrar.medir(rotulos, JULGADAS, minimo=4)
+    assert medido["juiz_vale"]
     # Observada 3/4; ao acaso (2*2 + 2*1)/16 = 3/8; kappa = (3/4 - 3/8) / (5/8) = 0,6.
     assert medido["kappa"] == pytest.approx(0.6)
     assert medido["matriz_humano_juiz"]["errada->invalida"] == 1
     with pytest.raises(ValueError, match="q0"):
         calibrar.medir([rotulos[0] | {"rotulo_humano": ""}], JULGADAS)
+
+
+@pytest.mark.parametrize(("n", "motivo"), [(1, "amostra insuficiente"), (40, "não medido")])
+def test_calibracao_nao_aprova_sem_base(n, motivo):
+    julgadas = {("r1", f"q{i}"): {"juiz": {"correcao": "correta"}} for i in range(n)}
+    rotulos = [{"rodada": "r1", "id": f"q{i}", "rotulo_humano": "correta"} for i in range(n)]
+    medido = calibrar.medir(rotulos, julgadas)
+    assert not medido["juiz_vale"]
+    assert motivo in medido["motivo"]
+
+
+@pytest.mark.parametrize("separador", [",", ";"])
+def test_planilha_salva_pelo_excel(tmp_path, separador):
+    arq = tmp_path / "p.csv"
+    linhas = [separador.join(li) for li in (["rodada", "id", "rotulo_humano"], ["r1", "q1", "é"])]
+    arq.write_text("\n".join(linhas), encoding="utf-8-sig")
+    assert calibrar.ler_planilha(arq) == [{"rodada": "r1", "id": "q1", "rotulo_humano": "é"}]
+    arq.write_text("\n".join(linhas), encoding="cp1252")
+    with pytest.raises(ValueError, match="UTF-8"):
+        calibrar.ler_planilha(arq)

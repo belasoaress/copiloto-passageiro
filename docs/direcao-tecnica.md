@@ -54,7 +54,7 @@ Resultados reproduzidos em memória. Linhas do commit acima.
 |---|---|
 | 1 | Parcial: a q043 nova contradiz a regra antiga e está em `teste`. Medir bem exige a proposta 1 da seção 4 |
 | 2 | Resolvido como alerta para leitura humana; paráfrase depende do juiz |
-| 3 a 9 | Resolvidos, com teste |
+| 3 a 9 | Resolvidos, com teste. O fluxo do CI (item 3) só ficou certo na última revisão: antes podia ler uma rodada antiga |
 | 10 | Declarado; `B_sem_topo` mede a diferença no computador |
 | 11 a 14 | Aceitos como limites, em `docs/arquitetura.md`; a média por pergunta está em `evals/comparar.py` |
 

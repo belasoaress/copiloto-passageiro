@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 import re
 from collections import Counter
@@ -17,6 +18,8 @@ ARTIGO = re.compile(rf"\bart(?:igo|\.)? ?{NUMERO}")
 SEPARADOR = r"(?:, ?(?:e )?| e )"
 ARTIGOS = re.compile(rf"\bart(?:igos|s\.?) ?({NUMERO}(?:{SEPARADOR}{NUMERO})*)")
 CITACAO = re.compile(r"\[(\d+(?: ?(?:,|e) ?\d+)*)\]")
+# Começo de artigo: abre linha ou frase. "Na forma do art. 21" só menciona outro artigo.
+ABERTURA = re.compile(r"(?:^|[\n.;:])\s*[\"“]?(Art(?:\.|igo) ?\d+(?: ?[oº°])?(?:-[A-Z]\b)?)")
 NEGACAO = re.compile(r"\b(?:nao|nem|nunca)\b")
 
 
@@ -61,6 +64,11 @@ def artigos_citados(resposta: str) -> set[str]:
     return {f"art{n}{letra.upper()}" for n, letra in achados}
 
 
+def artigos_abertos(texto: str) -> set[str]:
+    """Artigos que começam dentro do trecho, sem os que ele apenas menciona."""
+    return artigos_citados("; ".join(ABERTURA.findall(texto)))
+
+
 def cita_certo(item: dict, resposta: str, trechos: list[Trecho]) -> bool:
     """Escreve um artigo esperado e aponta um [n] que traz esse artigo."""
     numeros = {int(n) for grupo in CITACAO.findall(resposta) for n in re.findall(r"\d+", grupo)}
@@ -73,7 +81,7 @@ def cita_certo(item: dict, resposta: str, trechos: list[Trecho]) -> bool:
         if trecho.artigo:
             return trecho.artigo == artigo
         # No corte fixo o trecho não tem artigo, e o meio do artigo pode vir sem o número dele.
-        return artigo in artigos_citados(trecho.texto) or normalizar(evidencia) in normalizar(
+        return artigo in artigos_abertos(trecho.texto) or normalizar(evidencia) in normalizar(
             trecho.texto
         )
 
@@ -92,7 +100,8 @@ def afirma_proibida(item: dict, resposta: str) -> bool:
     texto = normalizar(resposta)
     for frase in item.get("afirmacao_proibida", []):
         for achado in re.finditer(re.escape(normalizar(frase)), texto):
-            oracao = re.split(r"[.,;:!?]", texto[: achado.start()])[-1]
+            # "nao e": aqui o "e" é o verbo "é", já sem acento.
+            oracao = re.split(r"[.,;:!?]|(?<!nao) e | mas ", texto[: achado.start()])[-1]
             if not NEGACAO.search(oracao):
                 return True
     return False
@@ -154,14 +163,17 @@ def bootstrap_pareado(
 
 
 def kappa(humano: list[str], juiz: list[str]) -> float:
-    """Kappa de Cohen: concordância acima do acaso entre pessoa e juiz."""
+    """Kappa de Cohen: concordância acima do acaso entre pessoa e juiz.
+
+    Com uma única nota dos dois lados, o acaso já explica tudo e o kappa não existe: devolve nan.
+    """
     if len(humano) != len(juiz) or not humano:
         raise ValueError("as listas precisam ter o mesmo tamanho")
     n = len(humano)
     observada = sum(h == j for h, j in zip(humano, juiz, strict=True)) / n
     ch, cj = Counter(humano), Counter(juiz)
     acaso = sum(ch[c] * cj[c] for c in ch) / n**2
-    return 1.0 if acaso == 1 else (observada - acaso) / (1 - acaso)
+    return math.nan if acaso == 1 else (observada - acaso) / (1 - acaso)
 
 
 def portao_smoke(resumo: dict, base: dict, max_usd: float = 0.50) -> list[str]:

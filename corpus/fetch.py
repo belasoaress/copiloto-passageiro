@@ -9,6 +9,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import http.client
 import shutil
 import subprocess
 import sys
@@ -44,7 +45,7 @@ def baixar(url: str) -> bytes:
         pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE})
         with urllib.request.urlopen(pedido, timeout=60) as resposta:
             return resposta.read()
-    except OSError as erro:
+    except (OSError, http.client.HTTPException) as erro:
         nativo = Path("C:/Windows/System32/curl.exe")
         curl = str(nativo) if nativo.exists() else shutil.which("curl")
         if not curl:
@@ -88,14 +89,14 @@ def main() -> int:
             print(f"baixando {doc}")
             try:
                 conteudo = baixar(fonte["url"])
+                if len(conteudo) < TAMANHO_MINIMO:
+                    raise FalhaNoDownload(f"{doc}: só {len(conteudo)} bytes, pequeno demais")
             except FalhaNoDownload as erro:
                 if not args.conferir:
                     raise SystemExit(f"não deu para baixar {erro}") from erro
                 print(f"  NÃO CONFERIDA: {erro}", file=sys.stderr)
                 sem_resposta.append(doc)
                 continue
-        if len(conteudo) < TAMANHO_MINIMO:
-            raise SystemExit(f"{doc}: resposta com {len(conteudo)} bytes, pequena demais")
         sha = hashlib.sha256(conteudo).hexdigest()
         anterior = antigo.get(doc, {})
         if (anterior or args.conferir) and anterior.get("sha256") != sha:

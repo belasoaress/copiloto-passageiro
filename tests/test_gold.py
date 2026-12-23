@@ -40,6 +40,6 @@ def test_campos(item):
 @pytest.mark.parametrize("item", [i for i in ITENS if i["tipo"] != "recusa"], ids=lambda i: i["id"])
 def test_evidencia_literal(item):
     for artigo, evidencia in zip(item["artigo_esperado"], item["evidencia"], strict=True):
-        assert 4 <= len(evidencia.split()) <= 30
+        assert 5 <= len(evidencia.split()) <= 30
         texto = (ARTIGOS / f"{artigo.replace(':', '__')}.md").read_text(encoding="utf-8")
         assert normalizar(evidencia) in normalizar(texto), f"{artigo}: {evidencia}"

@@ -50,11 +50,14 @@ def conferir(sts, bedrock, cfg: dict) -> list[str]:
 
 def main() -> int:
     cfg = yaml.safe_load((RAIZ / "configs.yaml").read_text(encoding="utf-8"))
-    problemas = conferir(
-        boto3.client("sts", region_name=cfg["regiao"]),
-        boto3.client("bedrock", region_name=cfg["regiao"]),
-        cfg,
-    )
+    try:
+        problemas = conferir(
+            boto3.client("sts", region_name=cfg["regiao"]),
+            boto3.client("bedrock", region_name=cfg["regiao"]),
+            cfg,
+        )
+    except (ClientError, BotoCoreError) as erro:
+        raise SystemExit(f"sem acesso à conta, entre com o papel de trabalho: {erro}") from erro
     for p in problemas:
         print(f"PROBLEMA: {p}", file=sys.stderr)
     print("Confira à mão em Billing > Credits: o crédito aparece, cobre Bedrock e S3, não venceu.")

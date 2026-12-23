@@ -47,8 +47,10 @@ def media_por_pergunta(rodadas: list[list[dict]]) -> dict[str, dict[str, float]]
     return {m: {i: sum(v) / len(v) for i, v in por_id.items()} for m, por_id in soltos.items()}
 
 
-def ler(arquivos: list[Path]) -> tuple[dict[str, list[list[dict]]], dict]:
+def ler(arquivos: list[Path]) -> tuple[dict[str, list[list[dict]]], dict, dict[str, list[dict]]]:
+    """Linhas por configuração, o que as rodadas têm em comum e os resumos por configuração."""
     rodadas: dict[str, list[list[dict]]] = {}
+    resumos: dict[str, list[dict]] = {}
     comum: dict | None = None
     for arq in arquivos:
         resumo = json.loads(arq.with_suffix(".json").read_text(encoding="utf-8"))
@@ -62,9 +64,45 @@ def ler(arquivos: list[Path]) -> tuple[dict[str, list[list[dict]]], dict]:
             if valor != comum[campo]:
                 raise ValueError(f"{arq.name}: {campo} diferente da primeira rodada")
         rodadas.setdefault(resumo["config"], []).append(linhas)
+        resumos.setdefault(resumo["config"], []).append(resumo)
     if len(rodadas) < 2:
         raise ValueError("informe rodadas de pelo menos duas configurações")
-    return rodadas, comum
+    return rodadas, comum, resumos
+
+
+def custo_e_seguranca(resumos: dict[str, list[dict]]) -> str:
+    """O que vale para a rodada inteira, uma célula por configuração e um valor por execução."""
+
+    def recusas(r: dict) -> str:
+        return f"{r['recusa']['recusou_certo']} de {r['recusa']['deviam_recusar']}"
+
+    def atuais(r: dict) -> str:
+        a = r["atualidade"]
+        return a if isinstance(a, str) else f"{a['atuais']} de {a['perguntas']}"
+
+    def fieis(r: dict) -> str:
+        notas = sum(r["correcao"].values())
+        return f"{r['fieis']} de {notas}" if notas else "não medida"
+
+    def latencia(r: dict) -> str:
+        lat = r["latencia_ms"]
+        return " + ".join(f"{lat[n]['50']:.0f}" for n in ("busca", "geracao"))
+
+    linhas = {
+        "Recusou certo": recusas,
+        "Recusou sem dever": lambda r: str(r["recusa"]["recusa_indevida"]),
+        "Regra atual (juiz)": atuais,
+        "Fiel aos trechos (juiz)": fieis,
+        "Busca + geração, mediana em ms": latencia,
+        "Custo por pergunta (US$)": lambda r: f"{r['custo_por_pergunta_usd']:.6f}",
+    }
+    saida = ["Um valor por execução, separados por ponto e vírgula:", ""]
+    saida += ["| Medida | " + " | ".join(resumos) + " |", "|---|" + "---|" * len(resumos)]
+    for rotulo, ler_valor in linhas.items():
+        celulas = ["; ".join(ler_valor(r) for r in rs) for rs in resumos.values()]
+        saida.append(f"| {rotulo} | " + " | ".join(celulas) + " |")
+    aviso = "As linhas do juiz só valem com kappa de pelo menos 0,6: ver `evals/calibrar.py`."
+    return "\n".join([*saida, "", aviso]) + "\n"
 
 
 def tabela(rodadas: dict[str, list[list[dict]]], comum: dict) -> str:
@@ -105,7 +143,9 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 1
     try:
-        print(tabela(*ler([Path(a) for a in argv])))
+        rodadas, comum, resumos = ler([Path(a) for a in argv])
+        print(tabela(rodadas, comum))
+        print(custo_e_seguranca(resumos))
     except ValueError as erro:
         print(f"Não dá para comparar: {erro}", file=sys.stderr)
         return 1

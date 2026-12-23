@@ -83,7 +83,8 @@ def main() -> int:
 
     pior = pior_custo(arquivos, Precos(RAIZ / "evals/config/pricing.yaml"))
     print(f"pior caso do embedding: US$ {pior:.4f}")
-    if pior > args.max_usd:
+    # "not <=" barra também o nan, que passaria por qualquer ">".
+    if not pior <= args.max_usd:
         raise SystemExit(f"passa do teto de US$ {args.max_usd:.4f}: nada foi enviado")
 
     s3 = boto3.client("s3", region_name=cfg["regiao"])

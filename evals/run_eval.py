@@ -152,6 +152,10 @@ def resumir(itens: list[dict], linhas: list[dict], caixa: Caixa, completo: bool)
         "perguntas": len(linhas),
         "hits5": int(sum(li["hit5"] for li in com_norma)),
         **{m: media([li[m] for li in com_norma]) for m in BUSCA},
+        # Só existe quando o trecho sabe de qual artigo veio: na A, fica sem valor.
+        "hit5_artigo": media([li["hit5_artigo"] for li in com_norma])
+        if any(t["artigo"] for li in com_norma for t in li["trechos"])
+        else None,
         "cita_certo": media([float(li["cita_certo"]) for li in com_norma]),
         "afirmacoes_proibidas": sum(li["afirma_proibida"] for li in com_norma),
         "recusa": metrics.recusa(

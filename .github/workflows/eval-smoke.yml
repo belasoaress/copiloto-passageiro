@@ -30,6 +30,8 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: us-west-2
+      # Resultados antigos vêm no repositório: sem apagar, o portão leria a rodada errada.
+      - run: rm -f evals/results/*-B_por_artigo-dev-r1.json
       - run: uv run python evals/run_eval.py --config B_por_artigo --subset dev --max-usd 0.50
       - name: Comparar com a base
         run: uv run python evals/portao.py evals/results/*-B_por_artigo-dev-r1.json | tee -a "$GITHUB_STEP_SUMMARY"

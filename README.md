@@ -56,9 +56,11 @@ uv run python scripts/ingest.py --config A_fixo       --bucket BUCKET --kb KB_A 
 uv run python scripts/ingest.py --config B_por_artigo --bucket BUCKET --kb KB_B --data-source FONTE_B --max-usd 0.05
 export KB_A_FIXO=KB_A KB_B_POR_ARTIGO=KB_B
 uv run python evals/run_eval.py --config B_por_artigo --subset dev --max-usd 0.50
+# Para comparar e calibrar: as duas configurações, todas as perguntas e o juiz ligado
+uv run python evals/run_eval.py --config A_fixo B_por_artigo --subset todos --juiz-runs 1 --max-usd TETO
 ```
 
-Os outros nomes em maiúsculas saem no fim do `cdk deploy`. O `--max-usd` é obrigatório: o programa calcula o pior caso antes de gastar e para se ele passar do teto.
+`TETO` é o limite em dólares que você escolher. Os outros nomes em maiúsculas saem no fim do `cdk deploy`. O `--max-usd` é obrigatório: o programa calcula o pior caso antes de gastar e para se ele passar do teto.
 
 ### Travas de gasto
 
@@ -79,7 +81,7 @@ uv run python evals/calibrar.py exportar evals/results/RODADA_B.jsonl --saida ro
 uv run python evals/calibrar.py medir evals/results/RODADA_B.jsonl --planilha rotular.csv
 ```
 
-O primeiro gera a tabela com intervalo de 95%. Os outros comparam o juiz automático com uma pessoa, que não vê a nota dele. Com kappa abaixo de 0,6, a nota do juiz não deve ser publicada.
+O primeiro exige rodadas de pelo menos duas configurações e gera a tabela com intervalo de 95%, custo e latência. Os outros comparam o juiz automático com uma pessoa, que não vê a nota dele. São 40 respostas, o mínimo para o resultado valer. Com kappa abaixo de 0,6, a nota do juiz não deve ser publicada.
 
 ### Apagar tudo
 

@@ -6,9 +6,9 @@ Estes números medem a busca por palavras no computador. **Não são resultado d
 
 | Configuração | hit@1 | hit@5 | hit@5 com todas as normas | MRR@5 | hit@5 por artigo |
 |---|---|---|---|---|---|
-| A_fixo | 30% | 45% | 38% | 0.35 | não se aplica |
-| B_sem_topo | 32% | 50% | 40% | 0.39 | 50% |
-| B_por_artigo | 32% | 55% | 48% | 0.42 | 55% |
+| A_fixo | 30% | 45% | 35% | 0.35 | não se aplica |
+| B_sem_topo | 32% | 50% | 38% | 0.39 | 50% |
+| B_por_artigo | 32% | 55% | 45% | 0.42 | 55% |
 
 Diferença B_sem_topo menos A_fixo, com intervalo de 95% (bootstrap pareado):
 
