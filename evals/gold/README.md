@@ -34,3 +34,11 @@
 40 perguntas (32 com resposta e 8 de recusa), escritas em 24/12/2026 por um agente de IA que não leu a instrução nem os resultados. Outra IA respondeu às 40 pela norma antes de ver o gabarito: aprovou 38 e pediu ajuste em n017 e n029, os dois aplicados. **Sem revisão humana.**
 
 Regra de uso, fixada antes da primeira medição: elas servem só para conferir. Quem ajustar instrução, busca ou modelo olhando os erros delas precisa escrever outras. A medida principal é quantas das 32 saem certas; são comparados o modelo de 4B com a instrução antiga e com a nova, e duas IAs maiores com a instrução nova.
+
+**Atualização de 24/12/2026:** os erros de busca destas 40 foram olhados para escolher a busca ampla. Para busca, elas não são mais inéditas.
+
+## Segundas inéditas (`gold_v3_ineditas.jsonl`)
+
+40 perguntas (32 com resposta e 8 de recusa), escritas em 24/12/2026 por um agente de IA que não leu a instrução, a busca nem os resultados. **Sem revisão humana.** Conferem a busca ampla contra a anterior (`sentido`), as duas com a Gemma 4 12B e a instrução v2.
+
+Fixado antes de medir: a medida principal é quantas das 32 saem certas; a segunda é em quantas chega à IA algum artigo com a evidência. A aprovação por outra IA corre em paralelo com a medição, sem acesso às respostas: se ela mudar o texto de uma pergunta, essa pergunta é medida de novo.

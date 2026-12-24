@@ -16,8 +16,8 @@ def ler(nome):
     return [json.loads(li) for li in texto.splitlines()]
 
 
-V1, INEDITAS = ler("gold_v1.jsonl"), ler("gold_v2_ineditas.jsonl")
-ITENS = V1 + INEDITAS
+V1, V2, V3 = (ler(f"gold_{v}.jsonl") for v in ("v1", "v2_ineditas", "v3_ineditas"))
+ITENS = V1 + V2 + V3
 ARTIGOS = RAIZ / "corpus/txt/artigos"
 
 
@@ -30,10 +30,11 @@ def test_composicao():
 
 
 def test_ineditas_nao_repetem_as_antigas():
-    assert len({i["id"] for i in ITENS}) == 90
-    assert len({normalizar(i["pergunta"]) for i in ITENS}) == 90
-    assert Counter(i["tipo"] == "recusa" for i in INEDITAS) == {False: 32, True: 8}
-    assert {i["split"] for i in INEDITAS} == {"inedita"}
+    assert len({i["id"] for i in ITENS}) == 130
+    assert len({normalizar(i["pergunta"]) for i in ITENS}) == 130
+    for conjunto in (V2, V3):
+        assert Counter(i["tipo"] == "recusa" for i in conjunto) == {False: 32, True: 8}
+        assert {i["split"] for i in conjunto} == {"inedita"}
 
 
 @pytest.mark.parametrize("item", ITENS, ids=lambda i: i["id"])

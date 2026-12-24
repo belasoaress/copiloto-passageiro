@@ -4,6 +4,7 @@ import json
 import threading
 import urllib.error
 import urllib.request
+from dataclasses import replace
 
 import pytest
 import yaml
@@ -32,6 +33,33 @@ def test_busca_por_sentido_ordena_e_guarda_os_vetores(tmp_path):
         assert busca.buscar("sumiu a mala")[0].artigo == "art1"
     # A segunda vez só calcula a pergunta: os trechos vêm do arquivo guardado.
     assert chamadas == [2, 1, 1]
+
+
+def test_busca_ampla_poe_na_frente_o_artigo_citado_e_respeita_o_tamanho():
+    tres = [replace(TRECHOS[0], artigo=a, texto="x" * 10) for a in ("art1", "art7", "art25-B")]
+    busca = local.BuscadorAmplo(Lista(*tres), 2)
+    assert [t.artigo for t in busca.buscar("o que diz o art. 25-b?")] == ["art25-B", "art1"]
+    assert [t.artigo for t in busca.buscar("e a mala?")] == ["art1", "art7"]
+    assert len(local.BuscadorAmplo(Lista(*tres), 3, 25).buscar("e a mala?")) == 2
+    assert len(local.BuscadorAmplo(Lista(*tres), 3, 5).buscar("e a mala?")) == 1
+
+
+def test_limite_de_letras_vale_so_para_o_vetor(tmp_path):
+    vistos = []
+
+    def calcular(textos):
+        vistos.extend(textos)
+        return [[1.0] for _ in textos]
+
+    busca = local.BuscadorSentido(TRECHOS, calcular, "m", tmp_path, 1, 5)
+    assert vistos == ["Norma", "Norma"]
+    assert busca.buscar("x")[0].texto == TRECHOS[0].texto
+
+
+def test_escolher_busca_troca_so_a_ia_de_busca():
+    config = {"gerador": 1, "embedding": 2, "embedding_ampla": 3}
+    assert local.escolher_busca(config, "sentido") is config
+    assert local.escolher_busca(config, "ampla")["embedding"] == 3
 
 
 class Lista:

@@ -31,8 +31,12 @@ from copiloto import generate, local, pricing, retrieve  # noqa: E402
 from evals import juiz, metrics  # noqa: E402
 
 GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
-# Escritas depois da instrução v2, por quem não a leu: servem para conferir, não para ajustar.
-GOLD_INEDITAS = GOLD.with_name("gold_v2_ineditas.jsonl")
+# Escritas por quem não leu a instrução nem os resultados. A `inedita` conferiu a instrução e os
+# modelos e depois serviu para escolher a busca ampla; a `inedita2` confere a busca ampla.
+INEDITAS = {
+    "inedita": GOLD.with_name("gold_v2_ineditas.jsonl"),
+    "inedita2": GOLD.with_name("gold_v3_ineditas.jsonl"),
+}
 RESULTADOS = RAIZ / "evals/results"
 PROMPTS = {"v1": generate.PROMPT, "v2": generate.PROMPT_EXCECOES}
 BUSCA = ["hit1", "hit5", "hit5_completo", "mrr5"]
@@ -70,9 +74,9 @@ class Caixa:
 
 
 def ler_gold(subset: str) -> list[dict]:
-    arquivo = GOLD_INEDITAS if subset == "inedita" else GOLD
-    itens = [json.loads(li) for li in arquivo.read_text(encoding="utf-8").splitlines()]
-    return [i for i in itens if subset in ("todos", i["split"])]
+    texto = INEDITAS.get(subset, GOLD).read_text(encoding="utf-8")
+    itens = [json.loads(li) for li in texto.splitlines()]
+    return [i for i in itens if subset in ("todos", *INEDITAS) or subset == i["split"]]
 
 
 def media(valores: list[float]) -> float:
@@ -262,11 +266,13 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--config", nargs="+", required=True)
-    ap.add_argument("--subset", choices=["dev", "teste", "todos", "inedita"], default="dev")
+    ap.add_argument("--subset", choices=["dev", "teste", "todos", *INEDITAS], default="dev")
     ap.add_argument("--local", action="store_true", help="só a busca, no computador, sem custo")
     ap.add_argument("--ia-local", action="store_true", help="busca e resposta no computador")
     ap.add_argument(
-        "--busca", choices=["palavras", "sentido", "hibrida", "nenhuma"], default="sentido"
+        "--busca",
+        choices=["palavras", "sentido", "hibrida", "ampla", "nenhuma"],
+        default="sentido",
     )
     ap.add_argument(
         "--corretiva", action="store_true", help="a IA local descarta trecho que não serve"
@@ -284,7 +290,7 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
 
 def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> int:
     """Uma execução por configuração, sem juiz: a IA pequena não serve para dar nota."""
-    ia = local.escolher_modelo(cfg["local"], args.modelo)
+    ia = local.escolher_busca(local.escolher_modelo(cfg["local"], args.modelo), args.busca)
     with local.servidores(ia, RAIZ):
         for nome in args.config:
             c = cfg["configs"].get(nome)

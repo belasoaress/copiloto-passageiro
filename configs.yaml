@@ -44,6 +44,14 @@ local:
     arquivo: emb.gguf
     porta: 8082
     opcoes: ["--device", "none", "--embedding", "--pooling", "last", "-c", 8192, "-b", 8192, "-ub", 8192, "-np", 1]
+  # Busca da tela. Roda no processador, para deixar a placa com o gerador.
+  embedding_ampla:
+    modelo: Qwen3-Embedding-4B-Q4_K_M
+    arquivo: Qwen3-Embedding-4B-Q4_K_M.gguf
+    porta: 8085
+    opcoes: ["--device", "none", "-t", 6, "--embedding", "--pooling", "last", "-c", 4096, "-b", 1024, "-ub", 1024, "-np", 1]
+    max_letras: 2600         # do artigo, só para calcular o vetor; 10 dos 510 passam disso
+    top_k: 8
   # A tela usa a gemma12. As maiores não cabem inteiras na placa de 4 GB: 16 camadas ficam nela e o resto no processador.
   alternativas:
     qwen4: {}                # o próprio `gerador` acima, padrão da medição

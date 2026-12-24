@@ -10,6 +10,7 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.error
@@ -31,6 +32,9 @@ RRF_FUNDO = 20
 PROMPT_AVALIA = PROMPT.with_name("avalia_trecho_v1.md")
 # A busca corretiva lê o dobro do que entrega, para trocar trecho ruim por um mais abaixo.
 CORRETIVA_FUNDO = 10
+# O que cabe, com folga, no contexto de 8192 tokens do gerador.
+LETRAS_MAX = 20_000
+NUMERO_ARTIGO = re.compile(r"\bart(?:igo|\.)? ?(\d+)(?: ?[ºo°])?(-[A-Z]\b)?", re.IGNORECASE)
 
 
 class FalhaLocal(RuntimeError):
@@ -91,9 +95,18 @@ def embedding(config: dict) -> Callable[[list[str]], list[list[float]]]:
 class BuscadorSentido:
     """Busca por significado. Guarda os vetores em disco, porque calcular todos leva minutos."""
 
-    def __init__(self, trechos: list[Trecho], calcular, modelo: str, cache: Path, top_k: int = 5):
+    def __init__(
+        self,
+        trechos: list[Trecho],
+        calcular,
+        modelo: str,
+        cache: Path,
+        top_k: int = 5,
+        max_letras: int | None = None,
+    ):
         self.trechos, self.top_k, self._calcular = trechos, top_k, calcular
-        textos = [t.texto for t in trechos]
+        # O corte vale só para o vetor: quem busca recebe o artigo inteiro.
+        textos = [t.texto[:max_letras] for t in trechos]
         marca = hashlib.sha256("\0".join([modelo, *textos]).encode()).hexdigest()[:16]
         arq = cache / f"vetores-{marca}.json"
         if arq.exists():
@@ -111,6 +124,26 @@ class BuscadorSentido:
         notas = [sum(x * y for x, y in zip(alvo, v, strict=True)) for v in self._vetores]
         ordem = sorted(range(len(notas)), key=lambda i: -notas[i])[: self.top_k]
         return [replace(self.trechos[i], score=notas[i]) for i in ordem]
+
+
+class BuscadorAmplo:
+    """Traz mais artigos e põe na frente o que a pergunta cita pelo número."""
+
+    def __init__(self, buscador, top_k: int, max_letras: int = LETRAS_MAX):
+        self.buscador, self.top_k, self.max_letras = buscador, top_k, max_letras
+
+    def buscar(self, pergunta: str) -> list[Trecho]:
+        achados = self.buscador.buscar(pergunta)
+        pedidos = {f"art{n}{letra.upper()}" for n, letra in NUMERO_ARTIGO.findall(pergunta)}
+        # O mesmo número existe em várias normas: ficam as duas mais parecidas com a pergunta.
+        na_frente = [t for t in achados if t.artigo in pedidos][: 2 * len(pedidos)]
+        saida, letras = [], 0
+        for t in na_frente + [t for t in achados if t not in na_frente]:
+            letras += len(t.texto)
+            if len(saida) == self.top_k or (saida and letras > self.max_letras):
+                break
+            saida.append(t)
+        return saida
 
 
 class BuscadorHibrido:
@@ -173,7 +206,21 @@ def montar_buscador(tipo: str, trechos: list[Trecho], config: dict, cache: Path,
     if tipo == "palavras":
         return BuscadorLocal(trechos, top_k)
     emb = config["embedding"]
-    return BuscadorSentido(trechos, embedding(emb), emb["modelo"], cache, top_k)
+    ampla = tipo == "ampla"
+    sentido = BuscadorSentido(
+        trechos,
+        embedding(emb),
+        emb["modelo"],
+        cache,
+        len(trechos) if ampla else top_k,
+        emb.get("max_letras"),
+    )
+    return BuscadorAmplo(sentido, emb["top_k"]) if ampla else sentido
+
+
+def escolher_busca(config: dict, tipo: str) -> dict:
+    """A busca ampla usa outra IA de busca, com porta própria."""
+    return config | {"embedding": config["embedding_ampla"]} if tipo == "ampla" else config
 
 
 def escolher_modelo(config: dict, nome: str | None) -> dict:

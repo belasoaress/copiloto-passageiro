@@ -1,6 +1,6 @@
 """Tela de demonstração do Copiloto, com a IA no próprio computador. Sem nuvem e sem custo.
 
-Uso: python scripts/app_local.py [--busca sentido|palavras] [--porta 8000]
+Uso: python scripts/app_local.py [--busca ampla|sentido|palavras] [--porta 8000]
      [--modelo gemma12|qwen4|qwen9]
 Só atende este computador (127.0.0.1) e não guarda as perguntas.
 """
@@ -104,14 +104,14 @@ def criar_servidor(porta: int, atender) -> ThreadingHTTPServer:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--busca", choices=["palavras", "sentido"], default="sentido")
+    ap.add_argument("--busca", choices=["ampla", "sentido", "palavras"], default="ampla")
     ap.add_argument("--porta", type=int, default=8000)
     ap.add_argument(
         "--modelo", default="gemma12", help="IA local, de `alternativas` em configs.yaml"
     )
     args = ap.parse_args()
     cfg = yaml.safe_load((RAIZ / "configs.yaml").read_text(encoding="utf-8"))
-    ia = local.escolher_modelo(cfg["local"], args.modelo)
+    ia = local.escolher_busca(local.escolher_modelo(cfg["local"], args.modelo), args.busca)
     with (RAIZ / "corpus/manifest.csv").open(encoding="utf-8", newline="") as arq:
         normas = {li["doc_id"]: li for li in csv.DictReader(arq)}
     corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", "artigo")
