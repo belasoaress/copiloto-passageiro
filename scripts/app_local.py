@@ -89,8 +89,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--busca", choices=["palavras", "sentido"], default="sentido")
     ap.add_argument("--porta", type=int, default=8000)
+    ap.add_argument("--modelo", help="outra IA local, de `alternativas` em configs.yaml")
     args = ap.parse_args()
-    ia = yaml.safe_load((RAIZ / "configs.yaml").read_text(encoding="utf-8"))["local"]
+    cfg = yaml.safe_load((RAIZ / "configs.yaml").read_text(encoding="utf-8"))
+    ia = local.escolher_modelo(cfg["local"], args.modelo)
     with (RAIZ / "corpus/manifest.csv").open(encoding="utf-8", newline="") as arq:
         normas = {li["doc_id"]: li for li in csv.DictReader(arq)}
     corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", "artigo")
