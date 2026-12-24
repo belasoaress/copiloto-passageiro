@@ -32,6 +32,7 @@ from evals import juiz, metrics  # noqa: E402
 
 GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
 RESULTADOS = RAIZ / "evals/results"
+PROMPTS = {"v1": generate.PROMPT, "v2": generate.PROMPT_EXCECOES}
 BUSCA = ["hit1", "hit5", "hit5_completo", "mrr5"]
 COLUNAS = ["run_id", "config", "id", *BUSCA, "hit5_artigo", "cita_certo", "afirma_proibida"]
 COLUNAS += ["correcao", "fiel", "regra_vigente", "busca_ms", "geracao_ms", "custo_usd"]
@@ -95,13 +96,13 @@ def rodar_bedrock(
     modelo_juiz: generate.ModeloBedrock | None = None,
     gravar: Callable[[dict], None] = lambda linha: None,
     sem_busca: bool = False,
+    prompt: Path = generate.PROMPT,
 ) -> tuple[list[dict], bool]:
     """Devolve as linhas e se terminou. No teto ou em erro da AWS, entrega o que já foi medido.
 
     `gravar` recebe cada linha assim que ela fica pronta: o que já foi pago não se perde.
     """
-    prompt = generate.PROMPT_SEM_BUSCA if sem_busca else generate.PROMPT
-    sistema = prompt.read_text(encoding="utf-8")
+    sistema = (generate.PROMPT_SEM_BUSCA if sem_busca else prompt).read_text(encoding="utf-8")
     prompt_juiz = juiz.PROMPT.read_text(encoding="utf-8")
     linhas: list[dict] = []
     for item in itens:
@@ -264,6 +265,10 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument(
         "--busca", choices=["palavras", "sentido", "hibrida", "nenhuma"], default="sentido"
     )
+    ap.add_argument(
+        "--corretiva", action="store_true", help="a IA local descarta trecho que não serve"
+    )
+    ap.add_argument("--prompt", nargs="+", choices=list(PROMPTS), default=["v1"])
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--juiz-runs", type=int, default=0, help="em quantas execuções usar o juiz")
     ap.add_argument("--max-usd", type=float, help="teto da rodada inteira, juiz incluído")
@@ -282,37 +287,44 @@ def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> in
             if c is None or "rerank" in c:
                 raise SystemExit(f"{nome} não roda no computador")
             corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", c["corte_local"])
-            buscador = local.montar_buscador(args.busca, corpus, ia, RAIZ / ".cache", c["top_k"])
-            quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
-            base = RESULTADOS / f"{quando}-ia-local-{nome}-{args.busca}-{args.subset}"
-            caixa = Caixa(pricing.SemCusto(), 0.0)
-            with base.with_suffix(".jsonl").open("w", encoding="utf-8", buffering=1) as saida:
+            fundo = local.CORRETIVA_FUNDO if args.corretiva else c["top_k"]
+            buscador = local.montar_buscador(args.busca, corpus, ia, RAIZ / ".cache", fundo)
+            if args.corretiva:
+                avaliador = local.ModeloLocal(ia["gerador"] | {"max_tokens": 4})
+                buscador = local.BuscadorCorretivo(buscador, avaliador, c["top_k"])
+            busca = args.busca + ("-corretiva" if args.corretiva else "")
+            for versao in args.prompt:
+                quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
+                base = RESULTADOS / f"{quando}-ia-local-{nome}-{busca}-{versao}-{args.subset}"
+                caixa = Caixa(pricing.SemCusto(), 0.0)
+                with base.with_suffix(".jsonl").open("w", encoding="utf-8", buffering=1) as saida:
 
-                def gravar(linha: dict, saida=saida, rodada=base.name, nome=nome) -> None:
-                    linha |= {"run_id": rodada, "config": nome}
-                    print(json.dumps(linha, ensure_ascii=False), file=saida)
+                    def gravar(linha: dict, saida=saida, rodada=base.name, nome=nome) -> None:
+                        linha |= {"run_id": rodada, "config": nome}
+                        print(json.dumps(linha, ensure_ascii=False), file=saida)
 
-                modelo = local.ModeloLocal(ia["gerador"])
-                linhas, completo = rodar_bedrock(
-                    itens,
-                    buscador,
-                    modelo,
-                    caixa,
-                    gravar=gravar,
-                    sem_busca=args.busca == "nenhuma",
-                )
-            gravar_csv(base.with_suffix(".csv"), linhas)
-            resumo = resumir(itens, linhas, caixa, completo) | {
-                "origem": f"computador local, {modelo.modelo}, busca por {args.busca}",
-                "config": nome,
-                "subset": args.subset,
-                "commit": versao_git(),
-            }
-            texto = json.dumps(resumo, ensure_ascii=False, indent=2)
-            base.with_suffix(".json").write_text(texto, encoding="utf-8")
-            print(texto)
-            if not completo:
-                return 2
+                    modelo = local.ModeloLocal(ia["gerador"])
+                    linhas, completo = rodar_bedrock(
+                        itens,
+                        buscador,
+                        modelo,
+                        caixa,
+                        gravar=gravar,
+                        sem_busca=args.busca == "nenhuma",
+                        prompt=PROMPTS[versao],
+                    )
+                gravar_csv(base.with_suffix(".csv"), linhas)
+                resumo = resumir(itens, linhas, caixa, completo) | {
+                    "origem": f"computador local, {modelo.modelo}, busca {busca}, prompt {versao}",
+                    "config": nome,
+                    "subset": args.subset,
+                    "commit": versao_git(),
+                }
+                texto = json.dumps(resumo, ensure_ascii=False, indent=2)
+                base.with_suffix(".json").write_text(texto, encoding="utf-8")
+                print(texto)
+                if not completo:
+                    return 2
     return 0
 
 

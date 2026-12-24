@@ -18,15 +18,19 @@ from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
 
-from copiloto.generate import Resposta
+from copiloto.generate import PROMPT, Resposta, montar_mensagem
 from copiloto.pricing import Uso
 from copiloto.retrieve import BuscadorLocal, Trecho
+from copiloto.texto import normalizar
 
 INSTRUCAO = "Encontre o artigo de norma da aviação civil que responde à pergunta do passageiro"
 ESPERA_S = 180
 # Valores usuais da fusão por posição (RRF), fixados antes de medir.
 RRF_K = 60
 RRF_FUNDO = 20
+PROMPT_AVALIA = PROMPT.with_name("avalia_trecho_v1.md")
+# A busca corretiva lê o dobro do que entrega, para trocar trecho ruim por um mais abaixo.
+CORRETIVA_FUNDO = 10
 
 
 class FalhaLocal(RuntimeError):
@@ -125,6 +129,30 @@ class BuscadorHibrido:
                 trechos[chave] = t
         ordem = sorted(notas, key=lambda c: -notas[c])[: self.top_k]
         return [replace(trechos[c], score=notas[c]) for c in ordem]
+
+
+class BuscadorCorretivo:
+    """Pergunta ao modelo se cada trecho serve e só entrega os que servem, na ordem da busca.
+
+    Pode devolver lista vazia: aí a resposta certa é a recusa.
+    """
+
+    def __init__(self, buscador, modelo, top_k: int = 5):
+        self.buscador, self.modelo, self.top_k = buscador, modelo, top_k
+        self._sistema = PROMPT_AVALIA.read_text(encoding="utf-8")
+        self._feitas: dict[str, list[Trecho]] = {}
+
+    def buscar(self, pergunta: str) -> list[Trecho]:
+        if pergunta not in self._feitas:
+            servem: list[Trecho] = []
+            for trecho in self.buscador.buscar(pergunta):
+                nota = self.modelo.conversar(self._sistema, montar_mensagem(pergunta, [trecho]))
+                if normalizar(nota.texto).startswith("sim"):
+                    servem.append(trecho)
+                if len(servem) == self.top_k:
+                    break
+            self._feitas[pergunta] = servem
+        return list(self._feitas[pergunta])
 
 
 class SemBusca:

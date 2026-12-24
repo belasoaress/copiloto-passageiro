@@ -9,6 +9,7 @@ from copiloto.pricing import Uso
 from copiloto.retrieve import Trecho
 
 PROMPT = Path(__file__).parent / "prompts" / "sistema_v1.md"
+PROMPT_EXCECOES = PROMPT.with_name("sistema_v2.md")
 PROMPT_SEM_BUSCA = PROMPT.with_name("sistema_sem_busca_v1.md")
 
 

@@ -50,6 +50,20 @@ def test_busca_hibrida_premia_o_que_as_duas_acham_e_nao_repete():
     assert len({t.artigo for t in achados}) == 2
 
 
+def test_corretiva_so_entrega_o_que_serve_e_avalia_uma_vez():
+    pedidos = []
+
+    class Avaliador:
+        def conversar(self, sistema, mensagem):
+            pedidos.append(mensagem)
+            return Resposta("Sim." if "atraso" in mensagem else "Não", Uso(1, 1), "stop")
+
+    busca = local.BuscadorCorretivo(Lista(*TRECHOS), Avaliador(), 5)
+    assert busca.buscar("x") == busca.buscar("x") == [TRECHOS[1]]
+    assert len(pedidos) == 2
+    assert local.BuscadorCorretivo(Lista(TRECHOS[0]), Avaliador()).buscar("x") == []
+
+
 def test_sem_busca_manda_so_a_pergunta():
     assert local.montar_buscador("nenhuma", TRECHOS, {}, None, 5).buscar("x") == []
     assert montar_mensagem("posso <b>?", None) == "<pergunta>posso ‹b›?</pergunta>"
