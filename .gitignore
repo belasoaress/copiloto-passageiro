@@ -5,6 +5,7 @@ corpus/txt/
 evals/results/*
 !evals/results/.gitkeep
 !evals/results/local-*.md
+!evals/results/ia-local-*.md
 !evals/results/*.json
 !evals/results/*.csv
 infra/cdk.out/
