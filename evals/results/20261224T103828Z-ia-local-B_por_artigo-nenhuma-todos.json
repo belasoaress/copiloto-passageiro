@@ -1,0 +1,55 @@
+{
+  "completo": true,
+  "perguntas": 50,
+  "hits5": 0,
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit5_completo": 0.0,
+  "mrr5": 0.0,
+  "hit5_artigo": null,
+  "cita_certo": 0.0,
+  "afirmacoes_proibidas": 0,
+  "recusa": {
+    "matriz": {
+      "RECUSA_1->RECUSA_1": 4,
+      "RECUSA_1->RECUSA_2": 1,
+      "RECUSA_1->RESPONDEU": 2,
+      "RECUSA_2->RECUSA_2": 3,
+      "RESPONDEU->RECUSA_1": 14,
+      "RESPONDEU->RECUSA_2": 9,
+      "RESPONDEU->RESPONDEU": 17
+    },
+    "deviam_recusar": 10,
+    "recusou_certo": 7,
+    "recusa_trocada": 1,
+    "respondeu_sem_dever": 2,
+    "recusa_indevida": 23,
+    "recusa_com_texto_a_mais": 0
+  },
+  "correcao": {
+    "correta": 0,
+    "parcial": 0,
+    "errada": 0,
+    "invalida": 0
+  },
+  "atualidade": "não medida",
+  "fieis": 0,
+  "latencia_ms": {
+    "busca": {
+      "50": 0.0010999999631167157,
+      "95": 0.0013999999737279722
+    },
+    "geracao": {
+      "50": 1219.9154999999848,
+      "95": 3493.4754750000193
+    }
+  },
+  "custo_usd": 0.0,
+  "custo_juiz_usd": 0.0,
+  "custo_por_pergunta_usd": 0.0,
+  "custo_por_1000_perguntas_brl": 0.0,
+  "origem": "computador local, Qwen3-4B-Q4_K_M, busca por nenhuma",
+  "config": "B_por_artigo",
+  "subset": "todos",
+  "commit": "4cc26ae"
+}
