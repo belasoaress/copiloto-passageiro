@@ -24,6 +24,9 @@ from copiloto.retrieve import BuscadorLocal, Trecho
 
 INSTRUCAO = "Encontre o artigo de norma da aviação civil que responde à pergunta do passageiro"
 ESPERA_S = 180
+# Valores usuais da fusão por posição (RRF), fixados antes de medir.
+RRF_K = 60
+RRF_FUNDO = 20
 
 
 class FalhaLocal(RuntimeError):
@@ -106,7 +109,39 @@ class BuscadorSentido:
         return [replace(self.trechos[i], score=notas[i]) for i in ordem]
 
 
+class BuscadorHibrido:
+    """Junta as listas pela posição (RRF): as notas de cada busca têm escalas diferentes."""
+
+    def __init__(self, buscadores: list, top_k: int = 5):
+        self.buscadores, self.top_k = buscadores, top_k
+
+    def buscar(self, pergunta: str) -> list[Trecho]:
+        notas: dict[tuple[str, str | None, str], float] = {}
+        trechos = {}
+        for buscador in self.buscadores:
+            for posicao, t in enumerate(buscador.buscar(pergunta), 1):
+                chave = (t.doc_id, t.artigo, t.texto)
+                notas[chave] = notas.get(chave, 0.0) + 1 / (RRF_K + posicao)
+                trechos[chave] = t
+        ordem = sorted(notas, key=lambda c: -notas[c])[: self.top_k]
+        return [replace(trechos[c], score=notas[c]) for c in ordem]
+
+
+class SemBusca:
+    """Para medir o modelo sozinho."""
+
+    def buscar(self, pergunta: str) -> list[Trecho]:
+        return []
+
+
 def montar_buscador(tipo: str, trechos: list[Trecho], config: dict, cache: Path, top_k: int):
+    if tipo == "nenhuma":
+        return SemBusca()
+    if tipo == "hibrida":
+        partes = [
+            montar_buscador(t, trechos, config, cache, RRF_FUNDO) for t in ("palavras", "sentido")
+        ]
+        return BuscadorHibrido(partes, top_k)
     if tipo == "palavras":
         return BuscadorLocal(trechos, top_k)
     emb = config["embedding"]

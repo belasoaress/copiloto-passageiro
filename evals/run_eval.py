@@ -94,12 +94,14 @@ def rodar_bedrock(
     rerank: str | None = None,
     modelo_juiz: generate.ModeloBedrock | None = None,
     gravar: Callable[[dict], None] = lambda linha: None,
+    sem_busca: bool = False,
 ) -> tuple[list[dict], bool]:
     """Devolve as linhas e se terminou. No teto ou em erro da AWS, entrega o que já foi medido.
 
     `gravar` recebe cada linha assim que ela fica pronta: o que já foi pago não se perde.
     """
-    sistema = generate.PROMPT.read_text(encoding="utf-8")
+    prompt = generate.PROMPT_SEM_BUSCA if sem_busca else generate.PROMPT
+    sistema = prompt.read_text(encoding="utf-8")
     prompt_juiz = juiz.PROMPT.read_text(encoding="utf-8")
     linhas: list[dict] = []
     for item in itens:
@@ -111,7 +113,7 @@ def rodar_bedrock(
             trechos = buscador.buscar(item["pergunta"])
             t1 = time.perf_counter()
             caixa.sistema += custo_busca
-            mensagem = generate.montar_mensagem(item["pergunta"], trechos)
+            mensagem = generate.montar_mensagem(item["pergunta"], None if sem_busca else trechos)
             t2 = time.perf_counter()
             resposta, custo = caixa.conversar(gerador, sistema, mensagem, "sistema")
             t3 = time.perf_counter()
@@ -259,7 +261,9 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--subset", choices=["dev", "teste", "todos"], default="dev")
     ap.add_argument("--local", action="store_true", help="só a busca, no computador, sem custo")
     ap.add_argument("--ia-local", action="store_true", help="busca e resposta no computador")
-    ap.add_argument("--busca", choices=["palavras", "sentido"], default="sentido")
+    ap.add_argument(
+        "--busca", choices=["palavras", "sentido", "hibrida", "nenhuma"], default="sentido"
+    )
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--juiz-runs", type=int, default=0, help="em quantas execuções usar o juiz")
     ap.add_argument("--max-usd", type=float, help="teto da rodada inteira, juiz incluído")
@@ -280,7 +284,7 @@ def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> in
             corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", c["corte_local"])
             buscador = local.montar_buscador(args.busca, corpus, ia, RAIZ / ".cache", c["top_k"])
             quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
-            base = RESULTADOS / f"{quando}-ia-local-{nome}-{args.subset}"
+            base = RESULTADOS / f"{quando}-ia-local-{nome}-{args.busca}-{args.subset}"
             caixa = Caixa(pricing.SemCusto(), 0.0)
             with base.with_suffix(".jsonl").open("w", encoding="utf-8", buffering=1) as saida:
 
@@ -289,7 +293,14 @@ def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> in
                     print(json.dumps(linha, ensure_ascii=False), file=saida)
 
                 modelo = local.ModeloLocal(ia["gerador"])
-                linhas, completo = rodar_bedrock(itens, buscador, modelo, caixa, gravar=gravar)
+                linhas, completo = rodar_bedrock(
+                    itens,
+                    buscador,
+                    modelo,
+                    caixa,
+                    gravar=gravar,
+                    sem_busca=args.busca == "nenhuma",
+                )
             gravar_csv(base.with_suffix(".csv"), linhas)
             resumo = resumir(itens, linhas, caixa, completo) | {
                 "origem": f"computador local, {modelo.modelo}, busca por {args.busca}",

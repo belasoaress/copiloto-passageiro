@@ -9,6 +9,7 @@ from copiloto.pricing import Uso
 from copiloto.retrieve import Trecho
 
 PROMPT = Path(__file__).parent / "prompts" / "sistema_v1.md"
+PROMPT_SEM_BUSCA = PROMPT.with_name("sistema_sem_busca_v1.md")
 
 
 @dataclass(frozen=True)
@@ -18,11 +19,15 @@ class Resposta:
     motivo_parada: str
 
 
-def montar_mensagem(pergunta: str, trechos: list[Trecho]) -> str:
+def montar_mensagem(pergunta: str, trechos: list[Trecho] | None) -> str:
+    """`None` é a versão sem busca: só a pergunta, sem o bloco de trechos."""
+
     def limpo(texto: str) -> str:
         # Impede que o texto feche a marca e passe a valer como instrução.
         return texto.replace("<", "‹").replace(">", "›")
 
+    if trechos is None:
+        return f"<pergunta>{limpo(pergunta)}</pergunta>"
     blocos = "\n".join(
         f'<trecho n="{n}">\n{limpo(t.texto)}\n</trecho>' for n, t in enumerate(trechos, 1)
     )

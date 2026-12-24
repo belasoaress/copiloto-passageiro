@@ -8,7 +8,7 @@ import urllib.request
 import pytest
 
 from copiloto import local, pricing
-from copiloto.generate import Resposta
+from copiloto.generate import Resposta, montar_mensagem
 from copiloto.pricing import Uso
 from copiloto.retrieve import Trecho
 from scripts import app_local
@@ -31,6 +31,29 @@ def test_busca_por_sentido_ordena_e_guarda_os_vetores(tmp_path):
         assert busca.buscar("sumiu a mala")[0].artigo == "res400:art1"
     # A segunda vez só calcula a pergunta: os trechos vêm do arquivo guardado.
     assert chamadas == [2, 1, 1]
+
+
+class Lista:
+    def __init__(self, *trechos):
+        self.trechos = list(trechos)
+
+    def buscar(self, pergunta):
+        return self.trechos
+
+
+def test_busca_hibrida_premia_o_que_as_duas_acham_e_nao_repete():
+    so_uma = Trecho("Norma · Art. 3\n\nvoo", "res400", "res400:art3")
+    mala, atraso = TRECHOS
+    busca = local.BuscadorHibrido([Lista(so_uma, mala), Lista(atraso, mala)], 2)
+    achados = busca.buscar("x")
+    assert achados[0].artigo == mala.artigo
+    assert len({t.artigo for t in achados}) == 2
+
+
+def test_sem_busca_manda_so_a_pergunta():
+    assert local.montar_buscador("nenhuma", TRECHOS, {}, None, 5).buscar("x") == []
+    assert montar_mensagem("posso <b>?", None) == "<pergunta>posso ‹b›?</pergunta>"
+    assert "<trechos>" in montar_mensagem("posso?", [])
 
 
 def test_servidor_fora_do_ar_vira_falha_clara():
