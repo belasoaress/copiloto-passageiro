@@ -56,7 +56,7 @@ uv run python scripts/app_local.py       # abre a tela em http://127.0.0.1:8000
 uv run python evals/run_eval.py --ia-local --config B_por_artigo --subset todos
 ```
 
-A medição aceita `--busca sentido` (padrão), `palavras`, `hibrida` ou `nenhuma`. A comparação está em [ia-local-comparacao.md](evals/results/ia-local-comparacao.md): consultar as normas ajudou, e a busca híbrida empatou com a atual.
+A medição aceita `--busca sentido` (padrão), `palavras`, `hibrida` ou `nenhuma`. A comparação está em [ia-local-comparacao.md](evals/results/ia-local-comparacao.md): consultar as normas ajudou, e a busca híbrida empatou com a atual. Também há `--corretiva` (filtra os trechos) e `--prompt v2` (cobra as exceções do artigo). Em [ia-local-corretiva.md](evals/results/ia-local-corretiva.md), a instrução foi de 10 para 15 certas em 40, ainda sem prova estatística, e o filtro não aumentou as certas. A tela continua na versão `v1`.
 
 A primeira abertura calcula os vetores das normas e levou perto de 5 minutos. Em uma GTX 1650 de 4 GB cada resposta leva cerca de 20 segundos. A tela só atende o próprio computador e não guarda perguntas.
 

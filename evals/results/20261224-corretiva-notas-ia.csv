@@ -1,0 +1,51 @@
+id,atual,instrucao,filtro,juntos
+q001,certa,certa,certa,errada ou sem resposta
+q002,errada ou sem resposta,certa,incompleta,certa
+q003,certa,certa,errada ou sem resposta,errada ou sem resposta
+q004,incompleta,incompleta,incompleta,certa
+q005,certa,certa,certa,certa
+q006,certa,certa,errada ou sem resposta,errada ou sem resposta
+q007,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q008,incompleta,incompleta,incompleta,incompleta
+q009,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q010,incompleta,incompleta,incompleta,incompleta
+q011,incompleta,incompleta,incompleta,incompleta
+q012,incompleta,certa,incompleta,incompleta
+q013,incompleta,incompleta,errada ou sem resposta,incompleta
+q014,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,incompleta
+q015,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q016,certa,certa,certa,certa
+q017,certa,incompleta,certa,incompleta
+q018,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q019,certa,certa,certa,certa
+q020,certa,certa,certa,certa
+q021,certa,certa,certa,certa
+q022,incompleta,incompleta,incompleta,incompleta
+q023,errada ou sem resposta,incompleta,incompleta,certa
+q024,incompleta,incompleta,incompleta,incompleta
+q025,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q026,incompleta,certa,incompleta,incompleta
+q027,certa,certa,incompleta,certa
+q028,incompleta,incompleta,incompleta,incompleta
+q029,errada ou sem resposta,certa,certa,certa
+q030,incompleta,incompleta,incompleta,incompleta
+q031,errada ou sem resposta,errada ou sem resposta,certa,certa
+q032,certa,certa,certa,certa
+q033,certa,certa,certa,certa
+q034,incompleta,incompleta,certa,certa
+q035,certa,incompleta,certa,certa
+q036,certa,certa,certa,certa
+q037,certa,certa,certa,certa
+q038,certa,certa,certa,certa
+q039,certa,certa,certa,certa
+q040,certa,certa,certa,certa
+q041,errada ou sem resposta,certa,errada ou sem resposta,errada ou sem resposta
+q042,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q043,incompleta,certa,errada ou sem resposta,errada ou sem resposta
+q044,incompleta,errada ou sem resposta,incompleta,errada ou sem resposta
+q045,incompleta,incompleta,incompleta,incompleta
+q046,incompleta,incompleta,incompleta,incompleta
+q047,errada ou sem resposta,incompleta,incompleta,incompleta
+q048,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q049,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta
+q050,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta,errada ou sem resposta

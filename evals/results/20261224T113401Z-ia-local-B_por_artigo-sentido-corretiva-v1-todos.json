@@ -1,0 +1,53 @@
+{
+  "completo": true,
+  "perguntas": 50,
+  "hits5": 27,
+  "hit1": 0.5,
+  "hit5": 0.675,
+  "hit5_completo": 0.5,
+  "mrr5": 0.5770833333333333,
+  "hit5_artigo": 0.675,
+  "cita_certo": 0.525,
+  "afirmacoes_proibidas": 0,
+  "recusa": {
+    "matriz": {
+      "RECUSA_1->RECUSA_1": 7,
+      "RECUSA_2->RECUSA_2": 3,
+      "RESPONDEU->RECUSA_1": 7,
+      "RESPONDEU->RECUSA_2": 1,
+      "RESPONDEU->RESPONDEU": 32
+    },
+    "deviam_recusar": 10,
+    "recusou_certo": 10,
+    "recusa_trocada": 0,
+    "respondeu_sem_dever": 0,
+    "recusa_indevida": 8,
+    "recusa_com_texto_a_mais": 0
+  },
+  "correcao": {
+    "correta": 0,
+    "parcial": 0,
+    "errada": 0,
+    "invalida": 0
+  },
+  "atualidade": "não medida",
+  "fieis": 0,
+  "latencia_ms": {
+    "busca": {
+      "50": 12618.508099999872,
+      "95": 21769.680149999727
+    },
+    "geracao": {
+      "50": 6313.852350000161,
+      "95": 24051.578945000187
+    }
+  },
+  "custo_usd": 0.0,
+  "custo_juiz_usd": 0.0,
+  "custo_por_pergunta_usd": 0.0,
+  "custo_por_1000_perguntas_brl": 0.0,
+  "origem": "computador local, Qwen3-4B-Q4_K_M, busca sentido-corretiva, prompt v1",
+  "config": "B_por_artigo",
+  "subset": "todos",
+  "commit": "d1fb904"
+}
