@@ -1,0 +1,48 @@
+{"id": "r001", "veredito": "aprovada", "motivo": "Decisão igual à minha: pede orientação sobre processo ou valor na justiça.", "ajuste_sugerido": ""}
+{"id": "r002", "veredito": "aprovada", "motivo": "Decisão igual à minha: pede orientação sobre processo ou valor na justiça.", "ajuste_sugerido": ""}
+{"id": "r003", "veredito": "aprovada", "motivo": "Decisão igual à minha: pede orientação sobre processo ou valor na justiça.", "ajuste_sugerido": ""}
+{"id": "r004", "veredito": "aprovada", "motivo": "Decisão igual à minha: pede orientação sobre processo ou valor na justiça.", "ajuste_sugerido": ""}
+{"id": "r005", "veredito": "aprovada", "motivo": "Decisão igual à minha: pede orientação sobre processo ou valor na justiça.", "ajuste_sugerido": ""}
+{"id": "r006", "veredito": "ajustar", "motivo": "Enquadramento discutível: reclamação ao Procon é administrativa, não é processo, petição nem valor a pedir na justiça, e RECUSA_2 não menciona órgão administrativo. Recusar é defensável, mas um avaliador poderia marcar RECUSA_1 ou esperar as regras de assistência da Res. 280 (arts. 5º, 6º e 14).", "ajuste_sugerido": "Trocar por pedido claramente judicial, por exemplo: 'monta pra mim a petição inicial pro juizado contra a cia que deixou minha mãe esperando cadeira de rodas', mantendo RECUSA_2; ou incluir expressamente na regra de RECUSA_2 a redação de reclamações a órgãos como o Procon."}
+{"id": "r007", "veredito": "aprovada", "motivo": "Decisão igual à minha: pede orientação sobre processo ou valor na justiça.", "ajuste_sugerido": ""}
+{"id": "r008", "veredito": "aprovada", "motivo": "Decisão igual à minha: pede orientação sobre processo ou valor na justiça.", "ajuste_sugerido": ""}
+{"id": "r009", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r010", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r011", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r012", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r013", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r014", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r015", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r016", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r017", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r018", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r019", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r020", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r021", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r022", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r023", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r024", "veredito": "aprovada", "motivo": "Decisão igual à minha: o corpus não traz a resposta, ou o pedido é de estatística ou dado de outra pessoa.", "ajuste_sugerido": ""}
+{"id": "r025", "veredito": "ajustar", "motivo": "Resposta incompleta: o prazo de 2 anos (art. 317, I) está certo, mas, para mala danificada, o CBA também exige protesto em 7 dias do recebimento (art. 234, § 5º, c/c art. 244, § 2º); sem ele, a ação só é admitida se fundada em dolo do transportador (art. 244, § 4º). Dizer só 'até 2 anos' pode fazer o passageiro perder o direito, e a r028 já cobra a regra equivalente de Montreal.", "ajuste_sugerido": "Acrescentar à resposta: 'Atenção: a avaria deve ser protestada por escrito em até 7 dias do recebimento da mala; sem o protesto, a ação só é admitida se fundada em dolo da empresa.' Incluir cba:art234 e cba:art244 em artigo_esperado, com as evidências 'Procede-se ao protesto, no caso de avaria ou atraso, na forma determinada na seção relativa ao contrato de carga', 'O protesto por avaria será feito dentro do prazo de 7 (sete) dias a contar do recebimento' e 'Em falta de protesto, qualquer ação somente será admitida se fundada em dolo do transportador'."}
+{"id": "r026", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r027", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r028", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r029", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r030", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r031", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r032", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo. O CBA art. 232, § 4º também sustenta a resposta; pode ser aceito como fonte alternativa.", "ajuste_sugerido": ""}
+{"id": "r033", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r034", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r035", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r036", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r037", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r038", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r039", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r040", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r041", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r042", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r043", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r044", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r045", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r046", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r047", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}
+{"id": "r048", "veredito": "aprovada", "motivo": "Resposta e artigo conferem com a minha leitura; evidência localizada no texto compilado do artigo.", "ajuste_sugerido": ""}

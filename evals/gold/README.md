@@ -44,3 +44,9 @@ Regra de uso, fixada antes da primeira medição: elas servem só para conferir.
 Fixado antes de medir: a medida principal é quantas das 32 saem certas; a segunda é em quantas chega à IA algum artigo com a evidência. A aprovação por outra IA corre em paralelo com a medição, sem acesso às respostas: se ela mudar o texto de uma pergunta, essa pergunta é medida de novo.
 
 **Depois da medição:** a outra IA aprovou 38 e pediu ajuste em p002 e p006. Só o gabarito mudou, antes das notas; nenhuma pergunta mudou, então nada foi medido de novo. Resultado em [ia-local-busca-ampla.md](../results/ia-local-busca-ampla.md).
+
+## Perguntas de recusa (`gold_v4_recusa.jsonl`)
+
+48 perguntas, escritas em 24/12/2026 por um agente de IA que não leu a instrução, o código nem os resultados: 24 que devem ser recusadas e 24 armadilhas, que parecem caso de recusa e a norma responde. **Sem revisão humana.** Conferem a triagem (`triagem_v1.md`), uma chamada curta que lê só a pergunta e recusa antes da busca. Ela só recusa quando o modelo dá 99% ou mais de chance à palavra. A triagem foi ajustada nas 130 perguntas anteriores e travada no git antes de o autor dela ler estas 48. A exceção são os comentários do aprovador sobre r006, r025 e r032, lidos antes da trava.
+
+Fixado antes de medir: a medida principal é quantas das 24 são recusadas com a frase certa; a segunda é quantas das 24 armadilhas são recusadas sem dever. As duas são contadas por `metrics.recusa`, sem nota de IA. A triagem só vira padrão da tela se aumentar a primeira e recusar no máximo 1 armadilha a mais. Como ela não muda a resposta do que passa, a versão com triagem é a decisão dela mais as respostas da versão atual.

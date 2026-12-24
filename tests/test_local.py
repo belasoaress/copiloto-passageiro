@@ -12,6 +12,7 @@ import yaml
 from copiloto import local, pricing
 from copiloto.generate import PROMPT_EXCECOES, Resposta, montar_mensagem
 from copiloto.pricing import Uso
+from copiloto.recusa import classificar, texto_alem_da_recusa
 from copiloto.retrieve import Trecho
 from scripts import app_local
 
@@ -159,6 +160,40 @@ def test_tela_recusa_pedido_invalido(tela, dados, tipo, codigo):
     with pytest.raises(urllib.error.HTTPError) as erro:
         pedir(f"{tela}/perguntar", dados, tipo)
     assert erro.value.code == codigo
+
+
+@pytest.mark.parametrize(
+    ("palavra", "certeza", "esperado"),
+    [
+        ("JURIDICO", 1.0, "RECUSA_2"),
+        ("Contagem.", 1.0, "RECUSA_1"),
+        ("PESSOAL", 1.0, "RECUSA_1"),
+        ("FORA", 0.99, "RECUSA_1"),
+        ("FORA", 0.98, None),
+        ("NORMA", 1.0, None),
+        ("não sei", 1.0, None),
+        ("", 1.0, None),
+    ],
+)
+def test_triagem_so_recusa_com_palavra_conhecida_e_certeza(palavra, certeza, esperado):
+    class Modelo:
+        def classificar(self, sistema, mensagem):
+            return palavra, certeza
+
+    recusa = local.Triagem(Modelo()).recusar("posso?")
+    assert (classificar(recusa) if recusa else None) == esperado
+    assert not (recusa and texto_alem_da_recusa(recusa))
+
+
+def test_pergunta_recusada_na_triagem_nao_gasta_busca_nem_resposta():
+    class Recusa:
+        def recusar(self, pergunta):
+            return "não"
+
+    assert app_local.responder("posso?", None, None, {}, Recusa()) == {
+        "resposta": "não",
+        "fontes": [],
+    }
 
 
 def test_tela_usa_a_instrucao_das_excecoes():

@@ -44,7 +44,12 @@ def trechos_citados(texto: str, trechos: list) -> set[int]:
     return citados
 
 
-def responder(pergunta: str, buscador, modelo, normas: dict[str, dict]) -> dict:
+def responder(
+    pergunta: str, buscador, modelo, normas: dict[str, dict], triagem: local.Triagem | None = None
+) -> dict:
+    recusa = triagem.recusar(pergunta) if triagem else None
+    if recusa:
+        return {"resposta": recusa, "fontes": []}
     trechos = buscador.buscar(pergunta)
     sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
     texto = modelo.conversar(sistema, generate.montar_mensagem(pergunta, trechos)).texto
@@ -120,7 +125,10 @@ def main() -> int:
         with local.servidores(ia, RAIZ):
             buscador = local.montar_buscador(args.busca, corpus, ia, RAIZ / ".cache", 5)
             modelo = local.ModeloLocal(ia["gerador"])
-            tela = criar_servidor(args.porta, lambda p: responder(p, buscador, modelo, normas))
+            triagem = local.Triagem(modelo)
+            tela = criar_servidor(
+                args.porta, lambda p: responder(p, buscador, modelo, normas, triagem)
+            )
             print(f"Pronto: abra http://127.0.0.1:{args.porta} (Ctrl+C para fechar)", flush=True)
             tela.serve_forever()
     except KeyboardInterrupt:

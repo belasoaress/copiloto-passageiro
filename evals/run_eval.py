@@ -33,9 +33,11 @@ from evals import juiz, metrics  # noqa: E402
 GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
 # Escritas por quem não leu a instrução nem os resultados. A `inedita` conferiu a instrução e os
 # modelos e depois serviu para escolher a busca ampla; a `inedita2` confere a busca ampla.
+# A `recusa` confere a triagem: metade deve ser recusada e metade só parece caso de recusa.
 INEDITAS = {
     "inedita": GOLD.with_name("gold_v2_ineditas.jsonl"),
     "inedita2": GOLD.with_name("gold_v3_ineditas.jsonl"),
+    "recusa": GOLD.with_name("gold_v4_recusa.jsonl"),
 }
 RESULTADOS = RAIZ / "evals/results"
 PROMPTS = {"v1": generate.PROMPT, "v2": generate.PROMPT_EXCECOES}
@@ -104,6 +106,7 @@ def rodar_bedrock(
     gravar: Callable[[dict], None] = lambda linha: None,
     sem_busca: bool = False,
     prompt: Path = generate.PROMPT,
+    triagem: local.Triagem | None = None,
 ) -> tuple[list[dict], bool]:
     """Devolve as linhas e se terminou. No teto ou em erro da AWS, entrega o que já foi medido.
 
@@ -118,12 +121,18 @@ def rodar_bedrock(
             custo_busca = caixa.precos.busca(rerank)
             caixa.reservar(custo_busca)
             t0 = time.perf_counter()
-            trechos = buscador.buscar(item["pergunta"])
+            recusa = triagem.recusar(item["pergunta"]) if triagem else None
+            triagem_ms = (time.perf_counter() - t0) * 1000
+            t0 = time.perf_counter()
+            trechos = [] if recusa else buscador.buscar(item["pergunta"])
             t1 = time.perf_counter()
             caixa.sistema += custo_busca
             mensagem = generate.montar_mensagem(item["pergunta"], None if sem_busca else trechos)
             t2 = time.perf_counter()
-            resposta, custo = caixa.conversar(gerador, sistema, mensagem, "sistema")
+            if recusa:
+                resposta, custo = generate.Resposta(recusa, pricing.Uso(0, 0), "triagem"), 0.0
+            else:
+                resposta, custo = caixa.conversar(gerador, sistema, mensagem, "sistema")
             t3 = time.perf_counter()
             linha = {
                 "id": item["id"],
@@ -131,6 +140,7 @@ def rodar_bedrock(
                 "parada": resposta.motivo_parada,
                 "trechos": [vars(t) for t in trechos],
                 "tokens": vars(resposta.uso),
+                "triagem_ms": triagem_ms,
                 "busca_ms": (t1 - t0) * 1000,
                 "geracao_ms": (t3 - t2) * 1000,
                 "custo_usd": custo + custo_busca,
@@ -277,6 +287,9 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument(
         "--corretiva", action="store_true", help="a IA local descarta trecho que não serve"
     )
+    ap.add_argument(
+        "--triagem", action="store_true", help="a IA local recusa pela pergunta, antes da busca"
+    )
     ap.add_argument("--prompt", nargs="+", choices=list(PROMPTS), default=["v1"])
     ap.add_argument("--modelo", help="outra IA local, de `alternativas` em configs.yaml")
     ap.add_argument("--runs", type=int, default=1)
@@ -285,6 +298,8 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     args = ap.parse_args(argv)
     if not (args.local or args.ia_local) and not (args.max_usd and args.max_usd > 0):
         ap.error("--max-usd é obrigatório quando usa a AWS")
+    if (args.triagem or args.corretiva) and not args.ia_local:
+        ap.error("--triagem e --corretiva só existem com --ia-local")
     return args
 
 
@@ -303,6 +318,7 @@ def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> in
                 avaliador = local.ModeloLocal(ia["gerador"] | {"max_tokens": 4})
                 buscador = local.BuscadorCorretivo(buscador, avaliador, c["top_k"])
             busca = args.busca + ("-corretiva" if args.corretiva else "")
+            busca += "-triagem" if args.triagem else ""
             ident = f"{nome}-{busca}" + (f"-{args.modelo}" if args.modelo else "")
             for versao in args.prompt:
                 quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -323,6 +339,7 @@ def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> in
                         gravar=gravar,
                         sem_busca=args.busca == "nenhuma",
                         prompt=PROMPTS[versao],
+                        triagem=local.Triagem(modelo) if args.triagem else None,
                     )
                 gravar_csv(base.with_suffix(".csv"), linhas)
                 resumo = resumir(itens, linhas, caixa, completo) | {

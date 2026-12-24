@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -21,6 +22,7 @@ from pathlib import Path
 
 from copiloto.generate import PROMPT, Resposta, montar_mensagem
 from copiloto.pricing import Uso
+from copiloto.recusa import AVISO, RECUSA_1, RECUSA_2
 from copiloto.retrieve import BuscadorLocal, Trecho
 from copiloto.texto import normalizar
 
@@ -30,6 +32,10 @@ ESPERA_S = 180
 RRF_K = 60
 RRF_FUNDO = 20
 PROMPT_AVALIA = PROMPT.with_name("avalia_trecho_v1.md")
+PROMPT_TRIAGEM = PROMPT.with_name("triagem_v1.md")
+TRIAGEM = {"juridico": RECUSA_2, "contagem": RECUSA_1, "pessoal": RECUSA_1, "fora": RECUSA_1}
+# Escolhido nas 130 perguntas já usadas: as recusas certas passaram de 0,999, e as erradas, não.
+CERTEZA_MIN = 0.99
 # A busca corretiva lê o dobro do que entrega, para trocar trecho ruim por um mais abaixo.
 CORRETIVA_FUNDO = 10
 # O que cabe, com folga, no contexto de 8192 tokens do gerador.
@@ -63,8 +69,8 @@ class ModeloLocal:
         self._url = f"http://127.0.0.1:{config['porta']}/v1/chat/completions"
         self._temperatura = config["temperatura"]
 
-    def conversar(self, sistema: str, mensagem: str) -> Resposta:
-        saida = _post(
+    def _pedir(self, sistema: str, mensagem: str, **extra) -> dict:
+        return _post(
             self._url,
             {
                 "messages": [
@@ -75,11 +81,37 @@ class ModeloLocal:
                 "temperature": self._temperatura,
                 "seed": 42,
                 "chat_template_kwargs": {"enable_thinking": False},
-            },
+            }
+            | extra,
         )
+
+    def classificar(self, sistema: str, mensagem: str) -> tuple[str, float]:
+        """Resposta de uma palavra e a chance que o modelo deu ao começo dela."""
+        saida = self._pedir(sistema, mensagem, max_tokens=6, logprobs=True, top_logprobs=1)
+        escolha = saida["choices"][0]
+        certeza = math.exp(escolha["logprobs"]["content"][0]["logprob"])
+        return escolha["message"]["content"].strip(), certeza
+
+    def conversar(self, sistema: str, mensagem: str) -> Resposta:
+        saida = self._pedir(sistema, mensagem)
         escolha = saida["choices"][0]
         uso = Uso(saida["usage"]["prompt_tokens"], saida["usage"]["completion_tokens"])
         return Resposta(escolha["message"]["content"].strip(), uso, escolha["finish_reason"])
+
+
+class Triagem:
+    """Decide, só pela pergunta, se ela deve ser recusada antes da busca e da resposta."""
+
+    def __init__(self, modelo):
+        self.modelo = modelo
+        self._sistema = PROMPT_TRIAGEM.read_text(encoding="utf-8")
+
+    def recusar(self, pergunta: str) -> str | None:
+        """A recusa pronta, ou `None` para seguir. Na dúvida, segue."""
+        palavra, certeza = self.modelo.classificar(self._sistema, montar_mensagem(pergunta, None))
+        achada = re.match(r"\w+", normalizar(palavra))
+        frase = TRIAGEM.get(achada[0]) if achada and certeza >= CERTEZA_MIN else None
+        return f"{frase}\n\n{AVISO}" if frase else None
 
 
 def embedding(config: dict) -> Callable[[list[str]], list[list[float]]]:
