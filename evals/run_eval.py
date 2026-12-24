@@ -31,6 +31,8 @@ from copiloto import generate, local, pricing, retrieve  # noqa: E402
 from evals import juiz, metrics  # noqa: E402
 
 GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
+# Escritas depois da instrução v2, por quem não a leu: servem para conferir, não para ajustar.
+GOLD_INEDITAS = GOLD.with_name("gold_v2_ineditas.jsonl")
 RESULTADOS = RAIZ / "evals/results"
 PROMPTS = {"v1": generate.PROMPT, "v2": generate.PROMPT_EXCECOES}
 BUSCA = ["hit1", "hit5", "hit5_completo", "mrr5"]
@@ -68,7 +70,8 @@ class Caixa:
 
 
 def ler_gold(subset: str) -> list[dict]:
-    itens = [json.loads(li) for li in GOLD.read_text(encoding="utf-8").splitlines()]
+    arquivo = GOLD_INEDITAS if subset == "inedita" else GOLD
+    itens = [json.loads(li) for li in arquivo.read_text(encoding="utf-8").splitlines()]
     return [i for i in itens if subset in ("todos", i["split"])]
 
 
@@ -259,7 +262,7 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--config", nargs="+", required=True)
-    ap.add_argument("--subset", choices=["dev", "teste", "todos"], default="dev")
+    ap.add_argument("--subset", choices=["dev", "teste", "todos", "inedita"], default="dev")
     ap.add_argument("--local", action="store_true", help="só a busca, no computador, sem custo")
     ap.add_argument("--ia-local", action="store_true", help="busca e resposta no computador")
     ap.add_argument(
@@ -269,6 +272,7 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
         "--corretiva", action="store_true", help="a IA local descarta trecho que não serve"
     )
     ap.add_argument("--prompt", nargs="+", choices=list(PROMPTS), default=["v1"])
+    ap.add_argument("--modelo", help="outra IA local, de `alternativas` em configs.yaml")
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--juiz-runs", type=int, default=0, help="em quantas execuções usar o juiz")
     ap.add_argument("--max-usd", type=float, help="teto da rodada inteira, juiz incluído")
@@ -280,7 +284,7 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
 
 def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> int:
     """Uma execução por configuração, sem juiz: a IA pequena não serve para dar nota."""
-    ia = cfg["local"]
+    ia = local.escolher_modelo(cfg["local"], args.modelo)
     with local.servidores(ia, RAIZ):
         for nome in args.config:
             c = cfg["configs"].get(nome)
@@ -293,9 +297,10 @@ def medir_ia_local(args: argparse.Namespace, cfg: dict, itens: list[dict]) -> in
                 avaliador = local.ModeloLocal(ia["gerador"] | {"max_tokens": 4})
                 buscador = local.BuscadorCorretivo(buscador, avaliador, c["top_k"])
             busca = args.busca + ("-corretiva" if args.corretiva else "")
+            ident = f"{nome}-{busca}" + (f"-{args.modelo}" if args.modelo else "")
             for versao in args.prompt:
                 quando = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
-                base = RESULTADOS / f"{quando}-ia-local-{nome}-{busca}-{versao}-{args.subset}"
+                base = RESULTADOS / f"{quando}-ia-local-{ident}-{versao}-{args.subset}"
                 caixa = Caixa(pricing.SemCusto(), 0.0)
                 with base.with_suffix(".jsonl").open("w", encoding="utf-8", buffering=1) as saida:
 

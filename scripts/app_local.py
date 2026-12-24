@@ -28,7 +28,7 @@ MAXIMO = 500
 
 def responder(pergunta: str, buscador, modelo, normas: dict[str, dict]) -> dict:
     trechos = buscador.buscar(pergunta)
-    sistema = generate.PROMPT.read_text(encoding="utf-8")
+    sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
     texto = modelo.conversar(sistema, generate.montar_mensagem(pergunta, trechos)).texto
     grupos = re.findall(r"\[(\d+(?: ?(?:,|e) ?\d+)*)\]", texto)
     citados = {int(n) for grupo in grupos for n in re.findall(r"\d+", grupo)}

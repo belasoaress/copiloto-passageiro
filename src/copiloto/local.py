@@ -176,6 +176,16 @@ def montar_buscador(tipo: str, trechos: list[Trecho], config: dict, cache: Path,
     return BuscadorSentido(trechos, embedding(emb), emb["modelo"], cache, top_k)
 
 
+def escolher_modelo(config: dict, nome: str | None) -> dict:
+    """Troca o gerador por uma das `alternativas`. A porta própria evita usar o modelo errado."""
+    if not nome:
+        return config
+    alternativas = config.get("alternativas", {})
+    if nome not in alternativas:
+        raise SystemExit(f"{nome} não existe em `alternativas`: há {', '.join(alternativas)}")
+    return config | {"gerador": config["gerador"] | alternativas[nome]}
+
+
 def _no_ar(porta: int) -> bool:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{porta}/health", timeout=2) as saida:

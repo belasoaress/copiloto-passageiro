@@ -8,7 +8,7 @@ import urllib.request
 import pytest
 
 from copiloto import local, pricing
-from copiloto.generate import Resposta, montar_mensagem
+from copiloto.generate import PROMPT_EXCECOES, Resposta, montar_mensagem
 from copiloto.pricing import Uso
 from copiloto.retrieve import Trecho
 from scripts import app_local
@@ -130,3 +130,26 @@ def test_tela_recusa_pedido_invalido(tela, dados, tipo, codigo):
     with pytest.raises(urllib.error.HTTPError) as erro:
         pedir(f"{tela}/perguntar", dados, tipo)
     assert erro.value.code == codigo
+
+
+def test_tela_usa_a_instrucao_das_excecoes():
+    vistos = []
+
+    class Modelo(ModeloFixo):
+        def conversar(self, sistema, mensagem):
+            vistos.append(sistema)
+            return super().conversar(sistema, mensagem)
+
+    app_local.responder("posso?", BuscaFixa(), Modelo(), {"res400": {"url": "https://exemplo"}})
+    assert vistos == [PROMPT_EXCECOES.read_text(encoding="utf-8")]
+
+
+def test_escolher_modelo_troca_so_o_gerador():
+    config = {"gerador": {"porta": 1, "max_tokens": 5}, "embedding": {"porta": 2}}
+    config["alternativas"] = {"maior": {"porta": 3}}
+    assert local.escolher_modelo(config, None) is config
+    trocado = local.escolher_modelo(config, "maior")
+    assert trocado["gerador"] == {"porta": 3, "max_tokens": 5}
+    assert trocado["embedding"] == {"porta": 2} and config["gerador"]["porta"] == 1
+    with pytest.raises(SystemExit):
+        local.escolher_modelo(config, "outra")
