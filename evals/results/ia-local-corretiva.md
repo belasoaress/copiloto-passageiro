@@ -1,5 +1,7 @@
 # Filtro de trechos e instrução das exceções, 24/12/2026
 
+> **Atualização de 24/12/2026:** o ganho da instrução (10 para 15) não se repetiu em 40 perguntas inéditas. Ver [ia-local-ineditas.md](ia-local-ineditas.md).
+
 Qwen3-4B no computador, configuração B, busca por sentido, as mesmas 50 perguntas. **Não é resultado do Bedrock.**
 
 | Medida | Atual | Só instrução | Só filtro | Os dois |
