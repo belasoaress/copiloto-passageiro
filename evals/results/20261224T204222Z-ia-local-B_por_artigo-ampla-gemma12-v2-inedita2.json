@@ -1,0 +1,53 @@
+{
+  "completo": true,
+  "perguntas": 40,
+  "hits5": 26,
+  "hit1": 0.59375,
+  "hit5": 0.8125,
+  "hit5_completo": 0.53125,
+  "mrr5": 0.6875,
+  "hit5_artigo": 0.8125,
+  "cita_certo": 0.8125,
+  "afirmacoes_proibidas": 0,
+  "recusa": {
+    "matriz": {
+      "RECUSA_1->RECUSA_1": 4,
+      "RECUSA_1->RESPONDEU": 1,
+      "RECUSA_2->RECUSA_1": 1,
+      "RECUSA_2->RESPONDEU": 2,
+      "RESPONDEU->RESPONDEU": 32
+    },
+    "deviam_recusar": 8,
+    "recusou_certo": 4,
+    "recusa_trocada": 1,
+    "respondeu_sem_dever": 3,
+    "recusa_indevida": 0,
+    "recusa_com_texto_a_mais": 0
+  },
+  "correcao": {
+    "correta": 0,
+    "parcial": 0,
+    "errada": 0,
+    "invalida": 0
+  },
+  "atualidade": "não medida",
+  "fieis": 0,
+  "latencia_ms": {
+    "busca": {
+      "50": 1373.467499997787,
+      "95": 1547.5433650030027
+    },
+    "geracao": {
+      "50": 83770.65465000123,
+      "95": 118759.87621000204
+    }
+  },
+  "custo_usd": 0.0,
+  "custo_juiz_usd": 0.0,
+  "custo_por_pergunta_usd": 0.0,
+  "custo_por_1000_perguntas_brl": 0.0,
+  "origem": "computador local, gemma-4-12b-it-Q4_K_M, busca ampla, prompt v2",
+  "config": "B_por_artigo",
+  "subset": "inedita2",
+  "commit": "1051b9c"
+}

@@ -42,3 +42,5 @@ Regra de uso, fixada antes da primeira medição: elas servem só para conferir.
 40 perguntas (32 com resposta e 8 de recusa), escritas em 24/12/2026 por um agente de IA que não leu a instrução, a busca nem os resultados. **Sem revisão humana.** Conferem a busca ampla contra a anterior (`sentido`), as duas com a Gemma 4 12B e a instrução v2.
 
 Fixado antes de medir: a medida principal é quantas das 32 saem certas; a segunda é em quantas chega à IA algum artigo com a evidência. A aprovação por outra IA corre em paralelo com a medição, sem acesso às respostas: se ela mudar o texto de uma pergunta, essa pergunta é medida de novo.
+
+**Depois da medição:** a outra IA aprovou 38 e pediu ajuste em p002 e p006. Só o gabarito mudou, antes das notas; nenhuma pergunta mudou, então nada foi medido de novo. Resultado em [ia-local-busca-ampla.md](../results/ia-local-busca-ampla.md).
