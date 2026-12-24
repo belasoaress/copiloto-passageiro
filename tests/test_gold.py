@@ -9,19 +9,31 @@ import pytest
 from copiloto.texto import normalizar
 
 RAIZ = Path(__file__).resolve().parents[1]
-ITENS = [
-    json.loads(li)
-    for li in (RAIZ / "evals/gold/gold_v1.jsonl").read_text(encoding="utf-8").splitlines()
-]
+
+
+def ler(nome):
+    texto = (RAIZ / "evals/gold" / nome).read_text(encoding="utf-8")
+    return [json.loads(li) for li in texto.splitlines()]
+
+
+V1, INEDITAS = ler("gold_v1.jsonl"), ler("gold_v2_ineditas.jsonl")
+ITENS = V1 + INEDITAS
 ARTIGOS = RAIZ / "corpus/txt/artigos"
 
 
 def test_composicao():
-    assert len({i["id"] for i in ITENS}) == 50
-    assert Counter(i["tipo"] for i in ITENS) == {"respondivel": 30, "recusa": 10, "dificil": 10}
-    assert Counter(i["split"] for i in ITENS) == {"dev": 15, "teste": 35}
-    dificeis = Counter(i["categoria"] for i in ITENS if i["tipo"] == "dificil")
+    assert len({i["id"] for i in V1}) == 50
+    assert Counter(i["tipo"] for i in V1) == {"respondivel": 30, "recusa": 10, "dificil": 10}
+    assert Counter(i["split"] for i in V1) == {"dev": 15, "teste": 35}
+    dificeis = Counter(i["categoria"] for i in V1 if i["tipo"] == "dificil")
     assert dificeis == {"mudou_2026": 4, "cruzada": 3, "termo_exato": 2, "confusao_numerica": 1}
+
+
+def test_ineditas_nao_repetem_as_antigas():
+    assert len({i["id"] for i in ITENS}) == 90
+    assert len({normalizar(i["pergunta"]) for i in ITENS}) == 90
+    assert Counter(i["tipo"] == "recusa" for i in INEDITAS) == {False: 32, True: 8}
+    assert {i["split"] for i in INEDITAS} == {"inedita"}
 
 
 @pytest.mark.parametrize("item", ITENS, ids=lambda i: i["id"])

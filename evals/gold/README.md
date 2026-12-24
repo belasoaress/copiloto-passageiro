@@ -28,3 +28,9 @@
 2. A dona do projeto lê as 50 e aprova.
 3. Rodar `uv run python corpus/fetch.py --conferir` e reler a norma que tiver mudado.
 4. Criar a tag `gold-v1`. Depois disso, mudança vira `gold_v2.jsonl`.
+
+## Perguntas inéditas (`gold_v2_ineditas.jsonl`)
+
+40 perguntas (32 com resposta e 8 de recusa), escritas em 24/12/2026 por um agente de IA que não leu a instrução nem os resultados. Outra IA respondeu às 40 pela norma antes de ver o gabarito: aprovou 38 e pediu ajuste em n017 e n029, os dois aplicados. **Sem revisão humana.**
+
+Regra de uso, fixada antes da primeira medição: elas servem só para conferir. Quem ajustar instrução, busca ou modelo olhando os erros delas precisa escrever outras. A medida principal é quantas das 32 saem certas; são comparados o modelo de 4B com a instrução antiga e com a nova, e duas IAs maiores com a instrução nova.
