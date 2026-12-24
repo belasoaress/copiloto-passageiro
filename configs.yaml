@@ -36,7 +36,7 @@ local:
     modelo: Qwen3-4B-Q4_K_M
     arquivo: Qwen3-4B-Q4_K_M.gguf
     porta: 8081
-    opcoes: ["-ngl", 99, "-fa", "on", "-c", 6144, "-np", 1]
+    opcoes: ["-ngl", 99, "-fa", "on", "-c", 8192, "-np", 1]
     max_tokens: 400
     temperatura: 0
   embedding:
