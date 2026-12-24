@@ -61,7 +61,7 @@ $("f").onsubmit = async ev => {
   ev.preventDefault();
   if ($("b").disabled) return;
   $("b").disabled = true;
-  $("saida").replaceChildren(cria("div", "Procurando nas normas e escrevendo a resposta...", "cartao"));
+  $("saida").replaceChildren(cria("div", "Procurando nas normas e escrevendo a resposta. Pode levar até 2 minutos...", "cartao"));
   try {
     const r = await fetch("/perguntar", { method: "POST",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta: $("p").value }) });

@@ -44,8 +44,9 @@ local:
     arquivo: emb.gguf
     porta: 8082
     opcoes: ["--device", "none", "--embedding", "--pooling", "last", "-c", 8192, "-b", 8192, "-ub", 8192, "-np", 1]
-  # Não cabem inteiras na placa de 4 GB: 16 camadas ficam nela e o resto no processador.
+  # A tela usa a gemma12. As maiores não cabem inteiras na placa de 4 GB: 16 camadas ficam nela e o resto no processador.
   alternativas:
+    qwen4: {}                # o próprio `gerador` acima, padrão da medição
     qwen9:
       modelo: Qwen3.5-9B-Q4_K_M
       arquivo: Qwen3.5-9B-Q4_K_M.gguf

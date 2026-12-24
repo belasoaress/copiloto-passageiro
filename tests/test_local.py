@@ -6,6 +6,7 @@ import urllib.error
 import urllib.request
 
 import pytest
+import yaml
 
 from copiloto import local, pricing
 from copiloto.generate import PROMPT_EXCECOES, Resposta, montar_mensagem
@@ -14,8 +15,8 @@ from copiloto.retrieve import Trecho
 from scripts import app_local
 
 TRECHOS = [
-    Trecho("Norma · Art. 1\n\nmala", "res400", "res400:art1"),
-    Trecho("Norma · Art. 2\n\natraso", "res400", "res400:art2"),
+    Trecho("Norma · Art. 1\n\nmala", "res400", "art1"),
+    Trecho("Norma · Art. 2\n\natraso", "res400", "art2"),
 ]
 
 
@@ -28,7 +29,7 @@ def test_busca_por_sentido_ordena_e_guarda_os_vetores(tmp_path):
 
     for _ in range(2):
         busca = local.BuscadorSentido(TRECHOS, calcular, "m", tmp_path, 2)
-        assert busca.buscar("sumiu a mala")[0].artigo == "res400:art1"
+        assert busca.buscar("sumiu a mala")[0].artigo == "art1"
     # A segunda vez só calcula a pergunta: os trechos vêm do arquivo guardado.
     assert chamadas == [2, 1, 1]
 
@@ -142,6 +143,27 @@ def test_tela_usa_a_instrucao_das_excecoes():
 
     app_local.responder("posso?", BuscaFixa(), Modelo(), {"res400": {"url": "https://exemplo"}})
     assert vistos == [PROMPT_EXCECOES.read_text(encoding="utf-8")]
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("Pode [2].", {2}),
+        ("Pode [Resolução 400/2016, art. 1º].", {1}),
+        ("Pode [Resolução 400, artigo 2].", {2}),
+        ("Pode [Resolução 813/2026, art. 1].", set()),
+        ("Pode [Resolução 400, art. 9].", set()),
+        ("Pode [art. 1].", set()),
+    ],
+)
+def test_marca_o_trecho_citado_sem_numero(texto, esperado):
+    assert app_local.trechos_citados(texto, TRECHOS) == esperado
+
+
+def test_ia_padrao_da_tela_existe_nas_alternativas():
+    config = yaml.safe_load((app_local.RAIZ / "configs.yaml").read_text(encoding="utf-8"))["local"]
+    assert "gemma" in local.escolher_modelo(config, "gemma12")["gerador"]["modelo"]
+    assert local.escolher_modelo(config, "qwen4")["gerador"] == config["gerador"]
 
 
 def test_escolher_modelo_troca_so_o_gerador():

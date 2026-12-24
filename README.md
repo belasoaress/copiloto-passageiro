@@ -45,20 +45,20 @@ O texto das normas não fica no repositório. `corpus/manifest.csv` guarda o end
 | Parte | Aqui | Na AWS |
 |---|---|---|
 | Busca | Qwen3-Embedding-0.6B | Titan V2 e Bedrock Knowledge Bases |
-| Resposta | Qwen3-4B (Q4_K_M) | Nova 2 Lite |
+| Resposta | Gemma 4 12B (Q4_K_M) na tela; Qwen3-4B (Q4_K_M) por padrão na medição | Nova 2 Lite |
 
 1. Crie uma pasta `ia-local` ao lado deste projeto (ou indique outra em `COPILOTO_IA_LOCAL`).
 2. Em `ia-local/llama`, abra o pacote do [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) para a sua placa. O teste foi com a versão b13665.
-3. Em `ia-local`, salve `Qwen3-4B-Q4_K_M.gguf` ([origem](https://huggingface.co/Qwen/Qwen3-4B-GGUF)) e o arquivo Q8_0 do [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) com o nome `emb.gguf`.
+3. Em `ia-local`, salve `gemma-4-12b-it-Q4_K_M.gguf` ([origem](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF), 7 GB), `Qwen3-4B-Q4_K_M.gguf` ([origem](https://huggingface.co/Qwen/Qwen3-4B-GGUF), só para a medição padrão ou para respostas mais rápidas) e o arquivo Q8_0 do [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) com o nome `emb.gguf`.
 
 ```bash
 uv run python scripts/app_local.py       # abre a tela em http://127.0.0.1:8000
 uv run python evals/run_eval.py --ia-local --config B_por_artigo --subset todos
 ```
 
-A medição aceita `--busca sentido` (padrão), `palavras`, `hibrida` ou `nenhuma`. A comparação está em [ia-local-comparacao.md](evals/results/ia-local-comparacao.md): consultar as normas ajudou, e a busca híbrida empatou com a atual. Também há `--corretiva` (filtra os trechos) e `--prompt v2` (cobra as exceções do artigo). Em [ia-local-corretiva.md](evals/results/ia-local-corretiva.md), a instrução foi de 10 para 15 certas em 40, ainda sem prova estatística, e o filtro não aumentou as certas. Em 40 perguntas inéditas, esse ganho da instrução não se repetiu, e trocar a IA foi o que mais pesou: 5 certas em 32 com a de 4B e 25 com a [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF) (Q4_K_M), que leva cerca de 1 minuto por resposta. Ver [ia-local-ineditas.md](evals/results/ia-local-ineditas.md). A tela usa a `v2`, com a IA de 4B por padrão; `--modelo gemma12` usa a maior, na tela e na medição.
+A medição aceita `--busca sentido` (padrão), `palavras`, `hibrida` ou `nenhuma`. A comparação está em [ia-local-comparacao.md](evals/results/ia-local-comparacao.md): consultar as normas ajudou, e a busca híbrida empatou com a atual. Também há `--corretiva` (filtra os trechos) e `--prompt v2` (cobra as exceções do artigo). Em [ia-local-corretiva.md](evals/results/ia-local-corretiva.md), a instrução foi de 10 para 15 certas em 40, ainda sem prova estatística, e o filtro não aumentou as certas. Em 40 perguntas inéditas, esse ganho da instrução não se repetiu, e trocar a IA foi o que mais pesou: 5 certas em 32 com a de 4B e 25 com a [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF) (Q4_K_M), que leva cerca de 1 minuto por resposta. Ver [ia-local-ineditas.md](evals/results/ia-local-ineditas.md). A tela usa a `v2` e a Gemma; `--modelo qwen4` abre com a IA de 4B, mais rápida e bem menos certeira. Na medição o padrão é a de 4B, e `--modelo gemma12` usa a maior.
 
-A primeira abertura calcula os vetores das normas e levou perto de 5 minutos. Em uma GTX 1650 de 4 GB cada resposta leva cerca de 20 segundos. A tela só atende o próprio computador e não guarda perguntas.
+A primeira abertura calcula os vetores das normas e levou perto de 5 minutos. Em uma GTX 1650 de 4 GB cada resposta da Gemma leva de 1 a 2 minutos, e a da IA de 4B, cerca de 20 segundos. A tela só atende o próprio computador e não guarda perguntas.
 
 ## Rodar na AWS (gasta crédito)
 

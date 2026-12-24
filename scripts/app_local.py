@@ -1,6 +1,7 @@
 """Tela de demonstração do Copiloto, com a IA no próprio computador. Sem nuvem e sem custo.
 
 Uso: python scripts/app_local.py [--busca sentido|palavras] [--porta 8000]
+     [--modelo gemma12|qwen4|qwen9]
 Só atende este computador (127.0.0.1) e não guarda as perguntas.
 """
 
@@ -24,14 +25,30 @@ from copiloto import generate, local, retrieve  # noqa: E402
 
 PAGINA = Path(__file__).with_name("app_local.html")
 MAXIMO = 500
+ARTIGO = re.compile(r"\bart(?:igo|\.)? ?(\d+)(?: ?[ºo°])?(-[A-Z]\b)?", re.IGNORECASE)
+
+
+def trechos_citados(texto: str, trechos: list) -> set[int]:
+    """Números dos trechos citados: por "[2]" ou, sem número, por "[Resolução 400, art. 11]"."""
+    citados: set[int] = set()
+    for grupo in re.findall(r"\[([^\[\]]+)\]", texto):
+        if re.fullmatch(r"\d+(?: ?(?:,|e) ?\d+)*", grupo):
+            citados |= {int(n) for n in re.findall(r"\d+", grupo)}
+            continue
+        artigos = {f"art{n}{letra.upper()}" for n, letra in ARTIGO.findall(grupo)}
+        numeros = set(re.findall(r"\d+", ARTIGO.sub("", grupo)))
+        for n, t in enumerate(trechos, 1):
+            norma = re.search(r"\d+", t.doc_id)
+            if norma and norma[0] in numeros and t.artigo in artigos:
+                citados.add(n)
+    return citados
 
 
 def responder(pergunta: str, buscador, modelo, normas: dict[str, dict]) -> dict:
     trechos = buscador.buscar(pergunta)
     sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
     texto = modelo.conversar(sistema, generate.montar_mensagem(pergunta, trechos)).texto
-    grupos = re.findall(r"\[(\d+(?: ?(?:,|e) ?\d+)*)\]", texto)
-    citados = {int(n) for grupo in grupos for n in re.findall(r"\d+", grupo)}
+    citados = trechos_citados(texto, trechos)
     fontes = []
     for n, t in enumerate(trechos, 1):
         topo, _, corpo = t.texto.partition("\n\n")
@@ -89,7 +106,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--busca", choices=["palavras", "sentido"], default="sentido")
     ap.add_argument("--porta", type=int, default=8000)
-    ap.add_argument("--modelo", help="outra IA local, de `alternativas` em configs.yaml")
+    ap.add_argument(
+        "--modelo", default="gemma12", help="IA local, de `alternativas` em configs.yaml"
+    )
     args = ap.parse_args()
     cfg = yaml.safe_load((RAIZ / "configs.yaml").read_text(encoding="utf-8"))
     ia = local.escolher_modelo(cfg["local"], args.modelo)
