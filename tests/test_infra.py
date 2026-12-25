@@ -7,9 +7,6 @@ import yaml
 
 cdk = pytest.importorskip("aws_cdk")
 
-# O jsii só carrega este módulo quando precisa e, se a carga falha, esconde o motivo. No CI isso
-# derrubou um teste de forma intermitente; importar aqui evita a carga tardia e mostra o erro real.
-import aws_cdk.cloud_assembly_schema  # noqa: E402, F401
 from aws_cdk.assertions import Annotations, Match, Template  # noqa: E402
 
 from copiloto import retrieve  # noqa: E402
@@ -239,8 +236,9 @@ def test_sem_email_o_deploy_e_barrado():
 def test_sem_papel_para_cortar_o_deploy_e_barrado():
     app = _app(email_alerta=EMAIL)
     guard = app.node.find_child("copiloto-guard")
-    erros = Annotations.from_stack(guard).find_error("*", Match.string_like_regexp("papel_dev"))
-    assert len(erros) == 1
+    # has_error, e não find_error: aws-cdk-lib e aws-cdk-cloud-assembly-schema instalam o mesmo
+    # arquivo, e find_error quebra quando o segundo pacote é gravado por último.
+    Annotations.from_stack(guard).has_error("*", Match.string_like_regexp("papel_dev"))
 
 
 def test_infra_e_configs_yaml_dizem_o_mesmo(templates):
