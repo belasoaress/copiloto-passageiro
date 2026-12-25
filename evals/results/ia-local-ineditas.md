@@ -11,7 +11,7 @@ As perguntas foram escritas sem ver a instrução, aprovadas por outra IA e trav
 | Qwen3.5 9B, instrução v2 | 15 (16) | 7 (5) | 10 (11) | 7 (6) | 31 s |
 | **Gemma 4 12B, instrução v2** | **25 (25)** | 2 (2) | 5 (5) | 6 (6) | 58 s |
 
-Notas do Maestro; entre parênteses, as de um segundo corretor de IA. Os dois corrigiram sem saber a origem e concordaram em 144 de 160 notas. Notas por pergunta em `20261224-ineditas-notas-ia.csv`.
+Notas da IA que construiu o projeto; entre parênteses, as de um segundo corretor de IA. Os dois corrigiram sem saber a origem e concordaram em 144 de 160 notas. Notas por pergunta em `20261224-ineditas-notas-ia.csv`.
 
 ## Leitura
 
@@ -23,5 +23,5 @@ Notas do Maestro; entre parênteses, as de um segundo corretor de IA. Os dois co
 ## Limites
 
 - Gabarito, aprovação e notas são de IA, sem revisão humana.
-- O Maestro escreveu a instrução v2 e conhece o estilo dos modelos: a correção sem nomes reduz o viés, mas não elimina.
+- A IA que construiu o projeto escreveu a instrução v2 e conhece o estilo dos modelos: a correção sem nomes reduz o viés, mas não elimina.
 - As inéditas deixam de ser inéditas se alguém ajustar o sistema olhando estes erros.

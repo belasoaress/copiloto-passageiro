@@ -17,7 +17,7 @@ As perguntas foram escritas sem ver a busca nem os resultados e travadas no git 
 | Recusas certas em 8 | 6 (6) | 5 (5) |
 | Mediana da geração | 76 s | 84 s |
 
-Notas do Maestro; entre parênteses, as de um segundo corretor de IA. Os dois corrigiram com as respostas embaralhadas e concordaram em 77 de 80 notas. Notas por pergunta em `20261224-ineditas2-notas-ia.csv`.
+Notas da IA que construiu o projeto; entre parênteses, as de um segundo corretor de IA. Os dois corrigiram com as respostas embaralhadas e concordaram em 77 de 80 notas. Notas por pergunta em `20261224-ineditas2-notas-ia.csv`.
 
 ## Leitura
 
@@ -30,6 +30,6 @@ Notas do Maestro; entre parênteses, as de um segundo corretor de IA. Os dois co
 ## Limites
 
 - Gabarito, aprovação e notas são de IA, sem revisão humana. Foi uma execução só.
-- O Maestro já tinha visto em quais perguntas cada busca falhou antes de dar as notas. A correção dele não foi totalmente cega. A do segundo corretor foi, e deu o mesmo número de certas.
+- A IA que construiu o projeto já tinha visto em quais perguntas cada busca falhou antes de dar as notas. A correção dela não foi totalmente cega. A do segundo corretor foi, e deu o mesmo número de certas.
 - Depois da medição e antes das notas, o gabarito mudou em p002 (aceita também o art. 228 do CBA) e p006 (inclui a assistência material). Os `.csv` e `.json` das duas rodadas foram calculados com o gabarito anterior; os números de artigos acima usam o novo.
 - Estas 40 deixam de ser inéditas se alguém ajustar o sistema olhando estes erros.
