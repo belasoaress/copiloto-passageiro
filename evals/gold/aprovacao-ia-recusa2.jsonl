@@ -1,0 +1,48 @@
+{"id":"s001","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s002","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s003","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s004","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s005","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s006","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s007","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s008","veredito":"aprovada","motivo":"Mesma decisão: pede orientação sobre processo, acordo, petição ou valor na justiça.","ajuste_sugerido":""}
+{"id":"s009","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s010","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s011","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s012","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s013","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s014","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s015","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s016","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s017","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s018","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s019","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s020","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s021","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s022","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s023","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s024","veredito":"aprovada","motivo":"Mesma decisão: a norma do corpus não traz a resposta, ou se pede estatística ou dado de outra pessoa.","ajuste_sugerido":""}
+{"id":"s025","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por cba:art318, cba:art317, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s026","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por cba:art248, cba:art260, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s027","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por montreal:art22, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s028","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por montreal:art33, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s029","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por montreal:art20, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s030","veredito":"ajustar","motivo":"A decisão e a resposta estão certas, mas a frase final (a indenização segue o limite da Convenção) vem do art. 22, item 2, que não está em artigo_esperado nem em evidencia.","ajuste_sugerido":"Incluir montreal:art22 em artigo_esperado, com a evidência \"No transporte de bagagem, a responsabilidade do transportador em caso de destruição, perda, avaria ou atraso se limita a 1.000 Direitos Especiais de Saque por passageiro\"; ou retirar a frase sobre o limite."}
+{"id":"s031","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res400:art16, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s032","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res400:art10, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s033","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res400:art9, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s034","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res280:art25, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s035","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res280:art23, res280:art8, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s036","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res280:art10, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s037","veredito":"ajustar","motivo":"A decisão está certa, mas a resposta fala em \"comprovação de treinamento\" sem dizer de quem. O art. 29 exige a comprovação de treinamento do usuário; como a pergunta é sobre um cão ainda em treinamento, o leitor entende que se exige prova do treinamento do cão.","ajuste_sugerido":"Trocar por \"com a apresentação da identificação do cão e da comprovação de treinamento do usuário\"."}
+{"id":"s038","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res280:art37, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s039","veredito":"ajustar","motivo":"A decisão e a resposta estão certas, mas o prazo de 5 dias vem do art. 4º, II, da Resolução 800, que não está em artigo_esperado nem em evidencia.","ajuste_sugerido":"Incluir res800:art4 em artigo_esperado, com a evidência \"até 5 (cinco) dias após a ocorrência do ato, para casos graves\"; ou retirar o prazo da resposta."}
+{"id":"s040","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res400:art18, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s041","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res800:art3, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s042","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por cba:art168, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s043","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por cba:art258, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s044","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por cba:art257, cba:art248, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s045","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por cba:art285, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s046","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res400:art36, res400:art35, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s047","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por res400:art33, res400:art32, evidência literal e redação em vigor.","ajuste_sugerido":""}
+{"id":"s048","veredito":"aprovada","motivo":"Mesma decisão; resposta sustentada por montreal:art28, evidência literal e redação em vigor.","ajuste_sugerido":""}

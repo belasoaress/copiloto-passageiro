@@ -62,3 +62,5 @@ O aprovador de IA aprovou 46 das 48. Depois da medição, a r025 ganhou o protes
 A triagem nova age depois da resposta: só quando a IA recusou ou concluiu "depende", e só recusa com 99% de certeza. Ela foi refeita olhando as 178 perguntas anteriores e travada no git antes de o autor dela ler estas 48.
 
 Fixado antes de medir: uma execução só, comparando a mesma resposta antes e depois da triagem, as duas com a frase de recusa padronizada. A medida principal é quantas das 24 são recusadas com a frase certa; a segunda é quantas das 24 armadilhas são recusadas sem dever. A triagem só fica na tela se aumentar a primeira e recusar no máximo 1 armadilha a mais.
+
+**Resultado:** recusas certas de 17 para 23 em 24, sem nenhuma armadilha recusada. A triagem ficou na tela. O aprovador de IA aprovou 45 das 48; os ajustes de s030, s037 e s039 foram feitos depois da medição e não mudam a contagem.

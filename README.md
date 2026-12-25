@@ -60,6 +60,8 @@ A medição aceita `--busca sentido` (padrão), `ampla`, `palavras`, `hibrida` o
 
 A tela usa a busca `ampla`, que lê 8 artigos em vez de 5. Em outras 40 perguntas novas, com a Gemma, ela foi de 21 para 25 certas em 32. A diferença ainda não tem prova estatística, e a recusa não melhorou (6 e 5 certas em 8). Ver [ia-local-busca-ampla.md](evals/results/ia-local-busca-ampla.md). `--busca sentido` volta para a anterior.
 
+Quando a resposta recusa ou conclui "depende", uma chamada curta (cerca de 3 segundos) confere se a pergunta devia ser recusada: orientação jurídica, estatística, dado de outra pessoa ou assunto fora das normas. Em 48 perguntas novas, as recusas certas foram de 17 para 23 em 24, sem barrar nenhuma das 24 que tinham resposta. Ver [ia-local-recusa.md](evals/results/ia-local-recusa.md). Na medição, use `--triagem`.
+
 A primeira abertura calcula os vetores das normas. Com a busca `sentido` levou perto de 5 minutos. Com a `ampla`, só no processador, a estimativa é de 25 minutos a 1h40 (3 a 12 segundos por artigo); depois fica salvo. Com a Gemma e a `ampla` ligadas, um computador de 16 GB fica com menos de 400 MB livres: feche os outros programas. Em uma GTX 1650 de 4 GB cada resposta da Gemma leva de 1 a 2 minutos, e a da IA de 4B, cerca de 20 segundos. A tela só atende o próprio computador e não guarda perguntas.
 
 ## Rodar na AWS (gasta crédito)
