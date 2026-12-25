@@ -71,18 +71,17 @@ O gráfico sai das notas gravadas (`uv run python evals/figuras.py`), e um teste
 ## Como funciona
 
 ```mermaid
-flowchart TD
-  P["Pergunta e data do voo"] --> V["Código escolhe a redação<br/>em vigor nesse dia"]
-  V --> B["Busca por sentido<br/>8 de 510 artigos"]
-  B --> G["Gemma 4 12B responde<br/>só com o que leu"]
-  G --> A{"Achou a regra?"}
-  A -->|sim| C["Programa confere<br/>cada citação"]
-  A -->|não| S["Segunda leitura<br/>com mais 8 artigos"]
+flowchart LR
+  P["Pergunta e<br/>data do voo"] --> V["Código escolhe<br/>a redação do dia"]
+  V --> B["Busca: 8 de<br/>510 artigos"]
+  B --> G["Gemma 4 12B<br/>responde"]
+  G --> C["Programa confere<br/>as citações"]
+  C --> R["Resposta com<br/>os artigos"]
+  G -->|"não achou"| S["Segunda leitura:<br/>mais 8 artigos"]
   S --> C
-  G -->|"recusou ou depende"| T["Triagem: devia<br/>ser recusada?"]
+  G -->|"recusou ou depende"| T{"Devia ser<br/>recusada?"}
   T -->|não| C
-  T -->|sim| X["Recusa com frase fixa"]
-  C --> R["Resposta com artigos,<br/>avisos e o que mudou"]
+  T -->|sim| X["Recusa com<br/>frase fixa"]
 ```
 
 - **A data decide o texto.** As vigências estão em [corpus/vigencias.csv](corpus/vigencias.csv).
