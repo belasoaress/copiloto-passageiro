@@ -64,3 +64,17 @@ A triagem nova age depois da resposta: só quando a IA recusou ou concluiu "depe
 Fixado antes de medir: uma execução só, comparando a mesma resposta antes e depois da triagem, as duas com a frase de recusa padronizada. A medida principal é quantas das 24 são recusadas com a frase certa; a segunda é quantas das 24 armadilhas são recusadas sem dever. A triagem só fica na tela se aumentar a primeira e recusar no máximo 1 armadilha a mais.
 
 **Resultado:** recusas certas de 17 para 23 em 24, sem nenhuma armadilha recusada. A triagem ficou na tela. O aprovador de IA aprovou 45 das 48; os ajustes de s030, s037 e s039 foram feitos depois da medição e não mudam a contagem.
+
+## Viagem no tempo (`gold_v6_viagem.jsonl`)
+
+18 perguntas, escritas em 25/12/2026 por agente de IA que conhece a instrução e a busca: 5 sobre regra que caiu ou mudou em 2026 (`caiu`), 9 sobre regra que nasceu em 2026 (`nasceu`) e 4 sobre regra que não mudou (`igual`). Cada uma tem a resposta certa em duas versões da norma. Outra IA respondeu às 18 pelos dois textos antes de ver o gabarito, aprovou 13 e pediu ajuste em 5. Quatro foram ajustadas e a m09 foi trocada por outra, que ela não conferiu. **Sem revisão humana.**
+
+A versão `antes` usa a Resolução 400 como estava no site da ANAC em 18/02/2026, na cópia do Internet Archive, e tira as Resoluções 800, 807, 813 e 819. O resto do corpus é o atual. O texto antigo não vai para o repositório: `evals/viagem.py` baixa e confere o hash.
+
+Fixado antes de medir, com uma execução só, na configuração da tela (Gemma 4 12B, instrução v2, busca ampla e triagem):
+
+- **Principal:** em quantas das 14 perguntas a mesma IA acerta pela norma antiga quando lê a antiga e pela atual quando lê a atual. A ideia se confirma com 10 ou mais.
+- **Controle:** nas 4 de regra igual, pelo menos 3 devem sair certas nas duas versões.
+- **Sem normas:** quantas das 14 saem certas pela regra atual e em quantas das 5 `caiu` a IA afirma a regra antiga.
+- Quando a norma não prevê o assunto, dizer que não encontrou ou que a norma não prevê conta como certo.
+- As notas são de outra IA, que recebe as respostas embaralhadas e sem saber de qual versão vieram.
