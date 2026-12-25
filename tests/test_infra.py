@@ -7,6 +7,9 @@ import yaml
 
 cdk = pytest.importorskip("aws_cdk")
 
+# O jsii só carrega este módulo quando precisa e, se a carga falha, esconde o motivo. No CI isso
+# derrubou um teste de forma intermitente; importar aqui evita a carga tardia e mostra o erro real.
+import aws_cdk.cloud_assembly_schema  # noqa: E402, F401
 from aws_cdk.assertions import Annotations, Match, Template  # noqa: E402
 
 from copiloto import retrieve  # noqa: E402
