@@ -200,3 +200,18 @@ def portao_smoke(resumo: dict, base: dict, max_usd: float = 0.50) -> list[str]:
     if resumo["custo_usd"] > max_usd:
         falhas.append(f"custou US$ {resumo['custo_usd']:.2f}, acima de US$ {max_usd:.2f}")
     return falhas
+
+
+def wilson(certas: int, total: int, z: float = 1.96) -> tuple[float, float]:
+    """Intervalo de 95% de uma proporção. Serve para amostra pequena, ao contrário do bootstrap."""
+    p, d = certas / total, 1 + z * z / total
+    centro = (p + z * z / (2 * total)) / d
+    folga = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / d
+    return max(0.0, centro - folga), min(1.0, centro + folga)
+
+
+def sinal_exato(so_a: int, so_b: int) -> float:
+    """Teste do sinal bicaudal: só contam as perguntas em que uma versão acertou e a outra não."""
+    n = so_a + so_b
+    cauda = sum(math.comb(n, k) for k in range(min(so_a, so_b) + 1)) / 2**n
+    return min(1.0, 2 * cauda)

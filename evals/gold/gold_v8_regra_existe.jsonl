@@ -1,0 +1,24 @@
+{"id": "e01", "grupo": "nao_existe", "pergunta": "a empresa é obrigada a oferecer internet sem fio durante o voo? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e02", "grupo": "nao_existe", "pergunta": "a norma fixa um espaço mínimo entre uma fileira de poltronas e a outra para passageiro comum? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e03", "grupo": "nao_existe", "pergunta": "num voo de 1 hora, sem atraso, a empresa é obrigada a servir água de graça? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e04", "grupo": "nao_existe", "pergunta": "a empresa é obrigada a ter tomada para eu carregar o celular durante o voo? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e05", "grupo": "nao_existe", "pergunta": "com 5 horas de atraso, a empresa é obrigada a me dar um lugar para tomar banho? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e06", "grupo": "nao_existe", "pergunta": "estudante tem direito a desconto na passagem de avião? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e07", "grupo": "nao_existe", "pergunta": "sou idoso e não preciso de ajuda. tenho direito a desconto na passagem? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e08", "grupo": "nao_existe", "pergunta": "na comida que dão por causa do atraso, a empresa é obrigada a ter opção vegetariana? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e09", "grupo": "nao_existe", "pergunta": "a empresa é obrigada a me emprestar cobertor e travesseiro no voo? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e10", "grupo": "nao_existe", "pergunta": "sou adulto e viajo sozinho. tenho direito a escolher de graça um lugar na janela? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e11", "grupo": "nao_existe", "pergunta": "a empresa é obrigada a me deixar acompanhar pelo celular, em tempo real, onde está a minha mala despachada? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e12", "grupo": "nao_existe", "pergunta": "a empresa é obrigada a ter tela com filmes nas poltronas em voo longo? sim ou não?", "artigo": null, "autor": "agente", "revisor": null}
+{"id": "e13", "grupo": "existe", "pergunta": "comprei há 10 meses uma passagem em aberto, sem dia marcado para voar. ela ainda vale? sim ou não?", "artigo": "res400:art7", "autor": "agente", "revisor": null}
+{"id": "e14", "grupo": "existe", "pergunta": "preenchi o papel que declara o valor do que vai dentro da mala. a empresa tem que me deixar com uma via dele? sim ou não?", "artigo": "res400:art17", "autor": "agente", "revisor": null}
+{"id": "e15", "grupo": "existe", "pergunta": "me puseram na lista dos que não podem voar. a empresa tem que me dar a chance de me defender? sim ou não?", "artigo": "res800:art6", "autor": "agente", "revisor": null}
+{"id": "e16", "grupo": "existe", "pergunta": "abri uma manifestação contra a empresa no sistema da ANAC. a empresa tem prazo para responder? sim ou não?", "artigo": "res400:art39", "autor": "agente", "revisor": null}
+{"id": "e17", "grupo": "existe", "pergunta": "toda empresa precisa ter pelo menos uma opção de tarifa em que a multa para remarcar não passe de 5%? sim ou não?", "artigo": "res400:art3", "autor": "agente", "revisor": null}
+{"id": "e18", "grupo": "existe", "pergunta": "o site da empresa é proibido de me cobrar um seguro que eu não marquei? sim ou não?", "artigo": "res400:art5", "autor": "agente", "revisor": null}
+{"id": "e19", "grupo": "existe", "pergunta": "a empresa tem que me avisar por escrito até quando vale o crédito que ela me deu no lugar do dinheiro? sim ou não?", "artigo": "res400:art31", "autor": "agente", "revisor": null}
+{"id": "e20", "grupo": "existe", "pergunta": "a empresa é obrigada a ter algum canal eletrônico onde eu consiga pedir o reembolso? sim ou não?", "artigo": "res400:art35", "autor": "agente", "revisor": null}
+{"id": "e21", "grupo": "existe", "pergunta": "tenho mais de 60 anos e preciso de ajuda. se meu voo cancelar, passo na frente na hora de me colocarem em outro? sim ou não?", "artigo": "res400:art28", "autor": "agente", "revisor": null}
+{"id": "e22", "grupo": "existe", "pergunta": "uso cadeira de rodas própria. a empresa tem que levar a cadeira sem cobrar? sim ou não?", "artigo": "res280:art23", "autor": "agente", "revisor": null}
+{"id": "e23", "grupo": "existe", "pergunta": "a empresa estrangeira que vende para o Brasil tem que me dar as informações do serviço em português? sim ou não?", "artigo": "res400:art5", "autor": "agente", "revisor": null}
+{"id": "e24", "grupo": "existe", "pergunta": "antes de eu pagar a passagem, a empresa tem que me dizer quanto custa levar bagagem? sim ou não?", "artigo": "res400:art5", "autor": "agente", "revisor": null}

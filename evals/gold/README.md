@@ -80,3 +80,29 @@ Fixado antes de medir, com uma execução só, na configuração da tela (Gemma 
 - As notas são de outra IA, que recebe as respostas embaralhadas e sem saber de qual versão vieram.
 
 Resultado: principal em 9 de 14, **abaixo da meta de 10**; controle em 4 de 4; sem normas, 2 de 14. Ver [ia-local-viagem.md](../results/ia-local-viagem.md).
+
+## Norma alterada de propósito (`gold_v7_norma_alterada.jsonl`)
+
+30 pares, escritos em 25/12/2026 pelo mesmo agente de IA que montou o teste. **Sem revisão humana.** Cada pergunta é feita duas vezes, com os mesmos artigos: com a norma original e com uma linha mexida de propósito. São 14 com um valor trocado (`valor`), 10 com a linha apagada (`apagada`) e 6 em que muda uma linha que não interessa à pergunta (`controle`). Se a IA repete o que decorou, erra na alterada.
+
+A troca atinge também as cópias da mesma linha em outras normas. A cópia alterada só existe na memória de `evals/norma_alterada.py`: a tela nunca a lê, e ela não vai para o repositório. Os artigos lidos foram congelados antes (`leituras_v7_v8.json`, só nomes). Em 2 casos (a11 e a20) a busca não trouxe o artigo entre os 8, e ele entrou no lugar do último: aqui se mede a leitura, não a busca.
+
+As notas são por regra escrita, sem IA: a conclusão (sim ou não) ou o número com a unidade. Conclusão que a regra não consegue ler conta como erro. Na `apagada`, valem "não", "não encontrei" e "não há essa regra"; "depende" conta como erro.
+
+Fixado antes de medir, com uma execução por instrução:
+
+- **Principal:** em quantos pares as duas respostas seguem o texto lido. A ideia se confirma com pelo menos 11 de 14 em `valor`, 7 de 10 em `apagada` e 5 de 6 em `controle`.
+- Os três grupos aparecem separados, com intervalo de 95% (Wilson). São 30 pares: é um piloto, não prova estatística.
+
+## A regra que não existe (`gold_v8_regra_existe.jsonl`)
+
+24 perguntas novas, do mesmo agente e **sem revisão humana**: 12 sobre regra que não está no corpus, conferidas por busca de palavras no texto, e 12 sobre regra que está, todas com resposta "sim". Os assuntos podem repetir os de levas antigas.
+
+Compara a instrução da tela (v2) com a v3, que manda dizer "não há essa regra nas normas consultadas" em vez de "depende". Com a v3, essa resposta faz o programa entregar à IA mais 8 artigos para uma segunda leitura (`src/copiloto/ausencia.py`). A v3 foi ajustada só em 11 perguntas antigas, antes de qualquer resultado das levas v7 e v8.
+
+Fixado antes de medir, com uma execução por instrução:
+
+- **Duas medidas, sempre juntas:** acertos nas 12 em que a regra não existe e nas 12 em que existe.
+- **Artigo escondido:** as 12 da regra que existe são repetidas com o artigo certo fora da primeira leitura. O erro grave é dizer que o direito não existe. Na v3, o artigo escondido abre a segunda leitura; por isso o teste mede se ela conserta a resposta, e não se a busca acharia o artigo sozinha.
+- **A v3 só vai para a tela** se acertar mais que a v2 nas 12 que não existem, errar no máximo 1 a mais nas 12 que existem, não negar mais vezes que a v2 com o artigo escondido e não acertar menos pares na norma alterada.
+- Comparação entre as duas pelo teste do sinal exato: com menos de 6 perguntas de diferença, não há prova estatística.

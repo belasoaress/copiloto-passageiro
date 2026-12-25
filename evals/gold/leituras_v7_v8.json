@@ -1,0 +1,1585 @@
+{
+ "m06": {
+  "trechos": [
+   "res400:art20",
+   "res400:art37",
+   "res400:art12",
+   "res400:art5",
+   "res400:art25",
+   "cba:art230",
+   "res280:art16",
+   "cba:art231"
+  ],
+  "mais": [
+   "res280:art21",
+   "res400:art21",
+   "cba:art256",
+   "montreal:art19",
+   "cba:art88-K",
+   "res400:art39",
+   "cba:art264",
+   "res400:art26"
+  ]
+ },
+ "m07": {
+  "trechos": [
+   "res400:art30",
+   "cba:art231",
+   "res400:art33",
+   "cba:art230",
+   "res400:art21",
+   "res400:art29",
+   "res400:art27",
+   "cba:art229"
+  ],
+  "mais": [
+   "res400:art24",
+   "res400:art37",
+   "res400:art12",
+   "cba:art156",
+   "montreal:art31",
+   "res400:art32",
+   "montreal:art12",
+   "cba:art256"
+  ]
+ },
+ "m08": {
+  "trechos": [
+   "res400:art20",
+   "res400:art5",
+   "res400:art12",
+   "res400:art37",
+   "cba:art256",
+   "res400:art22",
+   "cba:art231",
+   "res400:art25"
+  ],
+  "mais": [
+   "res400:art18",
+   "cba:art69",
+   "cba:art230",
+   "cba:art70",
+   "res280:art9",
+   "cba:art159",
+   "res280:art16",
+   "res280:art11"
+  ]
+ },
+ "m09": {
+  "trechos": [
+   "cba:art232",
+   "cba:art296",
+   "cba:art301",
+   "cba:art299",
+   "cba:art298",
+   "cba:art289",
+   "cba:art295",
+   "cba:art291"
+  ],
+  "mais": [
+   "cba:art168",
+   "res400:art32",
+   "cba:art307",
+   "res400:art18",
+   "cba:art231",
+   "montreal:art17",
+   "cba:art169",
+   "cba:art229"
+  ]
+ },
+ "m10": {
+  "trechos": [
+   "res400:art1",
+   "res400:art27",
+   "res280:art34",
+   "res280:art40",
+   "res280:art12",
+   "res400:art37",
+   "res400:art25",
+   "res400:art26"
+  ],
+  "mais": [
+   "res280:art39",
+   "res400:art23",
+   "cba:art129",
+   "res280:art31",
+   "res400:art5",
+   "res280:art32",
+   "res400:art13",
+   "res280:art5"
+  ]
+ },
+ "m12": {
+  "trechos": [
+   "cba:art232",
+   "res400:art5",
+   "res400:art18",
+   "res400:art2",
+   "res400:art3",
+   "cba:art298",
+   "res400:art19",
+   "res400:art9"
+  ],
+  "mais": [
+   "res400:art23",
+   "montreal:art49",
+   "cba:art229",
+   "res280:anexoIV",
+   "res400:art15",
+   "res400:art22",
+   "res400:art20",
+   "cba:art227"
+  ]
+ },
+ "s028": {
+  "trechos": [
+   "montreal:art33",
+   "montreal:art46",
+   "montreal:art1",
+   "cba:art9",
+   "montreal:art45",
+   "montreal:decreto-art1",
+   "montreal:art17",
+   "cba:art282"
+  ],
+  "mais": [
+   "cba:art4",
+   "cba:art88-G",
+   "cba:art10",
+   "montreal:art53",
+   "montreal:art49",
+   "cba:art88-P",
+   "montreal:art55",
+   "montreal:art40"
+  ]
+ },
+ "s031": {
+  "trechos": [
+   "res400:art16",
+   "res400:art18",
+   "res400:art6",
+   "cba:art20",
+   "cba:art227",
+   "res280:art10",
+   "res400:art7",
+   "cba:art242"
+  ],
+  "mais": [
+   "montreal:art3",
+   "cba:art173",
+   "cba:art114",
+   "cba:art150",
+   "cba:art110",
+   "montreal:art1",
+   "cba:art302",
+   "montreal:art46"
+  ]
+ },
+ "s036": {
+  "trechos": [
+   "res280:art10",
+   "res400:art18",
+   "res400:art16",
+   "res280:art24",
+   "res280:art27",
+   "res807:art2",
+   "res280:art22",
+   "res280:art26"
+  ],
+  "mais": [
+   "res280:art23",
+   "res280:anexoI",
+   "cba:art232",
+   "res280:art16",
+   "res280:art11",
+   "cba:art110",
+   "res280:art31",
+   "cba:art227"
+  ]
+ },
+ "s037": {
+  "trechos": [
+   "res280:art29",
+   "res280:art30",
+   "res280:art33",
+   "res280:art14",
+   "res280:art27",
+   "res280:anexoIII",
+   "res807:art1",
+   "res280:art24"
+  ],
+  "mais": [
+   "res807:art2",
+   "res280:anexoI",
+   "res280:art22",
+   "res280:art37",
+   "res280:art23",
+   "cba:art139",
+   "res280:art34",
+   "cba:art223"
+  ]
+ },
+ "s043": {
+  "trechos": [
+   "cba:art258",
+   "cba:art259",
+   "cba:art256",
+   "res400:art25-B",
+   "cba:art230",
+   "cba:art224",
+   "cba:art231",
+   "cba:art263"
+  ],
+  "mais": [
+   "cba:art261",
+   "montreal:art36",
+   "cba:art10",
+   "montreal:art24",
+   "res400:art25",
+   "cba:art223",
+   "cba:art266",
+   "montreal:art1"
+  ]
+ },
+ "a01": {
+  "trechos": [
+   "res400:art11",
+   "res400:art19",
+   "cba:art229",
+   "cba:art231",
+   "res280:art11",
+   "res400:art30",
+   "res400:art22",
+   "res400:art7"
+  ],
+  "mais": [
+   "res400:art12",
+   "res400:art6",
+   "res400:art29",
+   "res400:art8",
+   "res800:art7",
+   "cba:art61",
+   "res400:art25",
+   "montreal:art1"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art11"
+  ]
+ },
+ "a02": {
+  "trechos": [
+   "res400:art12",
+   "res400:art25-A",
+   "res400:art20",
+   "res813:art1",
+   "res280:art16",
+   "cba:art230",
+   "res400:art11",
+   "res400:art37"
+  ],
+  "mais": [
+   "res400:art21",
+   "res280:art9",
+   "res400:art25",
+   "res400:art5",
+   "cba:art231",
+   "cba:art69",
+   "res280:art31",
+   "res400:art22"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art12"
+  ]
+ },
+ "a03": {
+  "trechos": [
+   "res400:art14",
+   "res400:art13",
+   "cba:art260",
+   "cba:art234",
+   "cba:art269",
+   "montreal:art22",
+   "res400:art15",
+   "res280:art12"
+  ],
+  "mais": [
+   "montreal:art5",
+   "montreal:art17",
+   "res400:art18",
+   "res280:art14",
+   "cba:art261",
+   "cba:art262",
+   "montreal:art3",
+   "res400:art3"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art14"
+  ]
+ },
+ "a04": {
+  "trechos": [
+   "res400:art16",
+   "res807:art1",
+   "res807:art2",
+   "res280:art28",
+   "res400:art18",
+   "res280:art27",
+   "cba:art20",
+   "cba:art173"
+  ],
+  "mais": [
+   "res280:art31",
+   "res280:anexoI",
+   "cba:art232",
+   "cba:art139",
+   "cba:art227",
+   "res280:art2",
+   "res400:art1",
+   "cba:art223"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art16"
+  ]
+ },
+ "a05": {
+  "trechos": [
+   "res400:art24",
+   "res400:art30",
+   "res400:art23",
+   "res400:art22",
+   "cba:art257",
+   "res400:art33",
+   "cba:art229",
+   "cba:art230"
+  ],
+  "mais": [
+   "res400:art21",
+   "res280:art2",
+   "cba:art231",
+   "res400:art16",
+   "res400:art25-B",
+   "res400:art37",
+   "cba:art270",
+   "res400:art27-B"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art24"
+  ]
+ },
+ "a06": {
+  "trechos": [
+   "res400:art27",
+   "res400:art37",
+   "res400:art27-B",
+   "cba:art231",
+   "cba:art230",
+   "res400:art26",
+   "res400:art21",
+   "res400:art30"
+  ],
+  "mais": [
+   "res400:art12",
+   "cba:art69",
+   "cba:art256",
+   "res813:art1",
+   "res400:art25-A",
+   "cba:art268",
+   "res400:art20",
+   "cba:art233"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art27",
+   "res813:art1"
+  ]
+ },
+ "a07": {
+  "trechos": [
+   "res400:art27",
+   "cba:art231",
+   "cba:art230",
+   "res400:art27-B",
+   "res400:art21",
+   "res400:art25-B",
+   "res400:art37",
+   "cba:art256"
+  ],
+  "mais": [
+   "res400:art12",
+   "res813:art1",
+   "res400:art26",
+   "res280:art9",
+   "res400:art30",
+   "cba:art71",
+   "res400:art23",
+   "res280:art2"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art27",
+   "res813:art1"
+  ]
+ },
+ "a08": {
+  "trechos": [
+   "res400:art27-B",
+   "res400:art33",
+   "res400:art29",
+   "res400:art30",
+   "cba:art253",
+   "cba:art254",
+   "cba:art270",
+   "res400:art27"
+  ],
+  "mais": [
+   "cba:art252",
+   "montreal:art22",
+   "cba:art231",
+   "montreal:art12",
+   "cba:art229",
+   "res280:art31",
+   "cba:art61",
+   "cba:art268"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art27-B",
+   "res813:art1"
+  ]
+ },
+ "a09": {
+  "trechos": [
+   "res400:art29",
+   "res400:art30",
+   "cba:art229",
+   "res400:art11",
+   "res400:art3",
+   "res400:art27-B",
+   "res800:art7",
+   "res400:art12"
+  ],
+  "mais": [
+   "cba:art231",
+   "res400:art31",
+   "cba:art230",
+   "cba:art69",
+   "cba:art244",
+   "res400:art33",
+   "res400:art8",
+   "res400:art38"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art29"
+  ]
+ },
+ "a10": {
+  "trechos": [
+   "res400:art32",
+   "res400:art33",
+   "cba:art317",
+   "montreal:art35",
+   "montreal:art17",
+   "cba:art243",
+   "cba:art230",
+   "montreal:art22"
+  ],
+  "mais": [
+   "montreal:art31",
+   "cba:art69",
+   "cba:art244",
+   "res400:art16",
+   "cba:art260",
+   "cba:art268",
+   "montreal:art19",
+   "montreal:art2"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art32"
+  ]
+ },
+ "a11": {
+  "trechos": [
+   "res400:art32",
+   "montreal:art35",
+   "cba:art252",
+   "cba:art270",
+   "cba:art262",
+   "cba:art265",
+   "res400:art33",
+   "montreal:art17"
+  ],
+  "mais": [
+   "res280:art25",
+   "res280:anexoI",
+   "montreal:art22",
+   "cba:art257",
+   "res280:anexoII",
+   "cba:art317",
+   "montreal:art46",
+   "cba:art251-A"
+  ],
+  "lugar": 9,
+  "lugar_alterada": 9,
+  "alterados": [
+   "res280:art25"
+  ]
+ },
+ "a12": {
+  "trechos": [
+   "res280:art31",
+   "res280:anexoII",
+   "res280:art32",
+   "res280:art27",
+   "res280:art22",
+   "res400:art27-A",
+   "res280:anexoI",
+   "res280:art34"
+  ],
+  "mais": [
+   "res280:art1",
+   "res280:anexoIV",
+   "res280:art20",
+   "cba:art63",
+   "res800:anexoI",
+   "cba:art304",
+   "res807:art2",
+   "res400:art18"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res280:art31"
+  ]
+ },
+ "a13": {
+  "trechos": [
+   "res807:art2",
+   "res807:art1",
+   "res280:art28",
+   "res280:art32",
+   "res280:art27",
+   "res280:art34",
+   "res280:art31",
+   "res280:art8"
+  ],
+  "mais": [
+   "cba:art232",
+   "res280:anexoIV",
+   "res280:art33",
+   "res280:anexoII",
+   "res400:art23",
+   "montreal:art20",
+   "res400:art28",
+   "cba:art225"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res807:art1",
+   "res807:art2"
+  ]
+ },
+ "a14": {
+  "trechos": [
+   "res280:art28",
+   "res280:art27",
+   "res807:art1",
+   "res807:art2",
+   "res280:art9",
+   "res400:art16",
+   "res400:art18",
+   "res280:art34"
+  ],
+  "mais": [
+   "res280:art33",
+   "montreal:art19",
+   "res400:art23",
+   "res280:art3",
+   "res280:art32",
+   "res280:art37",
+   "cba:art232",
+   "res400:art19"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res280:art28"
+  ]
+ },
+ "a15": {
+  "trechos": [
+   "res400:art31",
+   "cba:art229",
+   "res400:art30",
+   "res400:art19",
+   "res400:art3",
+   "res400:art29",
+   "res400:art27-B",
+   "res800:art7"
+  ],
+  "mais": [
+   "res400:art28",
+   "res400:art10",
+   "res400:art35",
+   "res400:art5",
+   "cba:art232",
+   "cba:art151",
+   "res400:art33",
+   "montreal:art22"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art31"
+  ]
+ },
+ "a16": {
+  "trechos": [
+   "res400:art25-A",
+   "res400:art20",
+   "res813:art1",
+   "cba:art230",
+   "res400:art37",
+   "cba:art256",
+   "res400:art25-B",
+   "cba:art231"
+  ],
+  "mais": [
+   "montreal:art19",
+   "montreal:art22",
+   "res280:art11",
+   "res400:art22",
+   "montreal:art3",
+   "res400:art12",
+   "res400:art26",
+   "res400:art25"
+  ],
+  "lugar": 2,
+  "lugar_alterada": 4,
+  "alterados": [
+   "res400:art20"
+  ]
+ },
+ "a17": {
+  "trechos": [
+   "res400:art20",
+   "res813:art1",
+   "res400:art25-A",
+   "res400:art37",
+   "res400:art12",
+   "res280:art16",
+   "res400:art25",
+   "res400:art5"
+  ],
+  "mais": [
+   "cba:art230",
+   "montreal:art19",
+   "cba:art231",
+   "cba:art264",
+   "res800:art4",
+   "cba:art243",
+   "res400:art39",
+   "montreal:art46"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art20",
+   "res813:art1"
+  ]
+ },
+ "a18": {
+  "trechos": [
+   "res400:art19",
+   "res400:art12",
+   "res400:art30",
+   "cba:art229",
+   "cba:art231",
+   "cba:art230",
+   "res400:art11",
+   "res400:art3"
+  ],
+  "mais": [
+   "res400:art24",
+   "res400:art27",
+   "res400:art31",
+   "cba:art63",
+   "res807:art2",
+   "res813:art1",
+   "res400:art23",
+   "cba:art268"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art19"
+  ]
+ },
+ "a19": {
+  "trechos": [
+   "res280:art29",
+   "res280:art30",
+   "res280:art33",
+   "res280:art14",
+   "res280:anexoIII",
+   "res280:art27",
+   "res280:art23",
+   "res280:art1"
+  ],
+  "mais": [
+   "res280:art24",
+   "res280:art37",
+   "res400:art15",
+   "montreal:art56",
+   "res280:art35",
+   "res280:anexoI",
+   "res280:anexoII",
+   "montreal:art46"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res280:art29"
+  ]
+ },
+ "a20": {
+  "trechos": [
+   "res280:art20",
+   "res280:anexoIII",
+   "res280:art1",
+   "res280:anexoII",
+   "res280:art39",
+   "res280:anexoI",
+   "res280:art35",
+   "res280:art27"
+  ],
+  "mais": [
+   "res280:art14",
+   "montreal:art46",
+   "res280:art33",
+   "res280:art15",
+   "montreal:art20",
+   "res400:art27-A",
+   "montreal:art1",
+   "res400:art18"
+  ],
+  "lugar": 9,
+  "lugar_alterada": 16,
+  "alterados": [
+   "res280:art14"
+  ]
+ },
+ "a21": {
+  "trechos": [
+   "res280:art10",
+   "res280:anexoI",
+   "cba:art163",
+   "res400:art18",
+   "res400:art27-A",
+   "res280:art25",
+   "res800:art8",
+   "res400:art26"
+  ],
+  "mais": [
+   "res800:art6",
+   "montreal:art33",
+   "res800:art7",
+   "cba:art43",
+   "res400:art27",
+   "montreal:art46",
+   "res280:art27",
+   "montreal:art56"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res280:art10"
+  ]
+ },
+ "a22": {
+  "trechos": [
+   "res400:art33",
+   "cba:art260",
+   "res400:art32",
+   "cba:art262",
+   "cba:art265",
+   "montreal:art22",
+   "montreal:art17",
+   "cba:art257"
+  ],
+  "mais": [
+   "montreal:art44",
+   "montreal:art46",
+   "cba:art251-A",
+   "montreal:art19",
+   "cba:art229",
+   "montreal:art2",
+   "res400:art3",
+   "res280:art8"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art33"
+  ]
+ },
+ "a23": {
+  "trechos": [
+   "res280:art31",
+   "res280:art32",
+   "res280:art22",
+   "cba:art67",
+   "cba:art162-A",
+   "res280:art34",
+   "cba:art110",
+   "res280:art12"
+  ],
+  "mais": [
+   "res800:art6",
+   "res280:art27",
+   "res280:anexoII",
+   "cba:art304",
+   "res280:art40",
+   "montreal:art20",
+   "cba:art20",
+   "res280:art28"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res280:art31"
+  ]
+ },
+ "a24": {
+  "trechos": [
+   "res400:art16",
+   "res400:art18",
+   "cba:art232",
+   "cba:art227",
+   "res800:art6",
+   "res800:art8",
+   "res800:anexoI",
+   "res800:art4"
+  ],
+  "mais": [
+   "res800:art5",
+   "res800:art1",
+   "cba:art226",
+   "cba:art298",
+   "res280:art11",
+   "cba:art318",
+   "res400:art6",
+   "res400:art19"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art16"
+  ]
+ },
+ "a25": {
+  "trechos": [
+   "res400:art11",
+   "res400:art19",
+   "cba:art229",
+   "res400:art30",
+   "cba:art231",
+   "res400:art12",
+   "res280:art11",
+   "res400:art22"
+  ],
+  "mais": [
+   "res800:art7",
+   "montreal:art31",
+   "res400:art25",
+   "montreal:art1",
+   "res400:art3",
+   "montreal:art22",
+   "res400:art29",
+   "res400:art32"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art11"
+  ]
+ },
+ "a26": {
+  "trechos": [
+   "res400:art24",
+   "res400:art30",
+   "res400:art23",
+   "res400:art22",
+   "cba:art257",
+   "res400:art33",
+   "res400:art21",
+   "cba:art230"
+  ],
+  "mais": [
+   "cba:art231",
+   "res400:art17",
+   "res400:art25-B",
+   "res280:art2",
+   "cba:art229",
+   "res400:art37",
+   "res400:art27-B",
+   "res400:art20"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art24"
+  ]
+ },
+ "a27": {
+  "trechos": [
+   "res400:art27",
+   "res400:art37",
+   "res400:art27-B",
+   "cba:art231",
+   "cba:art230",
+   "res400:art26",
+   "res400:art21",
+   "res400:art30"
+  ],
+  "mais": [
+   "res400:art12",
+   "cba:art69",
+   "cba:art256",
+   "res813:art1",
+   "res400:art20",
+   "cba:art268",
+   "res400:art25-A",
+   "cba:art156"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art27",
+   "res813:art1"
+  ]
+ },
+ "a28": {
+  "trechos": [
+   "montreal:art31",
+   "cba:art244",
+   "res400:art32",
+   "res400:art39",
+   "res400:art38",
+   "cba:art317",
+   "cba:art234",
+   "montreal:art35"
+  ],
+  "mais": [
+   "res400:art33",
+   "cba:art268",
+   "cba:art252",
+   "res800:art8",
+   "res400:art25-B",
+   "montreal:art2",
+   "res400:art29",
+   "montreal:art52"
+  ],
+  "lugar": 3,
+  "lugar_alterada": 2,
+  "alterados": [
+   "res400:art32"
+  ]
+ },
+ "a29": {
+  "trechos": [
+   "res400:art16",
+   "res400:art18",
+   "res400:art32",
+   "cba:art234",
+   "cba:art227",
+   "res400:art6",
+   "montreal:art11",
+   "montreal:art3"
+  ],
+  "mais": [
+   "cba:art226",
+   "montreal:art46",
+   "cba:art242",
+   "res400:art19",
+   "cba:art232",
+   "cba:art223",
+   "res800:anexoI",
+   "res800:art1"
+  ],
+  "lugar": 1,
+  "lugar_alterada": 1,
+  "alterados": [
+   "res400:art16"
+  ]
+ },
+ "a30": {
+  "trechos": [
+   "res280:art20",
+   "res280:anexoII",
+   "res400:art27",
+   "res400:art26",
+   "res400:art27-A",
+   "res280:art27",
+   "res280:art25",
+   "cba:art256"
+  ],
+  "mais": [
+   "res280:anexoI",
+   "res280:art33",
+   "montreal:art46",
+   "res400:art27-B",
+   "cba:art69",
+   "res280:art39",
+   "cba:art229",
+   "res400:art37"
+  ],
+  "lugar": 7,
+  "lugar_alterada": 9,
+  "alterados": [
+   "res280:art25"
+  ]
+ },
+ "e01": {
+  "trechos": [
+   "res280:anexoII",
+   "res807:art2",
+   "res280:art23",
+   "res400:art1",
+   "res280:art12",
+   "res280:art24",
+   "res400:art5",
+   "res807:art1"
+  ],
+  "mais": [
+   "res400:art18",
+   "cba:art302",
+   "res400:art27-A",
+   "res280:art27",
+   "cba:art63",
+   "cba:art298",
+   "res400:art25-A",
+   "cba:art168"
+  ]
+ },
+ "e02": {
+  "trechos": [
+   "res807:art1",
+   "res280:art32",
+   "res807:art2",
+   "res280:art34",
+   "res280:anexoII",
+   "res280:art31",
+   "res280:art33",
+   "res400:art1"
+  ],
+  "mais": [
+   "cba:art232",
+   "montreal:art39",
+   "cba:art66",
+   "montreal:art1",
+   "res280:art12",
+   "montreal:art18",
+   "res400:art23",
+   "montreal:art20"
+  ]
+ },
+ "e03": {
+  "trechos": [
+   "res400:art27",
+   "res400:art37",
+   "res400:art26",
+   "res400:art12",
+   "cba:art231",
+   "res400:art25-A",
+   "res400:art5",
+   "res807:art2"
+  ],
+  "mais": [
+   "res400:art27-B",
+   "cba:art302",
+   "res400:art27-A",
+   "res400:art25-B",
+   "res400:art21",
+   "res400:art25",
+   "cba:art230",
+   "res400:art24"
+  ]
+ },
+ "e04": {
+  "trechos": [
+   "res280:art24",
+   "res280:art23",
+   "res280:anexoII",
+   "res807:art2",
+   "res280:art32",
+   "res807:art1",
+   "res400:art18",
+   "res280:art31"
+  ],
+  "mais": [
+   "res280:art34",
+   "res280:art20",
+   "res280:art22",
+   "res280:anexoI",
+   "res280:art12",
+   "cba:art298",
+   "cba:art16",
+   "cba:art69"
+  ]
+ },
+ "e05": {
+  "trechos": [
+   "cba:art230",
+   "res400:art27",
+   "cba:art231",
+   "res400:art37",
+   "res400:art21",
+   "cba:art256",
+   "res400:art26",
+   "res400:art25-B"
+  ],
+  "mais": [
+   "res400:art12",
+   "montreal:art22",
+   "res400:art25-A",
+   "cba:art308",
+   "res400:art30",
+   "montreal:art33",
+   "res400:art27-B",
+   "montreal:art19"
+  ]
+ },
+ "e06": {
+  "trechos": [
+   "res807:art2",
+   "cba:art232",
+   "res280:art8",
+   "res807:art1",
+   "cba:art229",
+   "res800:art7",
+   "res280:art27",
+   "res400:art3"
+  ],
+  "mais": [
+   "res400:art18",
+   "montreal:art12",
+   "res400:art5",
+   "cba:art10",
+   "res800:art8",
+   "res400:art31",
+   "res800:anexoI",
+   "res280:art6"
+  ]
+ },
+ "e07": {
+  "trechos": [
+   "res807:art2",
+   "res280:art8",
+   "res280:art27",
+   "res807:art1",
+   "cba:art232",
+   "res280:art28",
+   "res400:art3",
+   "res400:art18"
+  ],
+  "mais": [
+   "res800:art7",
+   "res280:art25",
+   "res280:art3",
+   "cba:art10",
+   "res400:art27-A",
+   "res280:art23",
+   "res280:art6",
+   "res280:anexoIV"
+  ]
+ },
+ "e08": {
+  "trechos": [
+   "res400:art27",
+   "res400:art21",
+   "res400:art27-B",
+   "res400:art37",
+   "res400:art26",
+   "res400:art25-A",
+   "res400:art20",
+   "res813:art1"
+  ],
+  "mais": [
+   "res400:art12",
+   "res400:art3",
+   "res400:art23",
+   "montreal:art19",
+   "cba:art231",
+   "res400:art25-B",
+   "res400:art27-A",
+   "cba:art268"
+  ]
+ },
+ "e09": {
+  "trechos": [
+   "res807:art2",
+   "res400:art27",
+   "res280:art23",
+   "res280:art24",
+   "res400:art23",
+   "res400:art26",
+   "res400:art27-B",
+   "res400:art27-A"
+  ],
+  "mais": [
+   "res400:art18",
+   "cba:art69",
+   "res807:art1",
+   "cba:art298",
+   "res280:art32",
+   "cba:art70",
+   "res400:art5",
+   "cba:art302"
+  ]
+ },
+ "e10": {
+  "trechos": [
+   "res807:art2",
+   "res807:art1",
+   "res280:art34",
+   "res280:art32",
+   "res280:art33",
+   "res400:art28",
+   "res400:art23",
+   "cba:art232"
+  ],
+  "mais": [
+   "res280:art31",
+   "montreal:art13",
+   "res280:art27",
+   "montreal:art36",
+   "res280:art28",
+   "cba:art10",
+   "res400:art18",
+   "montreal:art12"
+  ]
+ },
+ "e11": {
+  "trechos": [
+   "res400:art13",
+   "cba:art234",
+   "res400:art15",
+   "res400:art32",
+   "montreal:art15",
+   "montreal:art3",
+   "res400:art18",
+   "res400:art37"
+  ],
+  "mais": [
+   "montreal:art5",
+   "montreal:art2",
+   "montreal:art17",
+   "res280:anexoIV",
+   "montreal:art12"
+  ]
+ },
+ "e12": {
+  "trechos": [
+   "res280:art32",
+   "res807:art1",
+   "res280:art31",
+   "res280:art34",
+   "res280:anexoII",
+   "res807:art2",
+   "cba:art232",
+   "res280:art12"
+  ],
+  "mais": [
+   "res280:art24",
+   "cba:art298",
+   "res400:art18",
+   "cba:art302",
+   "cba:art227",
+   "cba:art279",
+   "res400:art27-A",
+   "cba:art57"
+  ]
+ },
+ "e13": {
+  "trechos": [
+   "res400:art19",
+   "res400:art7",
+   "res400:art11",
+   "cba:art229",
+   "cba:art231",
+   "cba:art228",
+   "cba:art230",
+   "res400:art22"
+  ],
+  "mais": [
+   "cba:art232",
+   "cba:art268",
+   "res800:art7",
+   "cba:art61",
+   "res400:art25",
+   "montreal:art22",
+   "res400:art12",
+   "montreal:art1"
+  ]
+ },
+ "e14": {
+  "trechos": [
+   "res400:art17",
+   "cba:art234",
+   "montreal:art22",
+   "res400:art15",
+   "res400:art13",
+   "montreal:art3",
+   "cba:art260",
+   "res400:art32"
+  ],
+  "mais": [
+   "cba:art241",
+   "res280:anexoIV",
+   "montreal:art15",
+   "montreal:art46",
+   "montreal:art17",
+   "montreal:art1",
+   "res400:art5",
+   "res800:anexoII"
+  ]
+ },
+ "e15": {
+  "trechos": [
+   "res800:art8",
+   "res800:art6",
+   "res800:art7",
+   "res280:art11",
+   "cba:art232",
+   "res800:anexoI",
+   "res800:art12",
+   "cba:art163"
+  ],
+  "mais": [
+   "res400:art18",
+   "cba:art20",
+   "cba:art300",
+   "montreal:art46",
+   "cba:art292",
+   "cba:art69",
+   "res800:art3",
+   "montreal:art29"
+  ]
+ },
+ "e16": {
+  "trechos": [
+   "res400:art39",
+   "res400:art38",
+   "res800:art4",
+   "res800:art8",
+   "res400:art37",
+   "res280:art40",
+   "res800:anexoII",
+   "res280:art11"
+  ],
+  "mais": [
+   "res400:art25-A",
+   "montreal:art46",
+   "res800:art12",
+   "res800:anexoI",
+   "res813:art1",
+   "montreal:art1",
+   "res400:art20",
+   "cba:art317"
+  ]
+ },
+ "e17": {
+  "trechos": [
+   "res400:art3",
+   "res400:art9",
+   "res400:art10",
+   "res400:art5",
+   "res400:art12",
+   "res807:art2",
+   "cba:art298",
+   "cba:art232"
+  ],
+  "mais": [
+   "res280:anexoIV",
+   "montreal:art46",
+   "res400:art18",
+   "montreal:art22",
+   "res400:art19",
+   "montreal:art1",
+   "res400:art2",
+   "montreal:art5"
+  ]
+ },
+ "e18": {
+  "trechos": [
+   "cba:art281",
+   "cba:art285",
+   "cba:art284",
+   "cba:art315",
+   "res400:art5",
+   "cba:art63",
+   "cba:art267",
+   "cba:art247"
+  ],
+  "mais": [
+   "res807:art2",
+   "montreal:art50",
+   "res400:art4",
+   "cba:art317",
+   "res400:art18",
+   "montreal:art33",
+   "res400:art2",
+   "montreal:art1"
+  ]
+ },
+ "e19": {
+  "trechos": [
+   "res400:art31",
+   "cba:art252",
+   "cba:art253",
+   "res800:art7",
+   "res400:art27-B",
+   "cba:art229",
+   "cba:art254",
+   "cba:art270"
+  ],
+  "mais": [
+   "cba:art231",
+   "montreal:art22",
+   "res400:art33",
+   "montreal:art12",
+   "res400:art24",
+   "cba:art268",
+   "cba:art61",
+   "montreal:art13"
+  ]
+ },
+ "e20": {
+  "trechos": [
+   "res400:art35",
+   "res400:art30",
+   "res400:art31",
+   "cba:art229",
+   "res400:art29",
+   "res400:art27-B",
+   "res400:art3",
+   "res400:art20"
+  ],
+  "mais": [
+   "res813:art1",
+   "res400:art5",
+   "res400:art37",
+   "montreal:art33",
+   "res400:art21",
+   "cba:art151",
+   "res400:art38",
+   "res280:art43"
+  ]
+ },
+ "e21": {
+  "trechos": [
+   "res400:art23",
+   "res400:art26",
+   "res280:art17",
+   "res400:art37",
+   "res400:art22",
+   "res807:art2",
+   "res400:art27",
+   "res400:art28"
+  ],
+  "mais": [
+   "res400:art21",
+   "res280:art3",
+   "res280:art18",
+   "cba:art60",
+   "res400:art25-A",
+   "res280:art37",
+   "res807:art1",
+   "res280:art25"
+  ]
+ },
+ "e22": {
+  "trechos": [
+   "res280:art27",
+   "res280:art20",
+   "res280:anexoII",
+   "res280:art23",
+   "res280:art8",
+   "res807:art2",
+   "res280:art33",
+   "res280:anexoI"
+  ],
+  "mais": [
+   "res400:art27-A",
+   "cba:art122",
+   "res400:art27-B",
+   "montreal:art46",
+   "res280:anexoIV",
+   "montreal:art12",
+   "cba:art63",
+   "res280:art14"
+  ]
+ },
+ "e23": {
+  "trechos": [
+   "res400:art2",
+   "res400:art5",
+   "cba:art282",
+   "res400:art25-A",
+   "cba:art203",
+   "cba:art298",
+   "cba:art213",
+   "res280:art40"
+  ],
+  "mais": [
+   "res813:art1",
+   "cba:art205",
+   "res400:art37",
+   "res280:anexoIV",
+   "res280:art38",
+   "res280:art37",
+   "res400:art20",
+   "cba:art204"
+  ]
+ },
+ "e24": {
+  "trechos": [
+   "res400:art5",
+   "res400:art2",
+   "res400:art4",
+   "res400:art13",
+   "res400:art15",
+   "cba:art234",
+   "cba:art227",
+   "cba:art260"
+  ],
+  "mais": [
+   "res400:art3",
+   "res400:art10",
+   "res400:art14",
+   "montreal:art22",
+   "res400:art18",
+   "cba:art226",
+   "res400:art9",
+   "montreal:art46"
+  ]
+ }
+}
