@@ -19,3 +19,5 @@ __pycache__/
 .cache/
 # A vitrine leva trechos das normas e respostas gravadas
 vitrine/
+# Papéis e skills de IA ficam só no computador
+.claude/
