@@ -10,3 +10,4 @@
 8. Teste verifica comportamento pela interface pública, com valor esperado calculado à parte.
 9. Função que gasta dinheiro tem teto (`--max-usd`) e não roda por padrão.
 10. `ruff check`, `ruff format --check` e `pytest` passam antes de cada commit.
+11. Mensagem de commit no padrão Conventional Commits, em português: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`.
