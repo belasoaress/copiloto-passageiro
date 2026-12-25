@@ -136,25 +136,15 @@ uv run python evals/run_eval.py --local --config A_fixo B_sem_topo B_por_artigo 
 - **Lenta para uso real.** A versão local serve para estudo e demonstração.
 - **Bagagem em voo internacional:** a norma brasileira traz um limite antigo, e não achamos ato que o atualize.
 
-## AWS: pronto no código, ainda não rodado
-
-A infraestrutura em CDK (Bedrock Knowledge Bases, S3 Vectors e travas de gasto) está escrita e testada só nos templates. **Nada foi criado na AWS e nenhum número daqui vem do Bedrock.** Os comandos estão em [docs/aws.md](docs/aws.md), e o desenho em [docs/arquitetura.md](docs/arquitetura.md).
-
-## Trabalhos parecidos
-
-Alterar o texto para separar leitura de memória não é ideia nova: ver [ClashEval](https://arxiv.org/abs/2404.10198) e [FiscalQA Pro](https://arxiv.org/abs/2608.09393). Aqui ela é aplicada às regras do passageiro brasileiro que mudaram em 2026.
-
 ## Pastas
 
 | Pasta | Conteúdo |
 |---|---|
 | `corpus/` | Lista das normas, download, corte por artigo e redação por data |
 | `src/copiloto/` | Busca, prompt, resposta, conferência e recusa |
-| `scripts/` | Tela local, desafio e carga na AWS |
+| `scripts/` | Tela local e desafio |
 | `evals/` | Perguntas, métricas, notas e relatórios |
-| `infra/` | AWS em CDK Python |
 | `docs/` | Detalhes, decisões e pesquisa |
-| `.claude/` | Papéis e skills das IAs que ajudaram a construir e revisar |
 
 ## Licença e dados
 
