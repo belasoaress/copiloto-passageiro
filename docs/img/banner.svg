@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Copiloto do Passageiro</title>
+  <desc id="d">IA que responde sobre direitos do passageiro aéreo citando o artigo da norma e usa a regra da data do voo.</desc>
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d9f7"/><stop offset="1" stop-color="#e8f5fe"/></linearGradient>
+    <clipPath id="borda"><rect width="1280" height="320" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#borda)">
+    <rect width="1280" height="320" fill="url(#ceu)"/>
+    <circle cx="1180" cy="66" r="42" fill="#ffd35c" opacity=".35"/><circle cx="1180" cy="66" r="29" fill="#ffd35c"/>
+    <g fill="#fff">
+      <path transform="translate(800 22) scale(1.5)" d="M12 34h40a10 10 0 0 0 0-20 16 16 0 0 0-30-3A12 12 0 0 0 12 34z"/>
+      <path transform="translate(1130 128) scale(1.7)" opacity=".85" d="M12 34h40a10 10 0 0 0 0-20 16 16 0 0 0-30-3A12 12 0 0 0 12 34z"/>
+    </g>
+    <path fill="#bcdff5" d="M0 320V262q160-44 338-8t338-10 320 8 284-18v86z"/>
+    <path fill="#8fc3e8" d="M0 320v-26q320-26 640-10t640-10v46z"/>
+    <g transform="translate(838 72) scale(1.6)">
+      <path fill="#cfdfec" d="M122 38L98 12h11l40 26z"/>
+      <path fill="#1668c1" d="M26 40L10 4h22l32 34z"/>
+      <path fill="#fff" d="M16 42q2-8 26-8h122c26 0 42 9 44 17-3 8-20 11-46 11H76C44 62 20 54 16 42z"/>
+      <path fill="#1668c1" d="M23 50q80 6 184 2c-5 7-21 10-45 10H76c-25 0-44-5-53-12z"/>
+      <path fill="#12202f" d="M178 38q13 3 20 8h-22q-3-4 2-8z"/>
+      <path fill="none" stroke="#4a6c8c" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 11" d="M62 43h104"/>
+      <rect x="99" y="64" width="25" height="12" rx="6" fill="#1668c1"/><rect x="118" y="64" width="6" height="12" rx="3" fill="#12202f"/>
+      <path fill="#7f93a8" d="M136 54L78 88H64l34-34z"/>
+    </g>
+    <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+      <text x="64" y="112" font-size="62" font-weight="800" fill="#12202f" letter-spacing="-1.5">Copiloto do Passageiro</text>
+      <text x="67" y="156" font-size="26" font-weight="500" fill="#2b4058">A regra mudou. A IA ficou sabendo?</text>
+      <text x="67" y="190" font-size="19" fill="#41586f">Direitos do passageiro aéreo, com o artigo citado e a regra da data do voo</text>
+      <g font-size="18" font-weight="700" text-anchor="middle">
+        <rect x="64" y="226" width="262" height="40" rx="20" fill="#1668c1"/><text x="195" y="252" fill="#fff">14 de 14 lendo a norma</text>
+        <rect x="338" y="226" width="210" height="40" rx="20" fill="#fff" stroke="#1668c1" stroke-width="2"/><text x="443" y="252" fill="#12202f">2 de 14 de memória</text>
+        <rect x="560" y="226" width="240" height="40" rx="20" fill="#fff" stroke="#12202f" stroke-width="2"/><text x="680" y="252" fill="#12202f">Roda no PC, US$ 0 de API</text>
+      </g>
+    </g>
+  </g>
+</svg>
