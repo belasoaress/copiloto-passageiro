@@ -11,7 +11,8 @@ import pytest
 import yaml
 
 from copiloto import local, pricing
-from copiloto.generate import PROMPT_EXCECOES, Resposta, montar_mensagem
+from copiloto.ausencia import FRASE, PROMPT_AUSENCIA
+from copiloto.generate import Resposta, montar_mensagem
 from copiloto.pricing import Uso
 from copiloto.recusa import (
     AVISO,
@@ -254,15 +255,39 @@ def test_tela_corrige_a_citacao_e_avisa_do_artigo_nao_lido():
 def test_tela_nao_mostra_fontes_na_recusa():
     class Recusa(ModeloFixo):
         def conversar(self, sistema, mensagem):
-            return Resposta(RECUSA_1, Uso(1, 1), "stop")
+            return Resposta(RECUSA_2, Uso(1, 1), "stop")
 
     saida = app_local.responder(
         "posso?", BuscaFixa(), Recusa(), {"res400": {"url": "https://exemplo"}}
     )
-    assert saida == {"resposta": RECUSA_1, "fontes": []}
+    assert saida == {"resposta": RECUSA_2, "fontes": []}
 
 
-def test_tela_usa_a_instrucao_das_excecoes():
+def test_tela_le_mais_artigos_antes_de_dizer_que_a_regra_nao_existe():
+    class Fila(ModeloFixo):
+        def __init__(self, *textos):
+            self.textos = list(textos)
+
+        def conversar(self, sistema, mensagem):
+            return Resposta(self.textos.pop(0), Uso(1, 1), "stop")
+
+    normas = {"res400": {"url": "https://exemplo"}}
+    negou, achou = f"Conclusão: {FRASE}.", "A regra [1] Resolução 400, art. 2.\nConclusão: sim."
+    busca = local.BuscadorAmplo(Lista(*TRECHOS), 1)
+
+    saida = app_local.responder("posso?", busca, Fila(negou, achou), normas)
+    assert (saida["resposta"], saida["ausente"]) == (achou, False)
+    # O [1] da resposta é da segunda leitura; o que foi lido antes fica sem número.
+    vistos = [(f["n"], f["chave"], f["citado"]) for f in saida["fontes"]]
+    assert vistos[0] == (1, "res400:art2", True)
+    assert (None, "res400:art1", False) in vistos
+
+    saida = app_local.responder("posso?", busca, Fila(negou, RECUSA_1), normas)
+    assert (saida["resposta"], saida["ausente"]) == (negou, True)
+    assert {f["chave"] for f in saida["fontes"]} >= {"res400:art1", "res400:art2"}
+
+
+def test_tela_usa_a_instrucao_da_regra_que_nao_existe():
     vistos = []
 
     class Modelo(ModeloFixo):
@@ -271,7 +296,7 @@ def test_tela_usa_a_instrucao_das_excecoes():
             return super().conversar(sistema, mensagem)
 
     app_local.responder("posso?", BuscaFixa(), Modelo(), {"res400": {"url": "https://exemplo"}})
-    assert vistos == [PROMPT_EXCECOES.read_text(encoding="utf-8")]
+    assert vistos == [PROMPT_AUSENCIA.read_text(encoding="utf-8")]
 
 
 @pytest.mark.parametrize(

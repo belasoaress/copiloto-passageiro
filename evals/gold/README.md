@@ -126,3 +126,5 @@ Fixado antes de medir, com uma execução por instrução. A v3 corrigida só va
 5. não acertar menos pares que a v2 na norma alterada, repetindo os casos em que a correção muda o caminho (a16 e a20).
 
 A regra 1 mudou em relação à leva v8, que exigia ganho só nas que não existem. O motivo é que o conserto serve ao artigo que a busca perdeu.
+
+**Resultado:** total de 26 para 33 em 35, e as cinco regras foram cumpridas. A v3 corrigida foi para a tela. Ver [ia-local-regra-que-nao-existe.md](../results/ia-local-regra-que-nao-existe.md).

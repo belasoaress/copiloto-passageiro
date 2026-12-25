@@ -22,7 +22,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
 
-from copiloto import citacoes, generate, local, raio_x, retrieve  # noqa: E402
+from copiloto import ausencia, citacoes, local, raio_x, retrieve  # noqa: E402
 from copiloto.recusa import RESPONDEU, classificar  # noqa: E402
 from corpus import versoes as vs  # noqa: E402
 from scripts import vitrine  # noqa: E402
@@ -58,22 +58,38 @@ def responder(
     versoes: vs.Versoes | None = None,
     data: dt.date | None = None,
 ) -> dict:
-    """O buscador já traz só a redação da data. A IA não sabe que existe outra."""
+    """O buscador já traz só a redação da data. A IA não sabe que existe outra.
+
+    Se a regra não aparece, a IA lê mais artigos antes de dizer que ela não existe.
+    """
     com_ordem = getattr(buscador, "com_ordem", None)
     trechos, ordem = com_ordem(pergunta) if com_ordem else (buscador.buscar(pergunta), None)
-    if versoes and not versoes.tudo_atual(data):
-        trechos = vs.sem_selo(trechos)
-    sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
-    texto = modelo.conversar(sistema, generate.montar_mensagem(pergunta, trechos)).texto
-    if triagem:
-        texto = triagem.conferir(pergunta, texto)
-    if classificar(texto) != RESPONDEU:
+    com_selo = not versoes or versoes.tudo_atual(data)
+
+    def preparar(lista: list) -> list:
+        return lista if com_selo else vs.sem_selo(lista)
+
+    trechos = preparar(trechos)
+    leitura = ausencia.ler(
+        modelo,
+        pergunta,
+        trechos,
+        lambda: preparar(ausencia.proximos(pergunta, trechos, ordem or [])),
+        triagem.recusar if triagem else None,
+    )
+    texto = triagem.conferir(pergunta, leitura.texto) if triagem else leitura.texto
+    if classificar(texto) != RESPONDEU and not leitura.ausente:
         return {"resposta": texto, "fontes": []}
+    # Os números das citações valem só para os artigos da leitura que gerou a resposta.
+    trechos = leitura.trechos
+    usados = {raio_x.chave(t) for t in trechos}
+    outros = [t for t in leitura.lidos if raio_x.chave(t) not in usados]
     conferida = citacoes.conferir(texto, trechos)
     texto = conferida.texto
     citados = trechos_citados(texto, trechos)
     fontes = []
-    for n, t in enumerate(trechos, 1):
+    numerados = [*enumerate(trechos, 1), *((None, t) for t in outros)]
+    for n, t in numerados:
         topo, _, corpo = t.texto.partition("\n\n")
         fonte = {"n": n, "topo": topo, "texto": corpo, "url": normas[t.doc_id]["url"]}
         fonte |= {"citado": n in citados, "chave": raio_x.chave(t)}
@@ -85,6 +101,7 @@ def responder(
                 fonte["url"] = vs.URL.replace("id_/", "/")
         fontes.append(fonte)
     saida = {"resposta": texto, "fontes": fontes, "nao_lidas": conferida.nao_lidas}
+    saida["ausente"] = leitura.ausente
     return saida | {"posicoes": raio_x.posicoes(ordem)} if ordem else saida
 
 

@@ -23,7 +23,7 @@
 .vigia summary::before { content:""; display:inline-block; width:9px; height:9px; margin-right:8px; border-radius:50%; border:2px solid var(--suave) }
 .vigia.mudou summary::before { background:var(--alerta); border-color:var(--alerta) }
 .outros { margin-top:26px }
-.alerta { margin:26px 0 0; padding:12px 16px; border-left:4px solid var(--alerta); background:var(--leve) }
+.alerta { margin:26px 0; padding:12px 16px; border-left:4px solid var(--alerta); background:var(--leve) }
 </style>
 </head>
 <body>
@@ -118,7 +118,7 @@ function listaDeFontes(fontes) {
     const b = botao("", "", () => abrirFonte(f));
     const nome = cria("span", "", "nome");
     nome.append(cria("span", artigo || norma, "artigo"), cria("span", artigo && ` ${norma}`, "suave"));
-    b.append(cria("span", String(f.n), "n"), nome);
+    b.append(cria("span", f.n ? String(f.n) : "+", "n"), nome);
     const li = cria("li");
     li.append(b);
     ul.append(li);
@@ -162,17 +162,18 @@ function acoes(item) {
 }
 
 function mostrarResposta(item) {
-  const { resposta, fontes } = item.dados;
+  const { resposta, fontes, ausente } = item.dados;
   const { conclusao, blocos } = separar(resposta);
   const partes = [];
   if (conclusao) {
     const frase = comFontes(cria("p", "", "conclusao" + (conclusao.length < 25 ? " curta" : "")), conclusao, fontes);
-    partes.push(comPlaca(frase, conclusao.toLowerCase().match(/^(sim|não|depende)(?=[\s.,;:!]|$)/)?.[1]));
+    partes.push(comPlaca(frase, ausente ? "info" : conclusao.toLowerCase().match(/^(sim|não|depende)(?=[\s.,;:!]|$)/)?.[1]));
   }
   const corpo = cria("div", "", "corpo");
-  // Sem fontes é recusa: a frase fixa aparece sozinha, com a placa de informação.
-  if (!fontes.length) partes.push(comPlaca(cria("p", blocos.shift(), "conclusao"), "info"));
+  // Recusa não tem conclusão: a frase fixa ganha a placa de informação.
+  if (!conclusao && (!fontes.length || ausente)) partes.push(comPlaca(cria("p", blocos.shift(), "conclusao"), "info"));
   for (const t of blocos) corpo.append(comFontes(cria("p"), t, fontes));
+  if (ausente) partes.push(cria("p", `A IA leu ${fontes.length} artigos e não achou essa regra. Ela pode estar em outra lei, que não faz parte desta coleção.`, "alerta"));
   partes.push(corpo, acoes(item));
   const citadas = fontes.filter(f => f.citado), outras = fontes.filter(f => !f.citado);
   const mudadas = citadas.filter(f => f.mudanca), paineis = [];
@@ -262,7 +263,7 @@ function ajustar() {
 function esperar() {
   const inicio = Date.now(), tempo = cria("span", "", "tempo");
   tempo.setAttribute("aria-hidden", "true");
-  const texto = cria("p", "Costuma levar de 1 a 2 minutos.", "suave");
+  const texto = cria("p", "Costuma levar de 1 a 3 minutos.", "suave");
   const viagem = cria("div", "", "viagem"), rota = cria("div", "", "rota");
   rota.append(figura("aviao"));
   viagem.append(rota, tempo, texto);
@@ -290,7 +291,7 @@ async function perguntar(pergunta, data) {
   $("nova").hidden = true;
   $("pergunta").focus();
   document.title = "Respondendo... | " + TITULO;
-  $("aviso").textContent = "Procurando a resposta. Costuma levar de 1 a 2 minutos.";
+  $("aviso").textContent = "Procurando a resposta. Costuma levar de 1 a 3 minutos.";
   const relogio = esperar();
   let fim = "Resposta pronta";
   try {
