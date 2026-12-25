@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from copiloto.texto import normalizar
 
 RECUSA_1 = "Não encontrei essa informação nas normas da ANAC que tenho."
@@ -34,3 +36,22 @@ def texto_alem_da_recusa(resposta: str) -> str:
     for frase in (RECUSA_1, RECUSA_2, AVISO):
         texto = texto.replace(normalizar(frase), "")
     return texto.strip("\"'* ")
+
+
+def padronizar(resposta: str) -> str:
+    """Troca a recusa quase igual pela frase fixa. Quem traz qualquer afirmação a mais não muda.
+
+    A Gemma costuma escrever "valor de indenização a receber" ou colar as duas frases; nesse caso
+    vale a segunda, que diz onde procurar ajuda.
+    """
+    texto = re.sub(r"(indeniza\S+) a receber", r"\1", resposta)
+    if classificar(texto) == RESPONDEU or texto_alem_da_recusa(texto):
+        return resposta
+    frase = RECUSA_2 if normalizar(RECUSA_2) in normalizar(texto) else RECUSA_1
+    return f"{frase}\n\n{AVISO}"
+
+
+def inconclusiva(resposta: str) -> bool:
+    """Recusou ou terminou em "depende": é onde a recusa que faltou aparece."""
+    depende = re.search(r"conclusao:\W*depende", normalizar(resposta))
+    return bool(depende) or classificar(resposta) != RESPONDEU

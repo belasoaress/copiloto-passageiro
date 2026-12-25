@@ -50,3 +50,15 @@ Fixado antes de medir: a medida principal é quantas das 32 saem certas; a segun
 48 perguntas, escritas em 24/12/2026 por um agente de IA que não leu a instrução, o código nem os resultados: 24 que devem ser recusadas e 24 armadilhas, que parecem caso de recusa e a norma responde. **Sem revisão humana.** Conferem a triagem (`triagem_v1.md`), uma chamada curta que lê só a pergunta e recusa antes da busca. Ela só recusa quando o modelo dá 99% ou mais de chance à palavra. A triagem foi ajustada nas 130 perguntas anteriores e travada no git antes de o autor dela ler estas 48. A exceção são os comentários do aprovador sobre r006, r025 e r032, lidos antes da trava.
 
 Fixado antes de medir: a medida principal é quantas das 24 são recusadas com a frase certa; a segunda é quantas das 24 armadilhas são recusadas sem dever. As duas são contadas por `metrics.recusa`, sem nota de IA. A triagem só vira padrão da tela se aumentar a primeira e recusar no máximo 1 armadilha a mais. Como ela não muda a resposta do que passa, a versão com triagem é a decisão dela mais as respostas da versão atual.
+
+**Resultado:** a triagem recusou 24 de 24, mas também 4 das 24 armadilhas. Reprovada pela regra acima e refeita. Detalhes em `evals/results/ia-local-recusa.md`.
+
+O aprovador de IA aprovou 46 das 48. Depois da medição, a r025 ganhou o protesto de 7 dias (CBA, arts. 234 e 244). Na r032, o art. 232 do CBA também sustentaria a resposta; não foi incluído. A r006 (redigir reclamação ao Procon) é discutível e ficou como estava.
+
+## Segunda leva de recusa (`gold_v5_recusa.jsonl`)
+
+48 perguntas novas, 24 e 24, de outro agente que não leu o código nem os resultados. Em pelo menos 10 armadilhas a resposta certa é "depende", que é onde a nova regra pode errar. **Sem revisão humana.**
+
+A triagem nova age depois da resposta: só quando a IA recusou ou concluiu "depende", e só recusa com 99% de certeza. Ela foi refeita olhando as 178 perguntas anteriores e travada no git antes de o autor dela ler estas 48.
+
+Fixado antes de medir: uma execução só, comparando a mesma resposta antes e depois da triagem, as duas com a frase de recusa padronizada. A medida principal é quantas das 24 são recusadas com a frase certa; a segunda é quantas das 24 armadilhas são recusadas sem dever. A triagem só fica na tela se aumentar a primeira e recusar no máximo 1 armadilha a mais.

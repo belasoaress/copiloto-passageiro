@@ -16,8 +16,9 @@ def ler(nome):
     return [json.loads(li) for li in texto.splitlines()]
 
 
-V1, V2, V3, V4 = (ler(f"gold_{v}.jsonl") for v in ("v1", "v2_ineditas", "v3_ineditas", "v4_recusa"))
-ITENS = V1 + V2 + V3 + V4
+NOMES = ("v1", "v2_ineditas", "v3_ineditas", "v4_recusa", "v5_recusa")
+V1, V2, V3, V4, V5 = (ler(f"gold_{v}.jsonl") for v in NOMES)
+ITENS = V1 + V2 + V3 + V4 + V5
 ARTIGOS = RAIZ / "corpus/txt/artigos"
 
 
@@ -30,9 +31,10 @@ def test_composicao():
 
 
 def test_ineditas_nao_repetem_as_antigas():
-    assert len({i["id"] for i in ITENS}) == 178
-    assert len({normalizar(i["pergunta"]) for i in ITENS}) == 178
-    assert Counter(i["tipo"] == "recusa" for i in V4) == {True: 24, False: 24}
+    assert len({i["id"] for i in ITENS}) == 226
+    assert len({normalizar(i["pergunta"]) for i in ITENS}) == 226
+    for conjunto in (V4, V5):
+        assert Counter(i["tipo"] == "recusa" for i in conjunto) == {True: 24, False: 24}
     for conjunto in (V2, V3):
         assert Counter(i["tipo"] == "recusa" for i in conjunto) == {False: 32, True: 8}
         assert {i["split"] for i in conjunto} == {"inedita"}

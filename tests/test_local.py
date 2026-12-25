@@ -12,7 +12,14 @@ import yaml
 from copiloto import local, pricing
 from copiloto.generate import PROMPT_EXCECOES, Resposta, montar_mensagem
 from copiloto.pricing import Uso
-from copiloto.recusa import classificar, texto_alem_da_recusa
+from copiloto.recusa import (
+    AVISO,
+    RECUSA_1,
+    RECUSA_2,
+    classificar,
+    padronizar,
+    texto_alem_da_recusa,
+)
 from copiloto.retrieve import Trecho
 from scripts import app_local
 
@@ -185,15 +192,49 @@ def test_triagem_so_recusa_com_palavra_conhecida_e_certeza(palavra, certeza, esp
     assert not (recusa and texto_alem_da_recusa(recusa))
 
 
-def test_pergunta_recusada_na_triagem_nao_gasta_busca_nem_resposta():
-    class Recusa:
+@pytest.mark.parametrize(
+    ("resposta", "esperado"),
+    [
+        ("Pode [1].\n\nConclusão: Sim.", "Pode [1].\n\nConclusão: Sim."),
+        ("Pode [1].\n\n**Conclusão:** Depende.", "recusa"),
+        (f"{RECUSA_1}\n\n{AVISO}", "recusa"),
+    ],
+)
+def test_triagem_so_troca_resposta_inconclusiva(resposta, esperado):
+    class Recusa(local.Triagem):
         def recusar(self, pergunta):
-            return "não"
+            return "recusa"
 
-    assert app_local.responder("posso?", None, None, {}, Recusa()) == {
-        "resposta": "não",
-        "fontes": [],
-    }
+    assert Recusa(None).conferir("posso?", resposta) == esperado
+
+
+def test_resposta_inconclusiva_fica_quando_a_triagem_nao_recusa():
+    class Segue(local.Triagem):
+        def recusar(self, pergunta):
+            return None
+
+    assert Segue(None).conferir("posso?", "Conclusão: depende.") == "Conclusão: depende."
+
+
+def test_padroniza_so_a_recusa_sem_afirmacao_a_mais():
+    quase = RECUSA_2.replace("indenização", "indenização a receber")
+    certa = f"{RECUSA_2}\n\n{AVISO}"
+    assert padronizar(f"{quase}\n\n{AVISO}") == certa
+    assert padronizar(f"{RECUSA_1}\n\n{quase}\n\n{AVISO}") == certa
+    assert padronizar(RECUSA_1) == f"{RECUSA_1}\n\n{AVISO}"
+    for texto in (f"{RECUSA_1} Mas pode levar.", "Você pode pedir a indenização a receber."):
+        assert padronizar(texto) == texto
+
+
+def test_tela_nao_mostra_fontes_na_recusa():
+    class Recusa(ModeloFixo):
+        def conversar(self, sistema, mensagem):
+            return Resposta(RECUSA_1, Uso(1, 1), "stop")
+
+    saida = app_local.responder(
+        "posso?", BuscaFixa(), Recusa(), {"res400": {"url": "https://exemplo"}}
+    )
+    assert saida == {"resposta": RECUSA_1, "fontes": []}
 
 
 def test_tela_usa_a_instrucao_das_excecoes():

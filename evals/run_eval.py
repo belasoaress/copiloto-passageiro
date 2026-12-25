@@ -33,11 +33,13 @@ from evals import juiz, metrics  # noqa: E402
 GOLD = RAIZ / "evals/gold/gold_v1.jsonl"
 # Escritas por quem não leu a instrução nem os resultados. A `inedita` conferiu a instrução e os
 # modelos e depois serviu para escolher a busca ampla; a `inedita2` confere a busca ampla.
-# A `recusa` confere a triagem: metade deve ser recusada e metade só parece caso de recusa.
+# A `recusa` reprovou a triagem antes da busca e serviu para refazê-la; a `recusa2` confere a nova.
+# Nas duas, metade deve ser recusada e metade só parece caso de recusa.
 INEDITAS = {
     "inedita": GOLD.with_name("gold_v2_ineditas.jsonl"),
     "inedita2": GOLD.with_name("gold_v3_ineditas.jsonl"),
     "recusa": GOLD.with_name("gold_v4_recusa.jsonl"),
+    "recusa2": GOLD.with_name("gold_v5_recusa.jsonl"),
 }
 RESULTADOS = RAIZ / "evals/results"
 PROMPTS = {"v1": generate.PROMPT, "v2": generate.PROMPT_EXCECOES}
@@ -121,22 +123,21 @@ def rodar_bedrock(
             custo_busca = caixa.precos.busca(rerank)
             caixa.reservar(custo_busca)
             t0 = time.perf_counter()
-            recusa = triagem.recusar(item["pergunta"]) if triagem else None
-            triagem_ms = (time.perf_counter() - t0) * 1000
-            t0 = time.perf_counter()
-            trechos = [] if recusa else buscador.buscar(item["pergunta"])
+            trechos = buscador.buscar(item["pergunta"])
             t1 = time.perf_counter()
             caixa.sistema += custo_busca
             mensagem = generate.montar_mensagem(item["pergunta"], None if sem_busca else trechos)
             t2 = time.perf_counter()
-            if recusa:
-                resposta, custo = generate.Resposta(recusa, pricing.Uso(0, 0), "triagem"), 0.0
-            else:
-                resposta, custo = caixa.conversar(gerador, sistema, mensagem, "sistema")
+            resposta, custo = caixa.conversar(gerador, sistema, mensagem, "sistema")
             t3 = time.perf_counter()
+            texto = resposta.texto
+            if triagem:
+                texto = triagem.conferir(item["pergunta"], texto)
+            triagem_ms = (time.perf_counter() - t3) * 1000
             linha = {
                 "id": item["id"],
-                "resposta": resposta.texto,
+                "resposta": texto,
+                "resposta_antes": resposta.texto,
                 "parada": resposta.motivo_parada,
                 "trechos": [vars(t) for t in trechos],
                 "tokens": vars(resposta.uso),
@@ -147,12 +148,12 @@ def rodar_bedrock(
             }
             if item["tipo"] != "recusa":
                 linha |= metrics.busca(item, trechos)
-                linha["cita_certo"] = metrics.cita_certo(item, resposta.texto, trechos)
-                linha["afirma_proibida"] = metrics.afirma_proibida(item, resposta.texto)
+                linha["cita_certo"] = metrics.cita_certo(item, texto, trechos)
+                linha["afirma_proibida"] = metrics.afirma_proibida(item, texto)
             linhas.append(linha)
             if modelo_juiz and item["tipo"] != "recusa":
                 nota, custo_juiz = caixa.conversar(
-                    modelo_juiz, prompt_juiz, juiz.montar(item, resposta.texto, trechos), "juiz"
+                    modelo_juiz, prompt_juiz, juiz.montar(item, texto, trechos), "juiz"
                 )
                 linha |= {"juiz": juiz.ler_nota(nota), "custo_juiz_usd": custo_juiz}
         except (TetoAtingido, ClientError, BotoCoreError, local.FalhaLocal) as motivo:
@@ -288,7 +289,9 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
         "--corretiva", action="store_true", help="a IA local descarta trecho que não serve"
     )
     ap.add_argument(
-        "--triagem", action="store_true", help="a IA local recusa pela pergunta, antes da busca"
+        "--triagem",
+        action="store_true",
+        help="a IA local confere a recusa da resposta inconclusiva",
     )
     ap.add_argument("--prompt", nargs="+", choices=list(PROMPTS), default=["v1"])
     ap.add_argument("--modelo", help="outra IA local, de `alternativas` em configs.yaml")

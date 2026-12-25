@@ -22,6 +22,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ / "src")]
 
 from copiloto import generate, local, retrieve  # noqa: E402
+from copiloto.recusa import RESPONDEU, classificar  # noqa: E402
 
 PAGINA = Path(__file__).with_name("app_local.html")
 MAXIMO = 500
@@ -47,12 +48,13 @@ def trechos_citados(texto: str, trechos: list) -> set[int]:
 def responder(
     pergunta: str, buscador, modelo, normas: dict[str, dict], triagem: local.Triagem | None = None
 ) -> dict:
-    recusa = triagem.recusar(pergunta) if triagem else None
-    if recusa:
-        return {"resposta": recusa, "fontes": []}
     trechos = buscador.buscar(pergunta)
     sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
     texto = modelo.conversar(sistema, generate.montar_mensagem(pergunta, trechos)).texto
+    if triagem:
+        texto = triagem.conferir(pergunta, texto)
+    if classificar(texto) != RESPONDEU:
+        return {"resposta": texto, "fontes": []}
     citados = trechos_citados(texto, trechos)
     fontes = []
     for n, t in enumerate(trechos, 1):

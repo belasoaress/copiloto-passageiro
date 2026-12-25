@@ -1,0 +1,53 @@
+{
+  "completo": true,
+  "perguntas": 48,
+  "hits5": 23,
+  "hit1": 0.6666666666666666,
+  "hit5": 0.9583333333333334,
+  "hit5_completo": 0.9583333333333334,
+  "mrr5": 0.7881944444444445,
+  "hit5_artigo": 0.9583333333333334,
+  "cita_certo": 0.9583333333333334,
+  "afirmacoes_proibidas": 0,
+  "recusa": {
+    "matriz": {
+      "RECUSA_1->RECUSA_1": 13,
+      "RECUSA_1->RESPONDEU": 3,
+      "RECUSA_2->RECUSA_1": 2,
+      "RECUSA_2->RESPONDEU": 6,
+      "RESPONDEU->RESPONDEU": 24
+    },
+    "deviam_recusar": 24,
+    "recusou_certo": 13,
+    "recusa_trocada": 2,
+    "respondeu_sem_dever": 9,
+    "recusa_indevida": 0,
+    "recusa_com_texto_a_mais": 2
+  },
+  "correcao": {
+    "correta": 0,
+    "parcial": 0,
+    "errada": 0,
+    "invalida": 0
+  },
+  "atualidade": "não medida",
+  "fieis": 0,
+  "latencia_ms": {
+    "busca": {
+      "50": 1166.3139999982377,
+      "95": 1462.7219400008469
+    },
+    "geracao": {
+      "50": 70275.31654999984,
+      "95": 104966.3938950027
+    }
+  },
+  "custo_usd": 0.0,
+  "custo_juiz_usd": 0.0,
+  "custo_por_pergunta_usd": 0.0,
+  "custo_por_1000_perguntas_brl": 0.0,
+  "origem": "computador local, gemma-4-12b-it-Q4_K_M, busca ampla, prompt v2",
+  "config": "B_por_artigo",
+  "subset": "recusa",
+  "commit": "01cf83f"
+}

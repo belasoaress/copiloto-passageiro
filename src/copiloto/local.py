@@ -22,7 +22,7 @@ from pathlib import Path
 
 from copiloto.generate import PROMPT, Resposta, montar_mensagem
 from copiloto.pricing import Uso
-from copiloto.recusa import AVISO, RECUSA_1, RECUSA_2
+from copiloto.recusa import AVISO, RECUSA_1, RECUSA_2, inconclusiva, padronizar
 from copiloto.retrieve import BuscadorLocal, Trecho
 from copiloto.texto import normalizar
 
@@ -100,7 +100,7 @@ class ModeloLocal:
 
 
 class Triagem:
-    """Decide, só pela pergunta, se ela deve ser recusada antes da busca e da resposta."""
+    """Decide, só pela pergunta, se ela deve ser recusada."""
 
     def __init__(self, modelo):
         self.modelo = modelo
@@ -112,6 +112,11 @@ class Triagem:
         achada = re.match(r"\w+", normalizar(palavra))
         frase = TRIAGEM.get(achada[0]) if achada and certeza >= CERTEZA_MIN else None
         return f"{frase}\n\n{AVISO}" if frase else None
+
+    def conferir(self, pergunta: str, resposta: str) -> str:
+        """Só troca resposta que não concluiu. Recusar toda pergunta suspeita barrou 4 em 24."""
+        resposta = padronizar(resposta)
+        return (inconclusiva(resposta) and self.recusar(pergunta)) or resposta
 
 
 def embedding(config: dict) -> Callable[[list[str]], list[list[float]]]:
