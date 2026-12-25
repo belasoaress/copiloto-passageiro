@@ -279,3 +279,12 @@ def test_escolher_modelo_troca_so_o_gerador():
     assert trocado["embedding"] == {"porta": 2} and config["gerador"]["porta"] == 1
     with pytest.raises(SystemExit):
         local.escolher_modelo(config, "outra")
+
+
+def test_pagina_nao_busca_nada_fora_e_nao_monta_html_com_texto_da_ia(tela):
+    with urllib.request.urlopen(tela, timeout=5) as r:
+        pagina = r.read().decode()
+    assert "http://" not in pagina and "https://" not in pagina
+    assert not any(p in pagina for p in ("innerHTML", "insertAdjacentHTML", "document.write"))
+    assert not any(p in pagina for p in ("localStorage", "sessionStorage"))
+    assert f'"{AVISO}"' in pagina  # a tela tira da resposta o aviso que já está no rodapé

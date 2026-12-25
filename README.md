@@ -56,6 +56,8 @@ uv run python scripts/app_local.py       # abre a tela em http://127.0.0.1:8000
 uv run python evals/run_eval.py --ia-local --config B_por_artigo --subset todos
 ```
 
+![Tela com a resposta, a conclusão no começo e os artigos citados](docs/tela-local.png)
+
 A medição aceita `--busca sentido` (padrão), `ampla`, `palavras`, `hibrida` ou `nenhuma`. A comparação está em [ia-local-comparacao.md](evals/results/ia-local-comparacao.md): consultar as normas ajudou, e a busca híbrida empatou com a atual. Também há `--corretiva` (filtra os trechos) e `--prompt v2` (cobra as exceções do artigo). Em [ia-local-corretiva.md](evals/results/ia-local-corretiva.md), a instrução foi de 10 para 15 certas em 40, ainda sem prova estatística, e o filtro não aumentou as certas. Em 40 perguntas inéditas, esse ganho da instrução não se repetiu, e trocar a IA foi o que mais pesou: 5 certas em 32 com a de 4B e 25 com a [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF) (Q4_K_M), que leva cerca de 1 minuto por resposta. Ver [ia-local-ineditas.md](evals/results/ia-local-ineditas.md). A tela usa a `v2` e a Gemma; `--modelo qwen4` abre com a IA de 4B, mais rápida e bem menos certeira. Na medição o padrão é a de 4B, e `--modelo gemma12` usa a maior.
 
 A tela usa a busca `ampla`, que lê 8 artigos em vez de 5. Em outras 40 perguntas novas, com a Gemma, ela foi de 21 para 25 certas em 32. A diferença ainda não tem prova estatística, e a recusa não melhorou (6 e 5 certas em 8). Ver [ia-local-busca-ampla.md](evals/results/ia-local-busca-ampla.md). `--busca sentido` volta para a anterior.

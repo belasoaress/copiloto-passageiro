@@ -3,85 +3,341 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Copiloto do Passageiro</title>
+<link rel="icon" href="data:,">
 <style>
-  :root { --tinta:#14213d; --suave:#5b6478; --fundo:#f3f5f9; --azul:#1d4ed8; --linha:#dbe1ec; }
+  :root {
+    --fundo:#fff; --tinta:#17181a; --suave:#5f6368; --linha:#e3e4e6; --leve:#f5f5f4;
+    --placa:#ffc72c; --na-placa:#17181a; --veu:rgb(0 0 0 / .35)
+  }
+  @media (prefers-color-scheme:dark) {
+    :root { --fundo:#141517; --tinta:#f1f1ef; --suave:#a4a7ac; --linha:#303236; --leve:#1e2023; --veu:rgb(0 0 0 / .6) }
+  }
   * { box-sizing:border-box }
-  body { margin:0; background:var(--fundo); color:var(--tinta); font:17px/1.55 system-ui,"Segoe UI",sans-serif }
-  main { max-width:820px; margin:0 auto; padding:40px 20px 60px }
-  h1 { margin:0; font-size:34px; letter-spacing:-.02em }
-  .sub { margin:6px 0 26px; color:var(--suave) }
-  form { display:flex; gap:10px }
-  input { flex:1; min-width:0; padding:14px 16px; font:inherit; border:1px solid var(--linha); border-radius:12px; background:#fff }
-  button { font:inherit; cursor:pointer }
-  form button { padding:0 24px; border:0; border-radius:12px; background:var(--azul); color:#fff; font-weight:600 }
-  form button:disabled { opacity:.55; cursor:wait }
-  .ideias { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 26px }
-  .ideias button { padding:6px 13px; border:1px solid var(--linha); border-radius:99px; background:#fff; color:var(--suave); font-size:14px }
-  :focus-visible { outline:3px solid #93b4ff; outline-offset:2px }
-  .cartao { background:#fff; border:1px solid var(--linha); border-radius:16px; padding:22px 24px; white-space:pre-wrap }
-  h2 { font-size:16px; margin:28px 0 10px }
-  details { background:#fff; border:1px solid var(--linha); border-radius:12px; margin-bottom:8px; padding:11px 16px }
-  details.citado { border-left:4px solid var(--azul) }
-  summary { cursor:pointer; font-size:15px }
-  details p { white-space:pre-wrap; font-size:15px }
-  footer { margin-top:34px; color:var(--suave); font-size:14px }
-  @media (max-width:560px) { form { flex-direction:column } form button { padding:13px } }
+  [hidden] { display:none !important }
+  body {
+    margin:0; min-height:100dvh; display:flex; flex-direction:column; background:var(--fundo); color:var(--tinta);
+    font:17px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif
+  }
+  header, main, footer { width:100%; max-width:720px; margin:0 auto; padding:0 24px }
+  header { display:flex; align-items:center; justify-content:space-between; min-height:76px }
+  main { flex:1 }
+  footer { padding-top:40px; padding-bottom:24px; color:var(--suave); font-size:13.5px; line-height:1.5 }
+  h1, .conclusao { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; letter-spacing:-.02em; text-wrap:balance }
+  h1 { margin:0; font-size:clamp(30px,6vw,42px); line-height:1.15; font-weight:600 }
+  h2 { margin:0 0 6px; font-size:15px; font-weight:600 }
+  p { margin:0 0 16px }
+  button, textarea { font:inherit; color:inherit }
+  button { cursor:pointer; background:none; border:0; padding:0 }
+  a { color:inherit; text-underline-offset:3px }
+  :focus-visible { outline:2px solid var(--tinta); outline-offset:3px; border-radius:6px }
+  textarea:focus-visible, .pergunta:focus-visible { outline:0 }
+  .suave { color:var(--suave) }
+  .marca { font-weight:600; font-size:15px }
+  .placa { background:var(--placa); color:var(--na-placa); font-weight:600; border-radius:10px; padding:9px 18px; font-size:15px }
+  .placa:hover { filter:brightness(.95) }
+  .placa:disabled { background:var(--leve); color:var(--suave); cursor:default; filter:none }
+  .contorno { border:1px solid var(--linha); border-radius:10px; padding:8px 16px; font-size:15px }
+  .contorno:hover, .lista button:hover { background:var(--leve) }
+
+  #inicio { padding-top:clamp(20px,11vh,110px) }
+  form { margin:28px 0 30px; border:1px solid var(--linha); border-radius:16px; padding:16px 16px 12px 20px }
+  form:focus-within { border-color:var(--tinta) }
+  textarea { display:block; width:100%; min-height:56px; max-height:240px; resize:none; border:0; outline:0; padding:0; background:none; font-size:18px; line-height:1.55 }
+  textarea::placeholder { color:var(--suave); opacity:1 }
+  .rodape { display:flex; align-items:center; justify-content:flex-end; gap:16px; margin-top:8px; font-size:13.5px }
+  .lista { list-style:none; margin:0 0 30px; padding:0 }
+  .lista li { border-top:1px solid var(--linha) }
+  .lista li:last-child { border-bottom:1px solid var(--linha) }
+  .lista button { display:flex; justify-content:space-between; gap:16px; width:100%; padding:12px 8px; text-align:left; line-height:1.45 }
+  .lista button::after { content:"\203A"; color:var(--suave) }
+
+  #conversa { padding-top:20px }
+  .pergunta { margin:0 0 30px; color:var(--suave); font-size:18px; font-weight:400; line-height:1.5; letter-spacing:0; white-space:pre-wrap; overflow-wrap:anywhere; text-wrap:wrap }
+  .conclusao { margin:0 0 24px; font-size:21px; font-weight:600; line-height:1.4; text-wrap:pretty }
+  .conclusao.curta { font-size:40px; line-height:1.15 }
+  .corpo { overflow-wrap:anywhere }
+  .corpo p { white-space:pre-wrap }
+  .cita { min-width:21px; padding:0 6px; border-radius:6px; background:var(--placa); color:var(--na-placa); font-size:13px; line-height:20px; font-weight:600; vertical-align:1px }
+  .cita:hover { filter:brightness(.92) }
+  .acoes { display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 40px }
+  .fontes .n { flex:none; width:24px; color:var(--suave); font-variant-numeric:tabular-nums }
+  .fontes .nome { flex:1 }
+  .fontes .artigo { font-weight:600 }
+  .fontes { margin:0 }
+  details { margin-top:14px }
+  summary { cursor:pointer; padding:6px 0; color:var(--suave); font-size:15px }
+  .espera { height:3px; margin:0 0 18px; overflow:hidden; border-radius:3px; background:var(--leve) }
+  .espera::after { content:""; display:block; width:30%; height:100%; border-radius:3px; background:var(--placa); animation:vai 1.8s ease-in-out infinite alternate }
+  @keyframes vai { from { transform:translateX(0) } to { transform:translateX(233%) } }
+  @media (prefers-reduced-motion:reduce) { .espera::after { width:100%; animation:none } }
+
+  dialog { width:min(560px,100%); height:100dvh; max-width:none; max-height:none; margin:0 0 0 auto; padding:0 28px 32px; border:0; background:var(--fundo); color:var(--tinta); overflow:auto; overscroll-behavior:contain }
+  dialog::backdrop { background:var(--veu) }
+  .topo { position:sticky; top:0; display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:24px 0 14px; background:var(--fundo) }
+  .topo h2 { margin:0; font-size:21px; line-height:1.3 }
+  #f-texto { white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px }
+  .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  @media (max-width:640px) {
+    header, main, footer { padding-left:18px; padding-right:18px }
+    dialog { height:85dvh; margin:auto 0 0; border-radius:18px 18px 0 0; padding:0 18px 28px }
+    .conclusao.curta { font-size:34px }
+    .conclusao { font-size:19px }
+  }
 </style>
 </head>
 <body>
+<header>
+  <span class="marca" id="marca" hidden>Copiloto do Passageiro</span>
+  <button class="contorno" id="nova" type="button" hidden>Nova pergunta</button>
+</header>
 <main>
-  <h1>Copiloto do Passageiro</h1>
-  <p class="sub">Pergunte sobre seus direitos no avião. A resposta cita o artigo da norma.</p>
-  <form id="f">
-    <input id="p" maxlength="500" required autocomplete="off" aria-label="Sua pergunta" placeholder="Meu voo atrasou 5 horas, o que a empresa deve oferecer?">
-    <button id="b">Perguntar</button>
-  </form>
-  <div class="ideias" id="ideias"></div>
-  <div id="saida" aria-live="polite"></div>
-  <footer>Projeto de estudo, não é canal oficial da ANAC. A IA pode errar: confira o artigo citado. Não escreva dados pessoais.</footer>
+  <section id="inicio">
+    <h1>Copiloto do Passageiro</h1>
+    <p class="suave" style="margin-top:10px">Conte o que aconteceu no seu voo. A resposta mostra o artigo da norma.</p>
+    <form id="f">
+      <textarea id="p" rows="2" maxlength="500" required autofocus autocomplete="off" aria-label="Sua pergunta" placeholder="Meu voo atrasou 5 horas e..."></textarea>
+      <div class="rodape">
+        <span class="suave" id="conta"></span>
+        <button class="placa" id="b" disabled>Perguntar</button>
+      </div>
+    </form>
+    <h2 id="lista-nome">Exemplos</h2>
+    <ul class="lista" id="ideias" aria-labelledby="lista-nome"></ul>
+  </section>
+  <section id="conversa" hidden>
+    <h1 class="pergunta" id="pergunta" tabindex="-1"></h1>
+    <div id="saida"></div>
+  </section>
+  <div class="oculto" role="status" id="aviso"></div>
 </main>
+<footer>Projeto de estudo, não é canal oficial da ANAC. A IA pode errar: confira o artigo citado. Não escreva dados pessoais.</footer>
+<dialog id="fonte" aria-labelledby="f-nome">
+  <div class="topo">
+    <h2 id="f-nome"></h2>
+    <button class="contorno" id="fechar" type="button">Fechar</button>
+  </div>
+  <p class="suave" id="f-onde" style="font-size:14.5px"></p>
+  <p id="f-texto"></p>
+  <a id="f-link" target="_blank" rel="noopener">Abrir a norma oficial</a>
+</dialog>
 <script>
 const $ = id => document.getElementById(id);
+const TITULO = document.title;
+const AVISO = "Projeto de estudo, não é canal oficial da ANAC. Confira o artigo citado.";
+const EXEMPLOS = ["Meu voo atrasou 5 horas, o que a empresa deve oferecer?",
+                  "Quando a empresa tem que pagar hotel?",
+                  "Minha mala sumiu, qual é o prazo para acharem?"];
+const feitas = [];  // só na memória desta página
+
 const cria = (tag, texto, classe) => {
   const e = document.createElement(tag);
   if (texto) e.textContent = texto;
   if (classe) e.className = classe;
   return e;
 };
-for (const t of ["Meu voo atrasou 5 horas, o que a empresa deve oferecer?",
-                 "Quando a empresa tem que pagar hotel?",
-                 "Minha mala sumiu, qual é o prazo para acharem?"]) {
-  const b = cria("button", t);
+const botao = (texto, classe, acao) => {
+  const b = cria("button", texto, classe);
   b.type = "button";
-  b.onclick = () => { $("p").value = t; $("f").requestSubmit(); };
-  $("ideias").append(b);
-}
-$("f").onsubmit = async ev => {
-  ev.preventDefault();
-  if ($("b").disabled) return;
-  $("b").disabled = true;
-  $("saida").replaceChildren(cria("div", "Procurando nas normas e escrevendo a resposta. Pode levar até 2 minutos...", "cartao"));
-  try {
-    const r = await fetch("/perguntar", { method: "POST",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta: $("p").value }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.erro);
-    const partes = [cria("div", d.resposta, "cartao")];
-    if (d.fontes.length) partes.push(cria("h2", "Trechos consultados (os citados têm a faixa azul)"));
-    for (const f of d.fontes) {
-      const bloco = cria("details", "", f.citado ? "citado" : "");
-      bloco.append(cria("summary", `[${f.n}] ${f.topo}`), cria("p", f.texto));
-      const link = cria("a", "Abrir a norma oficial");
-      link.href = f.url; link.target = "_blank"; link.rel = "noopener";
-      bloco.append(link);
-      partes.push(bloco);
-    }
-    $("saida").replaceChildren(...partes);
-  } catch (e) {
-    $("saida").replaceChildren(cria("div", "Não deu certo: " + e.message, "cartao"));
-  } finally { $("b").disabled = false; }
+  b.onclick = acao;
+  return b;
 };
+
+// "Norma · Capítulo · Art. 32 · texto compilado consultado em ..." vira nome, artigo e lugar.
+function lerTopo(topo) {
+  const partes = topo.split(" · ");
+  const data = partes.length > 2 && /consultado em/.test(partes.at(-1)) ? partes.pop() : "";
+  const norma = partes.shift();
+  const artigo = partes.pop() || "";
+  return { norma, artigo, onde: [...partes, data].filter(Boolean).join(" · ") };
+}
+
+function abrirFonte(f) {
+  const { norma, artigo, onde } = lerTopo(f.topo);
+  $("f-nome").textContent = [norma, artigo].filter(Boolean).join(", ");
+  $("f-onde").textContent = onde;
+  $("f-texto").textContent = f.texto;
+  $("f-link").href = f.url;
+  $("fonte").showModal();
+  $("fonte").scrollTop = 0;
+}
+
+// Só vira botão o número que existe entre os trechos; qualquer outro fica como a IA escreveu.
+function comCitacoes(alvo, texto, fontes) {
+  let fim = 0;
+  for (const m of texto.matchAll(/\[(\d+(?: ?(?:,|e) ?\d+)*)\]/g)) {
+    const achadas = m[1].match(/\d+/g).map(n => fontes.find(f => f.n === Number(n)));
+    if (achadas.includes(undefined)) continue;
+    alvo.append(texto.slice(fim, m.index));
+    achadas.forEach((f, i) => {
+      if (i) alvo.append(" ");
+      const b = botao(String(f.n), "cita", () => abrirFonte(f));
+      const { norma, artigo } = lerTopo(f.topo);
+      b.title = `Ler ${norma}, ${artigo}`;
+      b.setAttribute("aria-label", `Trecho ${f.n}: ler ${norma}, ${artigo}`);
+      alvo.append(b);
+    });
+    fim = m.index + m[0].length;
+  }
+  alvo.append(texto.slice(fim));
+  return alvo;
+}
+
+// A conclusão sobe para o começo; as palavras da IA não mudam.
+function separar(resposta) {
+  const blocos = resposta.replaceAll("**", "").replace(AVISO, "").split(/\n+/).map(t => t.trim()).filter(Boolean);
+  const onde = blocos.findLastIndex(t => /^conclusão:\s*\S/i.test(t));
+  const conclusao = onde < 0 ? "" : blocos.splice(onde, 1)[0].replace(/^conclusão:\s*/i, "");
+  return { conclusao, blocos };
+}
+
+function listaDeFontes(fontes) {
+  const ul = cria("ul", "", "lista fontes");
+  for (const f of fontes) {
+    const { norma, artigo } = lerTopo(f.topo);
+    const b = botao("", "", () => abrirFonte(f));
+    const nome = cria("span", "", "nome");
+    nome.append(cria("span", artigo || norma, "artigo"), cria("span", artigo && ` ${norma}`, "suave"));
+    b.append(cria("span", String(f.n), "n"), nome);
+    const li = cria("li");
+    li.append(b);
+    ul.append(li);
+  }
+  return ul;
+}
+
+function acoes(item) {
+  const linha = cria("div", "", "acoes");
+  const copiar = botao("Copiar resposta", "contorno", async () => {
+    try {
+      await navigator.clipboard.writeText(`${item.pergunta}\n\n${item.dados.resposta}`);
+      copiar.textContent = "Copiada";
+    } catch { copiar.textContent = "Não consegui copiar"; }
+    $("aviso").textContent = copiar.textContent;
+    setTimeout(() => { copiar.textContent = "Copiar resposta"; }, 2000);
+  });
+  linha.append(copiar);
+  return linha;
+}
+
+function mostrarResposta(item) {
+  const { resposta, fontes } = item.dados;
+  const { conclusao, blocos } = separar(resposta);
+  const partes = [];
+  if (conclusao) {
+    partes.push(cria("h2", "Conclusão", "suave"));
+    partes.push(comCitacoes(cria("p", "", "conclusao" + (conclusao.length < 25 ? " curta" : "")), conclusao, fontes));
+  }
+  const corpo = cria("div", "", "corpo");
+  // Sem fontes é recusa: a frase fixa aparece sozinha, em destaque.
+  for (const t of blocos) corpo.append(comCitacoes(cria("p", "", fontes.length ? "" : "conclusao"), t, fontes));
+  partes.push(corpo, acoes(item));
+  const citadas = fontes.filter(f => f.citado), outras = fontes.filter(f => !f.citado);
+  if (citadas.length) partes.push(cria("h2", "Artigos citados"), listaDeFontes(citadas));
+  if (outras.length) {
+    const d = cria("details");
+    d.append(cria("summary", citadas.length ? `Também consultados (${outras.length})` : `Artigos consultados (${outras.length})`), listaDeFontes(outras));
+    partes.push(d);
+  }
+  $("saida").replaceChildren(...partes);
+}
+
+function verConversa(pergunta) {
+  $("inicio").hidden = true;
+  $("conversa").hidden = $("marca").hidden = false;
+  $("pergunta").textContent = pergunta;
+  scrollTo(0, 0);
+}
+
+function verInicio() {
+  $("conversa").hidden = $("marca").hidden = $("nova").hidden = true;
+  $("inicio").hidden = false;
+  document.title = TITULO;
+  $("lista-nome").textContent = feitas.length ? "Suas perguntas (somem ao fechar a página)" : "Exemplos";
+  const itens = feitas.length
+    ? feitas.toReversed().map(i => [i.pergunta, () => { verConversa(i.pergunta); mostrarResposta(i); $("nova").hidden = false; $("pergunta").focus(); }])
+    : EXEMPLOS.map(t => [t, () => perguntar(t)]);
+  $("ideias").replaceChildren(...itens.map(([texto, acao]) => {
+    const li = cria("li");
+    li.append(botao(texto, "", acao));
+    return li;
+  }));
+  ajustar();
+  $("p").focus();
+}
+
+function ajustar() {
+  const p = $("p"), usado = p.value.length;
+  p.style.height = "auto";
+  p.style.height = p.scrollHeight + "px";
+  $("b").disabled = !p.value.trim();
+  $("conta").textContent = usado > 400 ? `${usado} de 500` : "";
+}
+
+function esperar() {
+  const inicio = Date.now(), tempo = cria("span");
+  tempo.setAttribute("aria-hidden", "true");
+  const texto = cria("p", "Lendo as normas e escrevendo a resposta. Costuma levar de 1 a 2 minutos. ", "suave");
+  texto.append(tempo);
+  $("saida").replaceChildren(cria("div", "", "espera"), texto);
+  const passo = () => {
+    const s = Math.floor((Date.now() - inicio) / 1000);
+    tempo.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+  passo();
+  return setInterval(passo, 1000);
+}
+
+function mostrarErro(pergunta, motivo) {
+  const linha = cria("div", "", "acoes");
+  linha.append(botao("Tentar de novo", "placa", () => perguntar(pergunta)),
+               botao("Editar pergunta", "contorno", () => { $("p").value = pergunta; verInicio(); }));
+  $("saida").replaceChildren(cria("p", "Não consegui responder.", "conclusao"), cria("p", motivo), linha);
+}
+
+async function perguntar(pergunta) {
+  verConversa(pergunta);
+  $("nova").hidden = true;
+  $("pergunta").focus();
+  document.title = "Respondendo... | " + TITULO;
+  $("aviso").textContent = "Procurando a resposta. Costuma levar de 1 a 2 minutos.";
+  const relogio = esperar();
+  let fim = "Resposta pronta";
+  try {
+    let r;
+    try {
+      r = await fetch("/perguntar", { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta }) });
+    } catch { throw new Error("O programa parou de responder. Veja se ele continua aberto no terminal."); }
+    const dados = await r.json();
+    if (!r.ok) throw new Error(`Motivo: ${dados.erro}.`);
+    const item = { pergunta, dados };
+    feitas.push(item);
+    mostrarResposta(item);
+    $("p").value = "";
+  } catch (e) {
+    fim = "Não deu certo";
+    mostrarErro(pergunta, e.message);
+  } finally {
+    clearInterval(relogio);
+    $("nova").hidden = false;
+    $("aviso").textContent = fim;
+    document.title = `${fim} | ${TITULO}`;
+  }
+}
+
+$("p").oninput = ajustar;
+$("p").onkeydown = ev => {
+  if (ev.key !== "Enter" || ev.shiftKey || ev.isComposing) return;
+  ev.preventDefault();
+  if ($("p").value.trim()) $("f").requestSubmit();
+};
+$("f").onsubmit = ev => { ev.preventDefault(); perguntar($("p").value.trim()); };
+$("nova").onclick = verInicio;
+$("fechar").onclick = () => $("fonte").close();
+$("fonte").onclick = ev => { if (ev.target === $("fonte")) $("fonte").close(); };
+verInicio();
 </script>
 </body>
 </html>
