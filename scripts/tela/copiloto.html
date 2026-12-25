@@ -21,9 +21,9 @@
 .vigia { margin:0; color:var(--suave); font-size:14px }
 .vigia summary { font-size:14px; list-style:none; text-decoration:underline; text-decoration-color:var(--linha); text-underline-offset:4px }
 .vigia summary::before { content:""; display:inline-block; width:9px; height:9px; margin-right:8px; border-radius:50%; border:2px solid var(--suave) }
-.vigia.mudou summary::before { background:var(--placa); border-color:var(--placa) }
+.vigia.mudou summary::before { background:var(--alerta); border-color:var(--alerta) }
 .outros { margin-top:26px }
-.alerta { margin:26px 0 0; padding:12px 16px; border-left:4px solid var(--placa); background:var(--leve) }
+.alerta { margin:26px 0 0; padding:12px 16px; border-left:4px solid var(--alerta); background:var(--leve) }
 </style>
 </head>
 <body>
@@ -33,22 +33,10 @@
 </header>
 <main>
   <section id="inicio">
-    <div class="abertura">
+    <div class="cena">
       <div>
         <h1>Copiloto do Passageiro</h1>
-        <p class="suave" style="margin:10px 0 0">O que aconteceu no seu voo?</p>
-      </div>
-      <div class="janela" id="janela" aria-hidden="true">
-        <div class="vista">
-          <svg viewBox="0 0 100 142" preserveAspectRatio="xMidYMid slice">
-            <circle cx="68" cy="38" r="13" fill="var(--astro)"/>
-            <path class="nuvem b" d="M8 60h34a8 8 0 0 0 0-16 13 13 0 0 0-24-3A10 10 0 0 0 8 60z"/>
-            <path class="nuvem" d="M4 88h42a10 10 0 0 0 0-20 16 16 0 0 0-30-3A12 12 0 0 0 4 88z"/>
-            <path class="asa" d="M-10 112 70 98l9-17h7l-3 23L28 150h-38z"/>
-            <path class="nuvem c" d="M10 134h36a9 9 0 0 0 0-18 14 14 0 0 0-26-2 10 10 0 0 0-10 20z"/>
-          </svg>
-          <div class="persiana"></div>
-        </div>
+        <p>O que aconteceu no seu voo?</p>
       </div>
     </div>
     <form id="f">
@@ -65,8 +53,10 @@
     <details class="vigia" id="vigia" hidden></details>
   </section>
   <section id="conversa" hidden>
-    <h1 class="pergunta" id="pergunta" tabindex="-1"></h1>
-    <p class="suave vigor" id="vigor"></p>
+    <div class="com-tema">
+      <div class="tema" id="tema"></div>
+      <div><h1 class="pergunta" id="pergunta" tabindex="-1"></h1><p class="suave vigor" id="vigor"></p></div>
+    </div>
     <div id="saida"></div>
   </section>
   <div class="oculto" role="status" id="aviso"></div>
@@ -192,14 +182,14 @@ function mostrarResposta(item) {
     const bloco = cria("div"), oferecidas = new Set();
     bloco.append(...mudadas.map(f => cartaoDeMudanca(item, f, oferecidas)));
     return bloco;
-  }]);
+  }, "trocar"]);
   if (fontes.length) paineis.push([`Artigos (${fontes.length})`, () => {
     const bloco = cria("div");
     if (citadas.length) bloco.append(cria("h2", "Citados na resposta"), listaDeFontes(citadas));
     if (outras.length) bloco.append(cria("h2", citadas.length ? "Também lidos" : "Lidos pela IA", "outros"), listaDeFontes(outras));
     return bloco;
-  }]);
-  if (item.dados.posicoes && LUGARES.length) paineis.push(["Onde procurou", () => raioX(item.dados)]);
+  }, "folha"]);
+  if (item.dados.posicoes && LUGARES.length) paineis.push(["Onde procurou", () => raioX(item.dados), "assento"]);
   if (paineis.length) partes.push(abas(paineis, "Detalhes da resposta"));
   $("saida").replaceChildren(...partes);
 }
@@ -234,6 +224,7 @@ function verConversa(pergunta, data) {
   $("inicio").hidden = true;
   $("conversa").hidden = $("marca").hidden = false;
   $("pergunta").textContent = pergunta;
+  $("tema").replaceChildren(figura(temaDe(pergunta)));
   scrollTo(0, 0);
 }
 
@@ -273,8 +264,7 @@ function esperar() {
   const viagem = cria("div", "", "viagem"), rota = cria("div", "", "rota");
   rota.append(figura("aviao"));
   viagem.append(rota, tempo, texto);
-  const janela = $("janela").cloneNode(true), caixa = cria("div", "", "espera");
-  janela.removeAttribute("id");
+  const janela = $("janela").content.cloneNode(true), caixa = cria("div", "", "espera");
   caixa.append(janela, viagem);
   $("saida").replaceChildren(caixa);
   const passo = () => {
@@ -290,7 +280,7 @@ function mostrarErro(pergunta, data, motivo) {
   const linha = cria("div", "", "acoes");
   linha.append(botao("Tentar de novo", "placa", () => perguntar(pergunta, data)),
                botao("Editar pergunta", "contorno", () => { $("p").value = pergunta; $("d").value = data; verInicio(); }));
-  $("saida").replaceChildren(cria("p", "Não consegui responder.", "conclusao"), cria("p", motivo), linha);
+  $("saida").replaceChildren(comPlaca(cria("p", "Não consegui responder.", "conclusao"), "nublado"), cria("p", motivo), linha);
 }
 
 async function perguntar(pergunta, data) {
@@ -335,6 +325,7 @@ $("nova").onclick = verInicio;
 $("fechar").onclick = () => $("fonte").close();
 $("fonte").onclick = ev => { if (ev.target === $("fonte")) $("fonte").close(); };
 $("d").value = hoje();
+montarCena();
 mostrarVigia();
 verInicio();
 </script>

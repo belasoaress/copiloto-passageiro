@@ -22,6 +22,17 @@ const botao = (texto, classe, acao) => {
 
 const figura = nome => $("figuras").content.querySelector(`[data-nome="${nome}"]`).cloneNode(true);
 
+// Enfeite escolhido por palavra da pergunta. Não é leitura da IA e não muda a resposta.
+const TEMAS = [["alerta", /indisciplin|suspens|suspenso/], ["comida", /comida|comer|lanche|refei|aliment|restaurante/],
+               ["hotel", /hotel|hosped|pernoit|dormir/], ["mala", /mala|bagage/], ["dinheiro", /reembols|dinheiro|multa|indeniz|devol/],
+               ["cancelado", /cancel/], ["celular", /celular|avis|notícia|inform|aplicativo/], ["relogio", /atras|hora|esper|minuto/]];
+const temaDe = texto => TEMAS.find(([, palavra]) => palavra.test(texto.toLowerCase()))?.[0] ?? "bilhete";
+
+function montarCena() {
+  const nuvens = ["a", "b", "c"].map(n => { const nuvem = figura("solta"); nuvem.classList.add("solta", n); return nuvem; });
+  document.querySelector(".cena").append(figura("sol"), ...nuvens, figura("torre"), figura("chao"), figura("jato"));
+}
+
 // Placa de aeroporto ao lado da frase principal. Sem sim, não ou depende no começo, vai só a frase.
 function comPlaca(frase, nome) {
   if (!nome) return frase;
@@ -59,8 +70,9 @@ function abas(itens, nome) {
     painel.setAttribute("aria-label", itens[i][0]);
     painel.replaceChildren(itens[i][1]());
   };
-  itens.forEach(([texto], i) => {
-    const b = botao(texto, "", () => abrir(i));
+  itens.forEach(([texto, , desenho], i) => {
+    const b = botao("", "", () => abrir(i));
+    b.append(figura(desenho), texto);
     b.setAttribute("role", "tab");
     lista.append(b);
   });
@@ -178,6 +190,8 @@ function mapaDeLugares(posicoes, { lidos = [], citados = [], certo, resumo, abri
   if (certo) amostras.push(["certo", "artigo certo"]);
   if (aviao.querySelector(".fora")) amostras.push(["fora", "não valia na data"]);
   cores.append(...amostras.map(([classe, nome]) => { const s = cria("span"); s.append(cria("i", "", classe), nome); return s; }));
-  fig.append(aviao, cores, legenda);
+  const casco = cria("div", "", "casco");
+  casco.append(...["cima", "baixo", "cima rabo", "baixo rabo"].map(parte => cria("i", "", parte)), aviao);
+  fig.append(casco, cores, legenda);
   return fig;
 }

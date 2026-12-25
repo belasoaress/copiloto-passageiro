@@ -1,18 +1,63 @@
 <template id="figuras">
   <svg data-nome="relogio" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="24" cy="24" r="19" fill="var(--placa)" stroke="none"/><circle cx="24" cy="24" r="19"/>
-    <path stroke="var(--na-placa)" d="M24 24l7 5"/><path class="mexe ponteiro" style="transform-origin:24px 24px" stroke="var(--na-placa)" d="M24 24V12"/>
+    <circle cx="24" cy="24" r="19" fill="var(--claro)" stroke="none"/><circle cx="24" cy="24" r="19"/>
+    <path d="M24 24l7 5"/><path class="mexe ponteiro" style="transform-origin:24px 24px" d="M24 24V12"/>
   </svg>
   <svg data-nome="hotel" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path class="mexe lua" fill="var(--placa)" d="M39 14a8 8 0 1 1-9-10 7 7 0 0 0 9 10z"/>
+    <path class="mexe lua" fill="var(--claro)" d="M39 14a8 8 0 1 1-9-10 7 7 0 0 0 9 10z"/>
     <path d="M5 14v27M43 41v-8a6 6 0 0 0-6-6H5M5 35h38"/><circle cx="13" cy="21" r="3.5"/>
   </svg>
   <svg data-nome="mala" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <g class="mexe mala" style="transform-origin:24px 44px"><path d="M18 13V5h12v8"/><rect x="10" y="13" width="28" height="27" rx="5" fill="var(--placa)"/><path stroke="var(--na-placa)" d="M19 20v13M29 20v13"/><path d="M16 40v3M32 40v3"/></g>
+    <g class="mexe mala" style="transform-origin:24px 44px"><path d="M18 13V5h12v8"/><rect x="10" y="13" width="28" height="27" rx="5" fill="var(--claro)"/><path d="M19 20v13M29 20v13"/><path d="M16 40v3M32 40v3"/></g>
   </svg>
   <svg data-nome="sim" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="traco" pathLength="1" d="M7 21l9 9 17-20"/></svg>
   <svg data-nome="não" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path class="traco" pathLength="1" d="M9 9l22 22"/><path class="traco" pathLength="1" d="M31 9L9 31"/></svg>
   <svg data-nome="depende" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="traco" pathLength="1" d="M20 36V25L7 10"/><path class="traco" pathLength="1" d="M20 25L33 10"/><path d="M6 19V9h10M24 9h10v10"/></svg>
   <svg data-nome="info" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M20 8v.1"/><path class="traco" pathLength="1" d="M20 19v14"/></svg>
   <svg data-nome="aviao" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12c0-.9-.8-1.6-1.8-1.6h-5.4L10 3H8l2.3 7.4H5.2L3.4 8H2l1 4-1 4h1.400l1.800-2.400h5.100L8 21h2l4.800-7.400h5.400c1 0 1.800-.7 1.800-1.600z"/></svg>
+  <svg data-nome="comida" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="25" cy="25" r="12" fill="var(--claro)"/><circle cx="25" cy="25" r="6"/><path d="M5 8v8a3.500 3.500 0 0 0 7 0V8M8.500 8v33M43 41V8c-4 3-4 12-3 17h3"/></svg>
+  <svg data-nome="celular" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="5" width="20" height="38" rx="4"/><path d="M16 37h4"/><path fill="var(--claro)" d="M23 10h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H31l-6 5v-5h-2a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><path d="M27 18h.1M32 18h.1M37 18h.1"/></svg>
+  <svg data-nome="dinheiro" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="40" height="26" rx="4" fill="var(--claro)"/><circle cx="24" cy="24" r="6"/><path d="M11 24h.1M37 24h.1"/></svg>
+  <svg data-nome="alerta" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="var(--claro)" d="M24 6l20 35H4z"/><path d="M24 19v10M24 35v.1"/></svg>
+  <svg data-nome="cancelado" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="38" height="33" rx="5" fill="var(--claro)"/><path d="M5 18h38M15 5v8M33 5v8M19 25l10 10M29 25L19 35"/></svg>
+  <svg data-nome="bilhete" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="var(--claro)" d="M4 13h40v7a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8z"/><path d="M31 13v3M31 22v4M31 32v3M11 21h12M11 27h8"/></svg>
+  <svg data-nome="nublado" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="var(--claro)" d="M12 30h25a8 8 0 0 0 0-16 13 13 0 0 0-24-1 9 9 0 0 0-1 17z"/><path d="M15 36l-2 5M25 36l-2 5M35 36l-2 5"/></svg>
+  <svg data-nome="trocar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>
+  <svg data-nome="folha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9.500 13h6M9.500 17h6"/></svg>
+  <svg data-nome="assento" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3l2 12h9M9 15l-1 6M17 15v6M12 10h5"/></svg>
+  <svg data-nome="trofeu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8"/></svg>
+  <svg data-nome="calendario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>
+  <svg data-nome="memoria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13h-8l-5 4v-4H4zM9.500 8.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .7-1 1.200M12 14.500v.1"/></svg>
+  <svg data-nome="sol" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="var(--astro)" opacity=".35"/><circle cx="30" cy="30" r="20" fill="var(--astro)"/></svg>
+  <svg data-nome="solta" viewBox="0 0 64 36" aria-hidden="true"><path d="M12 34h40a10 10 0 0 0 0-20 16 16 0 0 0-30-3A12 12 0 0 0 12 34z"/></svg>
+  <svg data-nome="chao" viewBox="0 0 720 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="var(--longe)" d="M0 92V52q90-34 190-6t190-8 180 6 160-14v62z"/>
+    <path fill="var(--chao)" d="M0 92V74q180-22 360-8t360-8v34z"/>
+  </svg>
+  <svg data-nome="torre" viewBox="0 0 36 72" aria-hidden="true"><path fill="currentColor" d="M8 72l4-44h12l4 44zM0 12h36l-6 17H6zM16 0h4v12h-4z"/><path fill="var(--ceu-baixo)" d="M6 16h24l-2.500 8h-19z"/></svg>
+  <svg data-nome="jato" viewBox="0 0 220 92" aria-hidden="true">
+    <path fill="var(--sombra)" d="M122 38L98 12h11l40 26z"/>
+    <path fill="var(--placa)" d="M26 40L10 4h22l32 34z"/>
+    <path fill="var(--lata)" d="M16 42q2-8 26-8h122c26 0 42 9 44 17-3 8-20 11-46 11H76C44 62 20 54 16 42z"/>
+    <path fill="var(--placa)" d="M23 50q80 6 184 2c-5 7-21 10-45 10H76c-25 0-44-5-53-12z"/>
+    <path fill="#12202f" d="M178 38q13 3 20 8h-22q-3-4 2-8z"/>
+    <path fill="none" stroke="#4a6c8c" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 11" d="M62 43h104"/>
+    <rect x="99" y="64" width="25" height="12" rx="6" fill="var(--placa)"/><rect x="118" y="64" width="6" height="12" rx="3" fill="#12202f"/>
+    <path fill="var(--asa)" d="M136 54L78 88H64l34-34z"/>
+    <path fill="var(--sombra)" d="M44 46L12 58H2l18-12z"/>
+  </svg>
+</template>
+<template id="janela">
+  <div class="janela" aria-hidden="true">
+    <div class="vista">
+      <svg viewBox="0 0 100 142" preserveAspectRatio="xMidYMid slice">
+        <circle cx="68" cy="38" r="13" fill="var(--astro)"/>
+        <path class="nuvem b" d="M8 60h34a8 8 0 0 0 0-16 13 13 0 0 0-24-3A10 10 0 0 0 8 60z"/>
+        <path class="nuvem" d="M4 88h42a10 10 0 0 0 0-20 16 16 0 0 0-30-3A12 12 0 0 0 4 88z"/>
+        <path class="asa" d="M-10 112 70 98l9-17h7l-3 23L28 150h-38z"/>
+        <path class="nuvem c" d="M10 134h36a9 9 0 0 0 0-18 14 14 0 0 0-26-2 10 10 0 0 0-10 20z"/>
+      </svg>
+      <div class="persiana"></div>
+    </div>
+  </div>
 </template>
