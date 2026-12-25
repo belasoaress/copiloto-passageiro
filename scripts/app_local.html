@@ -67,7 +67,8 @@ $("f").onsubmit = async ev => {
       headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta: $("p").value }) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
-    const partes = [cria("div", d.resposta, "cartao"), cria("h2", "Trechos consultados (os citados têm a faixa azul)")];
+    const partes = [cria("div", d.resposta, "cartao")];
+    if (d.fontes.length) partes.push(cria("h2", "Trechos consultados (os citados têm a faixa azul)"));
     for (const f of d.fontes) {
       const bloco = cria("details", "", f.citado ? "citado" : "");
       bloco.append(cria("summary", `[${f.n}] ${f.topo}`), cria("p", f.texto));
