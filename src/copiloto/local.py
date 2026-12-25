@@ -163,6 +163,20 @@ class BuscadorSentido:
         return [replace(self.trechos[i], score=notas[i]) for i in ordem]
 
 
+class BuscadorFiltrado:
+    """Junta buscas feitas com a mesma IA e deixa só os artigos que valem.
+
+    Cada parte precisa devolver todos os seus trechos. Assim a data muda sem recalcular vetores.
+    """
+
+    def __init__(self, partes: list, vale: Callable[[Trecho], bool], top_k: int):
+        self.partes, self.vale, self.top_k = partes, vale, top_k
+
+    def buscar(self, pergunta: str) -> list[Trecho]:
+        achados = [t for parte in self.partes for t in parte.buscar(pergunta) if self.vale(t)]
+        return sorted(achados, key=lambda t: -t.score)[: self.top_k]
+
+
 class BuscadorAmplo:
     """Traz mais artigos e põe na frente o que a pergunta cita pelo número."""
 
@@ -253,6 +267,27 @@ def montar_buscador(tipo: str, trechos: list[Trecho], config: dict, cache: Path,
         emb.get("max_letras"),
     )
     return BuscadorAmplo(sentido, emb["top_k"]) if ampla else sentido
+
+
+def buscador_por_data(tipo: str, versoes, config: dict, cache: Path, top_k: int) -> Callable:
+    """Função que recebe a data e devolve a busca nas redações que valiam nela."""
+    if tipo == "palavras":
+        return lambda data: montar_buscador(tipo, versoes.em(data), config, cache, top_k)
+    emb = config["embedding"]
+    partes = [
+        BuscadorSentido(ts, embedding(emb), emb["modelo"], cache, len(ts), emb.get("max_letras"))
+        for ts in (versoes.atuais, versoes.antigos)
+    ]
+
+    def na_data(data):
+        def vale(t: Trecho) -> bool:
+            return versoes.vale(t, data)
+
+        if tipo == "ampla":
+            return BuscadorAmplo(BuscadorFiltrado(partes, vale, len(versoes.atuais)), emb["top_k"])
+        return BuscadorFiltrado(partes, vale, top_k)
+
+    return na_data
 
 
 def escolher_busca(config: dict, tipo: str) -> dict:

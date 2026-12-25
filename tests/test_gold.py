@@ -8,7 +8,7 @@ import pytest
 
 from copiloto.retrieve import carregar_corpus
 from copiloto.texto import normalizar
-from evals.viagem import ANTIGA, corpus_antigo
+from corpus.versoes import ANTIGA, corpus_antigo
 
 RAIZ = Path(__file__).resolve().parents[1]
 

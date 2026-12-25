@@ -1,5 +1,6 @@
 """Versão no computador: busca por sentido, tela e medição, sem ligar nenhuma IA."""
 
+import datetime as dt
 import json
 import threading
 import urllib.error
@@ -133,7 +134,7 @@ class BuscaFixa:
 def tela():
     normas = {"res400": {"url": "https://exemplo"}}
     servidor = app_local.criar_servidor(
-        0, lambda p: app_local.responder(p, BuscaFixa(), ModeloFixo(), normas)
+        0, lambda p, d: app_local.responder(p, BuscaFixa(), ModeloFixo(), normas) | {"data": str(d)}
     )
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{servidor.server_port}"
@@ -145,6 +146,12 @@ def pedir(url, dados, tipo="application/json"):
     pedido = urllib.request.Request(url, json.dumps(dados).encode(), {"Content-Type": tipo})
     with urllib.request.urlopen(pedido, timeout=5) as r:
         return json.load(r)
+
+
+def test_tela_usa_a_data_do_voo_e_sem_ela_vale_hoje(tela):
+    com_data = pedir(f"{tela}/perguntar", {"pergunta": "posso?", "data": "2026-02-18"})
+    assert com_data["data"] == "2026-02-18"
+    assert pedir(f"{tela}/perguntar", {"pergunta": "posso?"})["data"] == str(dt.date.today())
 
 
 def test_tela_responde_e_marca_os_trechos_citados(tela):
@@ -160,6 +167,9 @@ def test_tela_responde_e_marca_os_trechos_citados(tela):
         ({"pergunta": ""}, "application/json", 400),
         ({"pergunta": "a" * 501}, "application/json", 400),
         (["pergunta"], "application/json", 400),
+        ({"pergunta": "oi", "data": "31/12/2026"}, "application/json", 400),
+        ({"pergunta": "oi", "data": 20261010}, "application/json", 400),
+        ({"pergunta": "oi", "data": "2026-02-17"}, "application/json", 400),
         ({"pergunta": "oi"}, "text/plain", 404),
     ],
 )

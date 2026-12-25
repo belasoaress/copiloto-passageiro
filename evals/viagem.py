@@ -12,13 +12,9 @@ Mesma busca, instrução e triagem da tela. Sem nuvem e sem custo.
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import json
-import re
 import sys
 import time
-import urllib.request
-from dataclasses import replace
 from pathlib import Path
 
 import yaml
@@ -27,44 +23,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
 
 from copiloto import generate, local, retrieve  # noqa: E402
-from copiloto.texto import decodificar, html_para_linhas  # noqa: E402
-from corpus.split_artigos import cortar  # noqa: E402
+from corpus.versoes import corpus_antigo, sem_selo  # noqa: E402
 
 GOLD = RAIZ / "evals/gold/gold_v6_viagem.jsonl"
-URL = (
-    "https://web.archive.org/web/20260218161403id_/https://www.anac.gov.br/assuntos/legislacao/"
-    "legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016"
-)
-SHA256 = "3b73d658cb16be022b28f10b2cb156465f0abbfc293e1458e7bb4bf67364719f"
-ANTIGA = RAIZ / ".cache/antiga/res400-20260218.html"
-DE_2026 = {"res800", "res807", "res813", "res819"}
-SELO = re.compile(r" · texto compilado consultado em \d\d/\d\d/\d{4}")
-
-
-def corpus_antigo(atual: list[retrieve.Trecho]) -> list[retrieve.Trecho]:
-    """O corpus atual sem as normas de 2026 e com a Resolução 400 antiga no lugar da nova."""
-    if not ANTIGA.exists():
-        ANTIGA.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(URL, timeout=90) as saida:
-            ANTIGA.write_bytes(saida.read())
-    pagina = ANTIGA.read_bytes()
-    if hashlib.sha256(pagina).hexdigest() != SHA256:
-        raise SystemExit(f"{ANTIGA} não é a página esperada")
-    antigos = {p.id: p.texto for p in cortar(html_para_linhas(decodificar(pagina)))}
-    saida = []
-    for t in atual:
-        if t.doc_id in DE_2026 or (t.doc_id == "res400" and t.artigo not in antigos):
-            continue
-        if t.doc_id == "res400":
-            topo = t.texto.split("\n\n", 1)[0]
-            t = replace(t, texto=f"{topo}\n\n{antigos[t.artigo]}\n")
-        saida.append(t)
-    return saida
-
-
-def sem_selo(trechos: list[retrieve.Trecho]) -> list[retrieve.Trecho]:
-    """A data de consulta sai das duas versões: só o texto da regra pode mudar a resposta."""
-    return [replace(t, texto=SELO.sub("", t.texto)) for t in trechos]
 
 
 def main() -> None:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import json
 import re
 import sys
@@ -19,10 +20,11 @@ from pathlib import Path
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(RAIZ / "src")]
+sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
 
 from copiloto import generate, local, retrieve  # noqa: E402
 from copiloto.recusa import RESPONDEU, classificar  # noqa: E402
+from corpus import versoes as vs  # noqa: E402
 
 PAGINA = Path(__file__).with_name("app_local.html")
 MAXIMO = 500
@@ -46,9 +48,18 @@ def trechos_citados(texto: str, trechos: list) -> set[int]:
 
 
 def responder(
-    pergunta: str, buscador, modelo, normas: dict[str, dict], triagem: local.Triagem | None = None
+    pergunta: str,
+    buscador,
+    modelo,
+    normas: dict[str, dict],
+    triagem: local.Triagem | None = None,
+    versoes: vs.Versoes | None = None,
+    data: dt.date | None = None,
 ) -> dict:
+    """O buscador já traz só a redação da data. A IA não sabe que existe outra."""
     trechos = buscador.buscar(pergunta)
+    if versoes and not versoes.tudo_atual(data):
+        trechos = vs.sem_selo(trechos)
     sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
     texto = modelo.conversar(sistema, generate.montar_mensagem(pergunta, trechos)).texto
     if triagem:
@@ -59,14 +70,33 @@ def responder(
     fontes = []
     for n, t in enumerate(trechos, 1):
         topo, _, corpo = t.texto.partition("\n\n")
-        fontes.append(
-            {"n": n, "topo": topo, "texto": corpo, "url": normas[t.doc_id]["url"]}
-            | {"citado": n in citados}
-        )
+        fonte = {"n": n, "topo": topo, "texto": corpo, "url": normas[t.doc_id]["url"]}
+        fonte["citado"] = n in citados
+        mudanca = versoes.mudanca(t.doc_id, t.artigo) if versoes else None
+        if mudanca:
+            antiga = data < dt.date.fromisoformat(mudanca["desde"])
+            fonte["mudanca"] = mudanca | {"por": normas[mudanca["por"]]["titulo"], "antiga": antiga}
+            if antiga:
+                fonte["url"] = vs.URL.replace("id_/", "/")
+        fontes.append(fonte)
     return {"resposta": texto, "fontes": fontes}
 
 
-def criar_servidor(porta: int, atender) -> ThreadingHTTPServer:
+def ler_data(valor: str | None) -> dt.date:
+    """Sem data, vale hoje. Data antes da cópia conferida é erro, não palpite."""
+    data = dt.date.fromisoformat(valor) if valor else dt.date.today()
+    if data < vs.DIA_DA_COPIA:
+        raise ForaDoPeriodo
+    return data
+
+
+class ForaDoPeriodo(Exception):
+    pass
+
+
+def criar_servidor(porta: int, atender, lida_em: str = "") -> ThreadingHTTPServer:
+    pagina = PAGINA.read_text(encoding="utf-8")
+    pagina = pagina.replace("{{desde}}", vs.DIA_DA_COPIA.isoformat()).replace("{{lida}}", lida_em)
     fila = threading.Lock()
 
     class Tela(BaseHTTPRequestHandler):
@@ -83,7 +113,7 @@ def criar_servidor(porta: int, atender) -> ThreadingHTTPServer:
         def do_GET(self) -> None:
             if self.path != "/":
                 return self._json(404, {"erro": "página não encontrada"})
-            self._enviar(200, "text/html", PAGINA.read_bytes())
+            self._enviar(200, "text/html", pagina.encode())
 
         def do_POST(self) -> None:
             # Exigir JSON impede que outro site aberto no navegador mande perguntas para cá.
@@ -91,14 +121,19 @@ def criar_servidor(porta: int, atender) -> ThreadingHTTPServer:
                 return self._json(404, {"erro": "endereço inválido"})
             try:
                 tamanho = min(int(self.headers.get("Content-Length", 0)), 10_000)
-                pergunta = str(json.loads(self.rfile.read(tamanho))["pergunta"]).strip()
+                pedido = json.loads(self.rfile.read(tamanho))
+                pergunta = str(pedido["pergunta"]).strip()
+                data = ler_data(pedido.get("data"))
+            except ForaDoPeriodo:
+                dia = f"{vs.DIA_DA_COPIA:%d/%m/%Y}"
+                return self._json(400, {"erro": f"só conheço as regras a partir de {dia}"})
             except (ValueError, KeyError, TypeError):
                 return self._json(400, {"erro": "pedido inválido"})
             if not 0 < len(pergunta) <= MAXIMO:
                 return self._json(400, {"erro": f"escreva uma pergunta de até {MAXIMO} letras"})
             try:
                 with fila:
-                    self._json(200, atender(pergunta))
+                    self._json(200, atender(pergunta, data))
             except local.FalhaLocal as erro:
                 print(erro, file=sys.stderr)
                 self._json(503, {"erro": "a IA local não respondeu; veja o terminal"})
@@ -122,14 +157,18 @@ def main() -> int:
     with (RAIZ / "corpus/manifest.csv").open(encoding="utf-8", newline="") as arq:
         normas = {li["doc_id"]: li for li in csv.DictReader(arq)}
     corpus = retrieve.carregar_corpus(RAIZ / "corpus/txt", "artigo")
+    versoes = vs.carregar(corpus)
+    lida_em = max(li["acessado_em"] for li in normas.values())
     print("Ligando a IA local...")
     try:
         with local.servidores(ia, RAIZ):
-            buscador = local.montar_buscador(args.busca, corpus, ia, RAIZ / ".cache", 5)
+            na_data = local.buscador_por_data(args.busca, versoes, ia, RAIZ / ".cache", 5)
             modelo = local.ModeloLocal(ia["gerador"])
             triagem = local.Triagem(modelo)
             tela = criar_servidor(
-                args.porta, lambda p: responder(p, buscador, modelo, normas, triagem)
+                args.porta,
+                lambda p, d: responder(p, na_data(d), modelo, normas, triagem, versoes, d),
+                lida_em,
             )
             print(f"Pronto: abra http://127.0.0.1:{args.porta} (Ctrl+C para fechar)", flush=True)
             tela.serve_forever()

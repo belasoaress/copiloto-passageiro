@@ -49,6 +49,22 @@
   textarea { display:block; width:100%; min-height:56px; max-height:240px; resize:none; border:0; outline:0; padding:0; background:none; font-size:18px; line-height:1.55 }
   textarea::placeholder { color:var(--suave); opacity:1 }
   .rodape { display:flex; align-items:center; justify-content:flex-end; gap:16px; margin-top:8px; font-size:13.5px }
+  .rodape { justify-content:space-between; flex-wrap:wrap }
+  #b { margin-left:auto }
+  .voo { display:flex; align-items:center; gap:8px; color:var(--suave) }
+  input[type=date] { font:inherit; color:var(--tinta); background:none; border:1px solid var(--linha); border-radius:9px; padding:5px 8px }
+  input[type=date]:hover { border-color:var(--tinta) }
+  .vigor { margin:-22px 0 30px; font-size:14.5px }
+  .muda { margin:0 0 14px; border:1px solid var(--linha); border-radius:16px; padding:18px 20px }
+  .muda h3 { margin:0; font-size:17px; line-height:1.4 }
+  .muda > .suave { margin:2px 0 14px; font-size:14.5px }
+  .muda .linha { margin:0 0 8px; padding-left:12px; border-left:3px solid var(--linha); font-size:15px; line-height:1.55; overflow-wrap:anywhere }
+  .muda .linha.nova { border-color:var(--placa) }
+  .muda del { color:var(--suave); text-decoration-thickness:1.5px }
+  .muda ins { text-decoration:none; background:color-mix(in srgb,var(--placa) 28%,transparent); border-radius:3px; box-decoration-break:clone }
+  .muda details { margin:0 }
+  .muda .contorno { margin-top:8px }
+  .mudancas { margin:0 0 36px }
   .lista { list-style:none; margin:0 0 30px; padding:0 }
   .lista li { border-top:1px solid var(--linha) }
   .lista li:last-child { border-bottom:1px solid var(--linha) }
@@ -173,7 +189,8 @@
     <form id="f">
       <textarea id="p" rows="2" maxlength="500" required autofocus autocomplete="off" aria-label="Sua pergunta" placeholder="Meu voo atrasou 5 horas e..."></textarea>
       <div class="rodape">
-        <span class="suave" id="conta"></span>
+        <label class="voo">Data do voo <input type="date" id="d" min="{{desde}}" max="2099-12-31" required></label>
+        <span class="suave" id="conta" style="margin-left:auto"></span>
         <button class="placa" id="b" disabled>Perguntar</button>
       </div>
     </form>
@@ -182,11 +199,12 @@
   </section>
   <section id="conversa" hidden>
     <h1 class="pergunta" id="pergunta" tabindex="-1"></h1>
+    <p class="suave vigor" id="vigor"></p>
     <div id="saida"></div>
   </section>
   <div class="oculto" role="status" id="aviso"></div>
 </main>
-<footer>Projeto de estudo, não é canal oficial da ANAC. A IA pode errar: confira o artigo citado. Não escreva dados pessoais.</footer>
+<footer>Projeto de estudo, não é canal oficial da ANAC. A IA pode errar: confira o artigo citado. A data escolhe o texto em vigor no dia do voo; compra feita antes pode ter outra regra. Não escreva dados pessoais.</footer>
 <dialog id="fonte" aria-labelledby="f-nome">
   <div class="topo">
     <h2 id="f-nome"></h2>
@@ -194,7 +212,7 @@
   </div>
   <p class="suave" id="f-onde" style="font-size:14.5px"></p>
   <p id="f-texto"></p>
-  <a id="f-link" target="_blank" rel="noopener">Abrir a norma oficial</a>
+  <a id="f-link" target="_blank" rel="noopener"></a>
 </dialog>
 <template id="figuras">
   <svg data-nome="relogio" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -220,6 +238,11 @@ const AVISO = "Projeto de estudo, não é canal oficial da ANAC. Confira o artig
 const EXEMPLOS = [["Meu voo atrasou 5 horas, o que a empresa deve oferecer?", "relogio"],
                   ["Quando a empresa tem que pagar hotel?", "hotel"],
                   ["Minha mala sumiu, qual é o prazo para acharem?", "mala"]];
+const LIDA = "{{lida}}";
+const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const hoje = () => iso(new Date());
+const br = data => data.split("-").reverse().join("/");
+const vespera = data => { const d = new Date(data + "T12:00"); d.setDate(d.getDate() - 1); return iso(d); };
 const feitas = [];  // só na memória desta página
 
 const cria = (tag, texto, classe) => {
@@ -258,7 +281,10 @@ function lerTopo(topo) {
 function abrirFonte(f) {
   const { norma, artigo, onde } = lerTopo(f.topo);
   $("f-nome").textContent = [norma, artigo].filter(Boolean).join(", ");
-  $("f-onde").textContent = onde;
+  const m = f.mudanca;
+  const vale = !m ? "" : m.antiga ? `Redação que valeu até ${br(vespera(m.desde))}` : `Vale desde ${br(m.desde)}`;
+  $("f-onde").textContent = [vale, onde].filter(Boolean).join(" · ");
+  $("f-link").textContent = m?.antiga ? "Abrir a cópia da norma na época" : "Abrir a norma oficial";
   $("f-texto").textContent = f.texto;
   $("f-link").href = f.url;
   $("fonte").showModal();
@@ -309,11 +335,52 @@ function listaDeFontes(fontes) {
   return ul;
 }
 
+// O texto que saiu vem riscado e o que entrou, destacado. Quem compara é o programa, não a IA.
+function linhaMudada(pedacos) {
+  const p = cria("p", "", "linha" + (pedacos.some(([tipo]) => tipo === "entrou") ? " nova" : ""));
+  for (const [tipo, texto] of pedacos) {
+    if (tipo === "igual") { p.append(texto); continue; }
+    p.append(cria("span", tipo === "saiu" ? " [saiu:" : " [entrou:", "oculto"),
+             cria(tipo === "saiu" ? "del" : "ins", texto), cria("span", "] ", "oculto"));
+  }
+  return p;
+}
+
+function cartaoDeMudanca(item, f, oferecidas) {
+  const { desde, por, linhas, antiga } = f.mudanca;
+  const { norma, artigo } = lerTopo(f.topo);
+  const caixa = cria("article", "", "muda");
+  const nome = `${artigo} da ${norma}`;
+  if (linhas.length) {
+    caixa.append(cria("h3", `${nome} ${desde > hoje() ? "muda" : "mudou"} em ${br(desde)}`),
+                 cria("p", `Quem mudou: ${por}. Riscado é o que saiu; marcado é o que entrou.`, "suave"));
+    const todas = linhas.map(linhaMudada);
+    let corte = 6;  // sem separar o que saiu do que entrou no lugar
+    while (todas[corte]?.matches(".nova") && !todas[corte - 1].matches(".nova")) corte++;
+    caixa.append(...todas.slice(0, corte));
+    if (todas.length > corte) {
+      const d = cria("details");
+      d.append(cria("summary", `Ver o resto da mudança (${todas.length - corte})`), ...todas.slice(corte));
+      caixa.append(d);
+    }
+  } else {
+    caixa.append(cria("h3", `${nome} só vale desde ${br(desde)}`),
+                 cria("p", "Antes desta data, este artigo não valia.", "suave"));
+  }
+  const outra = antiga ? desde : vespera(desde);
+  const pronta = feitas.find(i => i.pergunta === item.pergunta && (i.data < desde) !== antiga);
+  if (oferecidas.has(outra)) return caixa;
+  oferecidas.add(outra);
+  caixa.append(botao(pronta ? `Ver a resposta do voo em ${br(pronta.data)}` : `E se o voo fosse em ${br(outra)}?`, "contorno",
+    () => pronta ? rever(pronta) : perguntar(item.pergunta, outra)));
+  return caixa;
+}
+
 function acoes(item) {
   const linha = cria("div", "", "acoes");
   const copiar = botao("Copiar resposta", "contorno", async () => {
     try {
-      await navigator.clipboard.writeText(`${item.pergunta}\n\n${item.dados.resposta}`);
+      await navigator.clipboard.writeText(`${item.pergunta}\nVoo em ${br(item.data)}\n\n${item.dados.resposta}`);
       copiar.textContent = "Copiada";
     } catch { copiar.textContent = "Não consegui copiar"; }
     $("aviso").textContent = copiar.textContent;
@@ -338,6 +405,12 @@ function mostrarResposta(item) {
   for (const t of blocos) corpo.append(comCitacoes(cria("p"), t, fontes));
   partes.push(corpo, acoes(item));
   const citadas = fontes.filter(f => f.citado), outras = fontes.filter(f => !f.citado);
+  const mudadas = citadas.filter(f => f.mudanca);
+  if (mudadas.length) {
+    const bloco = cria("section", "", "mudancas"), oferecidas = new Set();
+    bloco.append(cria("h2", "Antes e agora"), ...mudadas.map(f => cartaoDeMudanca(item, f, oferecidas)));
+    partes.push(bloco);
+  }
   if (citadas.length) partes.push(cria("h2", "Artigos citados"), listaDeFontes(citadas));
   if (outras.length) {
     const d = cria("details");
@@ -347,7 +420,16 @@ function mostrarResposta(item) {
   $("saida").replaceChildren(...partes);
 }
 
-function verConversa(pergunta) {
+function rever(item) {
+  verConversa(item.pergunta, item.data);
+  mostrarResposta(item);
+  $("nova").hidden = false;
+  $("pergunta").focus();
+}
+
+function verConversa(pergunta, data) {
+  $("vigor").textContent = `Voo em ${br(data)}. Regras em vigor nessa data` +
+    (data > hoje() && LIDA ? `, pelo texto lido em ${br(LIDA)}. Mudança publicada depois disso não aparece.` : ".");
   $("inicio").hidden = true;
   $("conversa").hidden = $("marca").hidden = false;
   $("pergunta").textContent = pergunta;
@@ -360,8 +442,8 @@ function verInicio() {
   document.title = TITULO;
   $("lista-nome").textContent = feitas.length ? "Suas perguntas (somem ao fechar a página)" : "Exemplos";
   const itens = feitas.length
-    ? feitas.toReversed().map(i => [i.pergunta, () => { verConversa(i.pergunta); mostrarResposta(i); $("nova").hidden = false; $("pergunta").focus(); }])
-    : EXEMPLOS.map(([t, nome]) => [t, () => perguntar(t), nome]);
+    ? feitas.toReversed().map(i => [`${i.pergunta} (voo em ${br(i.data)})`, () => rever(i)])
+    : EXEMPLOS.map(([t, nome]) => [t, () => { if ($("d").reportValidity()) perguntar(t, $("d").value); }, nome]);
   $("ideias").className = feitas.length ? "lista" : "cartoes";
   $("ideias").replaceChildren(...itens.map(([texto, acao, nome]) => {
     const li = cria("li");
@@ -400,15 +482,15 @@ function esperar() {
   return setInterval(passo, 1000);
 }
 
-function mostrarErro(pergunta, motivo) {
+function mostrarErro(pergunta, data, motivo) {
   const linha = cria("div", "", "acoes");
-  linha.append(botao("Tentar de novo", "placa", () => perguntar(pergunta)),
-               botao("Editar pergunta", "contorno", () => { $("p").value = pergunta; verInicio(); }));
+  linha.append(botao("Tentar de novo", "placa", () => perguntar(pergunta, data)),
+               botao("Editar pergunta", "contorno", () => { $("p").value = pergunta; $("d").value = data; verInicio(); }));
   $("saida").replaceChildren(cria("p", "Não consegui responder.", "conclusao"), cria("p", motivo), linha);
 }
 
-async function perguntar(pergunta) {
-  verConversa(pergunta);
+async function perguntar(pergunta, data) {
+  verConversa(pergunta, data);
   $("nova").hidden = true;
   $("pergunta").focus();
   document.title = "Respondendo... | " + TITULO;
@@ -419,17 +501,17 @@ async function perguntar(pergunta) {
     let r;
     try {
       r = await fetch("/perguntar", { method: "POST",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta }) });
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta, data }) });
     } catch { throw new Error("O programa parou de responder. Veja se ele continua aberto no terminal."); }
     const dados = await r.json();
     if (!r.ok) throw new Error(`Motivo: ${dados.erro}.`);
-    const item = { pergunta, dados };
+    const item = { pergunta, data, dados };
     feitas.push(item);
     mostrarResposta(item);
     $("p").value = "";
   } catch (e) {
     fim = "Não deu certo";
-    mostrarErro(pergunta, e.message);
+    mostrarErro(pergunta, data, e.message);
   } finally {
     clearInterval(relogio);
     $("nova").hidden = false;
@@ -444,10 +526,11 @@ $("p").onkeydown = ev => {
   ev.preventDefault();
   if ($("p").value.trim()) $("f").requestSubmit();
 };
-$("f").onsubmit = ev => { ev.preventDefault(); perguntar($("p").value.trim()); };
+$("f").onsubmit = ev => { ev.preventDefault(); perguntar($("p").value.trim(), $("d").value); };
 $("nova").onclick = verInicio;
 $("fechar").onclick = () => $("fonte").close();
 $("fonte").onclick = ev => { if (ev.target === $("fonte")) $("fonte").close(); };
+$("d").value = hoje();
 verInicio();
 </script>
 </body>

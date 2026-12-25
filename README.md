@@ -62,6 +62,24 @@ uv run python evals/run_eval.py --ia-local --config B_por_artigo --subset todos
 
 A medição aceita `--busca sentido` (padrão), `ampla`, `palavras`, `hibrida` ou `nenhuma`. A comparação está em [ia-local-comparacao.md](evals/results/ia-local-comparacao.md): consultar as normas ajudou, e a busca híbrida empatou com a atual. Também há `--corretiva` (filtra os trechos) e `--prompt v2` (cobra as exceções do artigo). Em [ia-local-corretiva.md](evals/results/ia-local-corretiva.md), a instrução foi de 10 para 15 certas em 40, ainda sem prova estatística, e o filtro não aumentou as certas. Em 40 perguntas inéditas, esse ganho da instrução não se repetiu, e trocar a IA foi o que mais pesou: 5 certas em 32 com a de 4B e 25 com a [Gemma 4 12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF) (Q4_K_M), que leva cerca de 1 minuto por resposta. Ver [ia-local-ineditas.md](evals/results/ia-local-ineditas.md). A tela usa a `v2` e a Gemma; `--modelo qwen4` abre com a IA de 4B, mais rápida e bem menos certeira. Na medição o padrão é a de 4B, e `--modelo gemma12` usa a maior.
 
+### A data do voo escolhe a regra
+
+A tela pergunta a data do voo e usa a redação que valia nesse dia. Quem escolhe é o código em [corpus/versoes.py](corpus/versoes.py), com as datas de [corpus/vigencias.csv](corpus/vigencias.csv); a IA só recebe a redação certa. Se a resposta cita um artigo que mudou em 2026, a tela mostra o que saiu riscado, o que entrou marcado, qual resolução mudou e um botão para refazer a pergunta com a outra regra. A comparação também é feita por código.
+
+| Voo em 25/10/2026: sim | Voo em 26/10/2026: não |
+|---|---|
+| ![Resposta sim, com a regra que valia até 25/10/2026](docs/tela-voo-antes.png) | ![Resposta não, com a regra nova](docs/tela-voo-depois.png) |
+
+São respostas reais da IA local à mesma pergunta. Também conferimos o art. 20, que muda em 25/11/2026. Foi um teste de funcionamento, com poucas perguntas, e não uma medição de acerto.
+
+Limites:
+
+- Só cobre voos a partir de 18/02/2026, a data da cópia antiga conferida (Internet Archive). Antes disso a tela recusa a data.
+- Só a Resolução 400 tem duas redações. Nas outras normas não achamos anotação de mudança em 2026.
+- Data futura usa o último texto lido. A tela avisa.
+- A data escolhe o texto em vigor no dia do voo. Não decide se uma compra feita antes segue outra regra.
+- A IA continua podendo ler errado a redação certa: ver a primeira medição, acima.
+
 A tela usa a busca `ampla`, que lê 8 artigos em vez de 5. Em outras 40 perguntas novas, com a Gemma, ela foi de 21 para 25 certas em 32. A diferença ainda não tem prova estatística, e a recusa não melhorou (6 e 5 certas em 8). Ver [ia-local-busca-ampla.md](evals/results/ia-local-busca-ampla.md). `--busca sentido` volta para a anterior.
 
 Quando a resposta recusa ou conclui "depende", uma chamada curta (cerca de 3 segundos) confere se a pergunta devia ser recusada: orientação jurídica, estatística, dado de outra pessoa ou assunto fora das normas. Em 48 perguntas novas, as recusas certas foram de 17 para 23 em 24, sem barrar nenhuma das 24 que tinham resposta. Ver [ia-local-recusa.md](evals/results/ia-local-recusa.md). Na medição, use `--triagem`.
@@ -131,7 +149,7 @@ As duas listas não devem mostrar nada deste projeto. O `cdk bootstrap` cria rec
 
 | Pasta | Conteúdo |
 |---|---|
-| `corpus/` | Lista das normas, download e corte por artigo |
+| `corpus/` | Lista das normas, download, corte por artigo e redação por data |
 | `src/copiloto/` | Busca, prompt, geração, recusa e custo |
 | `evals/` | Gold set, métricas, juiz e portão do CI |
 | `infra/` | AWS em CDK Python |
