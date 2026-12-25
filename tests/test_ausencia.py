@@ -72,6 +72,22 @@ def test_a_segunda_leitura_corrige_a_negativa():
     assert "art9" in modelo.pedidos[1] and "art1" not in modelo.pedidos[1]
 
 
+def test_nao_encontrei_tambem_abre_a_segunda_leitura():
+    modelo = Modelo(RECUSA_1, "A regra está no art. 9.\nConclusão: sim.")
+    leitura = ausencia.ler(
+        modelo, "p", artigos("art1"), lambda: artigos("art9"), recusar=lambda p: None
+    )
+    assert (leitura.ausente, [t.artigo for t in leitura.trechos]) == (False, ["art9"])
+
+
+def test_pergunta_que_deve_ser_recusada_nao_gasta_a_segunda_leitura():
+    modelo = Modelo(RECUSA_1)
+    leitura = ausencia.ler(
+        modelo, "p", artigos("art1"), lambda: pytest.fail("não devia ler mais"), lambda p: "Recusa."
+    )
+    assert (leitura.ausente, leitura.texto) == (False, "Recusa.")
+
+
 @pytest.mark.parametrize("segunda", [NEGATIVA, RECUSA_1, "Conclusão: depende do caso."])
 def test_a_negativa_fica_quando_a_segunda_leitura_nao_acha(segunda):
     modelo = Modelo(NEGATIVA, segunda)

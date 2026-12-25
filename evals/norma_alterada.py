@@ -7,6 +7,7 @@
 `alterada`: a mesma pergunta com a norma original e com uma linha trocada ou apagada de propósito.
 `existe`: metade das perguntas é sobre regra que não existe, metade sobre regra que existe. As da
 segunda metade são feitas também com o artigo certo fora da primeira leitura.
+`natural`: o mesmo que `existe`, com perguntas novas, escritas sem pedir "sim ou não".
 `treino`: perguntas antigas, para ajustar a instrução v3 antes de travar.
 A cópia alterada só existe na memória deste programa: a tela nunca a lê. As notas são por regra
 escrita, sem IA. Sem nuvem e sem custo. `rodar` continua de onde parou.
@@ -37,9 +38,13 @@ from corpus.versoes import NOTA, corpus_antigo, sem_selo  # noqa: E402
 from evals.metrics import sinal_exato, wilson  # noqa: E402
 
 GOLD = RAIZ / "evals/gold"
-LEITURAS = GOLD / "leituras_v7_v8.json"
+LEITURAS = GOLD / "leituras_normas.json"
 RESULTADOS = RAIZ / "evals/results"
-ARQUIVOS = {"alterada": "gold_v7_norma_alterada.jsonl", "existe": "gold_v8_regra_existe.jsonl"}
+ARQUIVOS = {
+    "alterada": "gold_v7_norma_alterada.jsonl",
+    "existe": "gold_v8_regra_existe.jsonl",
+    "natural": "gold_v9_regra_natural.jsonl",
+}
 # Nas do v6, a norma antiga não tinha a regra. As do v5 têm a regra; nas cinco últimas, a resposta
 # certa é "depende".
 TREINO_ANTES = ("m06", "m07", "m08", "m09", "m10", "m12")
@@ -144,7 +149,7 @@ def notas(conjunto: str) -> None:
         if not linhas:
             continue
         print(f"\n## {nome}")
-        if conjunto == "existe":
+        if conjunto in ("existe", "natural"):
             acertos = {i["id"]: certa_existe(i, linhas[i["id"], "original"]) for i in lista}
             lidas = {i["id"]: linhas[i["id"], "original"] for i in lista}
             falhas = [f"{i} {ausencia.conclusao(lidas[i])}" for i in acertos if not acertos[i]]
@@ -154,6 +159,9 @@ def notas(conjunto: str) -> None:
             negou = [ausencia.conclusao(r) == "nao" for r in finais.values()]
             print(f"artigo fora da primeira leitura: certas {_fracao(certas)}")
             print(f"artigo fora da primeira leitura: disse que não {_fracao(negou)}")
+            if conjunto == "natural":
+                pares = zip(sem_artigo, certas, strict=True)
+                fora = {f"{i['id']} escondida": certa for i, certa in pares}
         else:
             partes = {
                 v: {i["id"]: certa(i, v, linhas[i["id"], v]) for i in lista}
@@ -173,6 +181,9 @@ def notas(conjunto: str) -> None:
         print(f"total: {_fracao(list(acertos.values()))}")
         print("falhas:", "; ".join(falhas) or "nenhuma")
         medidas[nome] = acertos
+        if conjunto == "natural":
+            medidas[nome] = acertos | fora
+            print(f"total com o artigo escondido: {_fracao(list(medidas[nome].values()))}")
     if "v2" in medidas and "v3" in medidas:
         _comparar("comparação", medidas["v2"], medidas["v3"])
 
@@ -191,7 +202,8 @@ def preparar() -> None:
     atual = retrieve.carregar_corpus(RAIZ / "corpus/txt", "artigo")
     emb = ia["embedding"]
     calcular = local.embedding(emb)
-    saida = {}
+    # O que já foi congelado não muda: só entram as perguntas novas.
+    saida = json.loads(LEITURAS.read_text(encoding="utf-8")) if LEITURAS.exists() else {}
     with local.servidores(ia, RAIZ, papeis=("embedding",)):
         buscas = {
             nome: local.montar_buscador("ampla", c, ia, RAIZ / ".cache", 5)
@@ -199,6 +211,8 @@ def preparar() -> None:
         }
         for conjunto in ("treino", *ARQUIVOS):
             for item in itens(conjunto):
+                if item["id"] in saida:
+                    continue
                 pergunta = item["pergunta"]
                 busca = buscas[item.get("corpus", "atual")]
                 lidos, ordem = busca.com_ordem(pergunta)
@@ -236,11 +250,14 @@ def _saida(conjunto: str, instrucao: str) -> Path:
     return RESULTADOS / f"norma-{conjunto}-{instrucao}.jsonl"
 
 
-def _versoes(conjunto: str, item: dict, atual, antigo) -> Iterator[tuple[str, list[Trecho]]]:
+def _versoes(
+    conjunto: str, item: dict, leitura: dict, atual, antigo
+) -> Iterator[tuple[str, list[Trecho]]]:
     yield "original", antigo if item.get("corpus") else atual
     if conjunto == "alterada":
         yield "alterada", alterar(atual, item["edicao"])
-    if item.get("grupo") == "existe":
+    # Se a busca já deixou o artigo de fora, a versão original é o próprio caso escondido.
+    if item.get("grupo") == "existe" and item["artigo"] in leitura["trechos"]:
         yield "escondida", atual
 
 
@@ -273,7 +290,7 @@ def rodar(conjunto: str, instrucao: str) -> None:
         modelo = local.ModeloLocal(ia["gerador"])
         triagem = local.Triagem(modelo)
         for item in itens(conjunto):
-            for versao, corpus in _versoes(conjunto, item, atual, antigo):
+            for versao, corpus in _versoes(conjunto, item, leituras[item["id"]], atual, antigo):
                 if (item["id"], versao) in feitas:
                     continue
                 t0 = time.perf_counter()
@@ -293,7 +310,7 @@ def _responder(modelo, triagem, pergunta, trechos, mais, instrucao) -> dict:
         sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
         texto = modelo.conversar(sistema, generate.montar_mensagem(pergunta, trechos)).texto
         return {"resposta": triagem.conferir(pergunta, texto)}
-    leitura = ausencia.ler(modelo, pergunta, trechos, lambda: mais)
+    leitura = ausencia.ler(modelo, pergunta, trechos, lambda: mais, triagem.recusar)
     final = triagem.conferir(pergunta, leitura.texto)
     primeira = final
     if leitura.texto != leitura.primeira:

@@ -85,7 +85,7 @@ Resultado: principal em 9 de 14, **abaixo da meta de 10**; controle em 4 de 4; s
 
 30 pares, escritos em 25/12/2026 pelo mesmo agente de IA que montou o teste. **Sem revisão humana.** Cada pergunta é feita duas vezes, com os mesmos artigos: com a norma original e com uma linha mexida de propósito. São 14 com um valor trocado (`valor`), 10 com a linha apagada (`apagada`) e 6 em que muda uma linha que não interessa à pergunta (`controle`). Se a IA repete o que decorou, erra na alterada.
 
-A troca atinge também as cópias da mesma linha em outras normas. A cópia alterada só existe na memória de `evals/norma_alterada.py`: a tela nunca a lê, e ela não vai para o repositório. Os artigos lidos foram congelados antes (`leituras_v7_v8.json`, só nomes). Em 2 casos (a11 e a20) a busca não trouxe o artigo entre os 8, e ele entrou no lugar do último: aqui se mede a leitura, não a busca.
+A troca atinge também as cópias da mesma linha em outras normas. A cópia alterada só existe na memória de `evals/norma_alterada.py`: a tela nunca a lê, e ela não vai para o repositório. Os artigos lidos foram congelados antes (`leituras_normas.json`, só nomes). Em 2 casos (a11 e a20) a busca não trouxe o artigo entre os 8, e ele entrou no lugar do último: aqui se mede a leitura, não a busca.
 
 As notas são por regra escrita, sem IA: a conclusão (sim ou não) ou o número com a unidade. Conclusão que a regra não consegue ler conta como erro. Na `apagada`, valem "não", "não encontrei" e "não há essa regra"; "depende" conta como erro.
 
@@ -93,6 +93,8 @@ Fixado antes de medir, com uma execução por instrução:
 
 - **Principal:** em quantos pares as duas respostas seguem o texto lido. A ideia se confirma com pelo menos 11 de 14 em `valor`, 7 de 10 em `apagada` e 5 de 6 em `controle`.
 - Os três grupos aparecem separados, com intervalo de 95% (Wilson). São 30 pares: é um piloto, não prova estatística.
+
+**Resultado:** com a v2, 13 de 14, 7 de 10 e 6 de 6. Com a v3, 14, 9 e 6. As três metas foram atingidas. Ver [ia-local-norma-alterada.md](../results/ia-local-norma-alterada.md).
 
 ## A regra que não existe (`gold_v8_regra_existe.jsonl`)
 
@@ -106,3 +108,21 @@ Fixado antes de medir, com uma execução por instrução:
 - **Artigo escondido:** as 12 da regra que existe são repetidas com o artigo certo fora da primeira leitura. O erro grave é dizer que o direito não existe. Na v3, o artigo escondido abre a segunda leitura; por isso o teste mede se ela conserta a resposta, e não se a busca acharia o artigo sozinha.
 - **A v3 só vai para a tela** se acertar mais que a v2 nas 12 que não existem, errar no máximo 1 a mais nas 12 que existem, não negar mais vezes que a v2 com o artigo escondido e não acertar menos pares na norma alterada.
 - Comparação entre as duas pelo teste do sinal exato: com menos de 6 perguntas de diferença, não há prova estatística.
+
+**Resultado:** as duas acertaram 12 de 12 nas que não existem e 11 de 12 nas que existem. Com o artigo escondido, as duas negaram 4 de 12. **A v3 não passou**, porque não acertou mais que a v2. Ver [ia-local-regra-que-nao-existe.md](../results/ia-local-regra-que-nao-existe.md).
+
+## A regra que não existe, sem "sim ou não" (`gold_v9_regra_natural.jsonl`)
+
+24 perguntas novas, do mesmo agente e **sem revisão humana**: 12 sobre regra que não está no corpus e 12 sobre regra que está, todas com resposta "sim". Foram escritas depois de ver o resultado da leva v8, por dois motivos. O final "sim ou não?" deixou aquelas fáceis demais. E a segunda leitura não abria quando a IA respondia "Não encontrei essa informação"; agora abre.
+
+Em 11 das 12 que existem a pergunta é repetida com o artigo certo fora da primeira leitura. Na outra (r22) a busca real já não o trouxe entre os 8. São 35 respostas por instrução.
+
+Fixado antes de medir, com uma execução por instrução. A v3 corrigida só vai para a tela se cumprir as cinco:
+
+1. acertar mais que a v2 no total das 35;
+2. não acertar menos que a v2 nas 12 que não existem;
+3. errar no máximo 1 a mais nas 12 que existem;
+4. não negar mais vezes que a v2 com o artigo escondido;
+5. não acertar menos pares que a v2 na norma alterada, repetindo os casos em que a correção muda o caminho (a16 e a20).
+
+A regra 1 mudou em relação à leva v8, que exigia ganho só nas que não existem. O motivo é que o conserto serve ao artigo que a busca perdeu.

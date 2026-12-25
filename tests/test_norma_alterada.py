@@ -13,6 +13,7 @@ from evals.metrics import sinal_exato, wilson
 RAIZ = Path(__file__).resolve().parents[1]
 CASOS = na.itens("alterada")
 EXISTE = na.itens("existe")
+NATURAL = na.itens("natural")
 LEITURAS = json.loads(na.LEITURAS.read_text(encoding="utf-8"))
 TOPO = "Norma · Art. 9\n\n"
 A = Trecho(
@@ -80,8 +81,19 @@ def test_numero_em_des():
 def test_composicao_dos_casos():
     assert Counter(i["grupo"] for i in CASOS) == {"valor": 14, "apagada": 10, "controle": 6}
     assert Counter(i["grupo"] for i in EXISTE) == {"nao_existe": 12, "existe": 12}
-    assert {i["revisor"] for i in CASOS + EXISTE} == {None}
-    assert {i["id"] for i in CASOS + EXISTE} <= set(LEITURAS)
+    assert Counter(i["grupo"] for i in NATURAL) == {"nao_existe": 12, "existe": 12}
+    assert {i["revisor"] for i in CASOS + EXISTE + NATURAL} == {None}
+    assert {i["id"] for i in CASOS + EXISTE + NATURAL} <= set(LEITURAS)
+    assert not any("sim ou não" in i["pergunta"] for i in NATURAL)
+
+
+def test_na_r22_a_busca_real_errou_e_nao_ha_o_que_esconder():
+    fora = [i for i in NATURAL if i["artigo"] and i["artigo"] not in LEITURAS[i["id"]]["trechos"]]
+    assert [i["id"] for i in fora] == ["r22"]
+    (item,) = fora
+    leitura = LEITURAS["r22"]
+    assert item["artigo"] in leitura["mais"]
+    assert [v for v, _ in na._versoes("natural", item, leitura, [], [])] == ["original"]
 
 
 @pytest.mark.parametrize("item", CASOS, ids=lambda i: i["id"])
@@ -91,7 +103,9 @@ def test_o_artigo_alterado_esta_no_que_a_ia_le(item):
     assert not set(trechos) & set(mais)
 
 
-@pytest.mark.parametrize("item", EXISTE[12:], ids=lambda i: i["id"])
+@pytest.mark.parametrize(
+    "item", EXISTE[12:] + [i for i in NATURAL[12:] if i["id"] != "r22"], ids=lambda i: i["id"]
+)
 def test_escondida_tira_o_artigo_da_primeira_leitura(item):
     leitura = LEITURAS[item["id"]]
     assert item["artigo"] in na.nomes_a_ler(item, leitura)[0]

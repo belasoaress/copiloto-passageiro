@@ -56,6 +56,11 @@ def proximos(pergunta: str, lidos: list[Trecho], ordem: list[Trecho]) -> list[Tr
     return saida
 
 
+def nao_achou(resposta: str) -> bool:
+    """As duas formas de dizer que a regra não apareceu. A segunda também pode ser recusa."""
+    return ausente(resposta) or classificar(resposta) == "RECUSA_1"
+
+
 @dataclass(frozen=True)
 class Leitura:
     texto: str
@@ -67,20 +72,26 @@ class Leitura:
     segunda: str = ""
 
 
-def ler(modelo, pergunta: str, trechos: list[Trecho], mais) -> Leitura:
-    """`mais` é uma função sem argumentos: só roda se a primeira leitura não achou a regra."""
+def ler(modelo, pergunta: str, trechos: list[Trecho], mais, recusar=None) -> Leitura:
+    """`mais` é uma função sem argumentos: só roda se a primeira leitura não achou a regra.
+
+    `recusar` recebe a pergunta e devolve a recusa pronta, ou `None`. Evita ler mais 8 artigos
+    quando a pergunta nem é para responder, como a que pede estatística.
+    """
     sistema = PROMPT_AUSENCIA.read_text(encoding="utf-8")
 
     def perguntar(partes: list[Trecho]) -> str:
         return modelo.conversar(sistema, generate.montar_mensagem(pergunta, partes)).texto
 
     primeira = perguntar(trechos)
-    if not ausente(primeira):
+    if not nao_achou(primeira):
         return Leitura(primeira, trechos, False, trechos, primeira)
+    if recusar and classificar(primeira) != RESPONDEU and (recusa := recusar(pergunta)):
+        return Leitura(recusa, trechos, False, trechos, primeira)
     outros = mais()
     segunda = perguntar(outros) if outros else ""
     lidos = [*trechos, *outros]
     achou = classificar(segunda) == RESPONDEU and conclusao(segunda) in ("sim", "nao")
-    if achou and not ausente(segunda):
+    if achou and not nao_achou(segunda):
         return Leitura(segunda, outros, False, lidos, primeira, segunda)
     return Leitura(primeira, trechos, True, lidos, primeira, segunda)
