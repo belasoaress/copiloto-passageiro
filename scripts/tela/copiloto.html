@@ -150,8 +150,10 @@ function cartaoDeMudanca(item, f, oferecidas) {
 function acoes(item) {
   const linha = cria("div", "", "acoes");
   const copiar = botao("Copiar resposta", "contorno", async () => {
+    // Os avisos vão junto: fora da tela, a resposta sozinha pareceria mais certa do que é.
+    const avisos = [...linha.parentElement.querySelectorAll(":scope > .alerta")].map(a => `\n\n${a.textContent}`).join("");
     try {
-      await navigator.clipboard.writeText(`${item.pergunta}\nVoo em ${br(item.data)}\n\n${item.dados.resposta}`);
+      await navigator.clipboard.writeText(`${item.pergunta}\nVoo em ${br(item.data)}\n\n${item.dados.resposta}${avisos}`);
       copiar.textContent = "Copiada";
     } catch { copiar.textContent = "Não consegui copiar"; }
     $("aviso").textContent = copiar.textContent;
@@ -180,7 +182,7 @@ function mostrarResposta(item) {
   const vencidas = citadas.filter(f => VIGIA?.mudaram.includes(f.chave)).map(f => lerTopo(f.topo).artigo);
   if (vencidas.length) partes.push(cria("p", `Atenção: ${vencidas.join(", ")} mudou no site oficial depois da minha leitura. Abra a norma antes de usar esta resposta.`, "alerta"));
   // O programa confere cada citação. Artigo que a IA não leu é o sinal mais forte de invenção.
-  if (item.dados.nao_lidas?.length) partes.push(cria("p", `Atenção: a IA citou ${item.dados.nao_lidas.join("; ")}, que não estava entre os artigos lidos. Não use essa parte sem conferir na norma.`, "alerta"));
+  if (item.dados.nao_lidas?.length) partes.push(cria("p", `Atenção: a IA citou ${[...new Set(item.dados.nao_lidas)].join("; ")}, que não estava entre os artigos lidos. Não use essa parte sem conferir na norma.`, "alerta"));
   if (mudadas.length) paineis.push(["O que mudou", () => {
     const bloco = cria("div"), oferecidas = new Set();
     bloco.append(...mudadas.map(f => cartaoDeMudanca(item, f, oferecidas)));

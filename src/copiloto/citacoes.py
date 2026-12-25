@@ -26,6 +26,13 @@ CITACAO = re.compile(
     re.IGNORECASE,
 )
 
+# Como cada norma aparece escrita dentro do texto de outra.
+_NOME_NO_TEXTO = {
+    "res": lambda norma: rf"(?<!\d){norma[3:]}(?!\d)",
+    "cba": lambda _: r"7\.565|C[óo]digo Brasileiro de Aeron[áa]utica",
+    "mon": lambda _: r"Montreal",
+}
+
 
 @dataclass(frozen=True)
 class Conferencia:
@@ -60,7 +67,7 @@ def conferir(texto: str, trechos: list[Trecho]) -> Conferencia:
             corrigidas.append((n, certos[0]))
             return f"[{certos[0]}]{ao_lado}"
         # Resolução que altera outra traz o artigo dela por dentro: a citação tem apoio.
-        if certos or (existe and _menciona(trechos[n - 1], achado)):
+        if certos or (existe and _menciona(trechos[n - 1], artigo, norma, achado)):
             return achado[0]
         nao_lidas.append(ao_lado.strip(" ("))
         return NAO_LIDA + ao_lado
@@ -74,7 +81,16 @@ def _norma(achado: re.Match) -> str | None:
     return next((nome for nome in ("cba", "montreal") if achado[nome]), None)
 
 
-def _menciona(trecho: Trecho, achado: re.Match) -> bool:
+def _menciona(trecho: Trecho, artigo: str, norma: str | None, achado: re.Match) -> bool:
+    # O título do próprio artigo não conta: o art. 14 da 280 não apoia "Resolução 400, art. 14".
+    if trecho.artigo == artigo:
+        return False
+    if (
+        norma
+        and norma != trecho.doc_id
+        and not re.search(_NOME_NO_TEXTO[norma[:3]](norma), trecho.texto)
+    ):
+        return False
     letra = re.escape(achado["letra"]) if achado["letra"] else r"(?!-[A-Z]\b)"
     padrao = rf"\barts?\. ?{achado['artigo']}(?!\d)(?: ?[ºo°])?{letra}"
     return bool(re.search(padrao, trecho.texto, re.IGNORECASE))

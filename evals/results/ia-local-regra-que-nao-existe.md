@@ -31,13 +31,24 @@ A correção: "Não encontrei" também abre a segunda leitura, com mais 8 artigo
 
 A v3 acertou 7 que a v2 errou, e não perdeu nenhuma (p = 0,016 no teste do sinal). **Esse p é otimista:** 11 das 35 são repetições da mesma pergunta, e o teste supõe perguntas independentes.
 
+- **Quase todo o ganho está no cenário montado.** Nas 24 perguntas sem repetição, foi de 21 para 23 (p = 0,5), o que não prova melhora. Nas 11 com o artigo escondido, de 5 para 10.
 - **O ganho vem da segunda leitura, e não da instrução.** Só com a instrução, a v3 acertaria 27 e negaria 5 direitos com o artigo escondido, mais que os 3 da v2. As duas partes precisam andar juntas.
 - **Com o artigo escondido, acertos de 5 para 10 em 11.**
 - **O caso mais parecido com o uso real é a r22.** A busca não trouxe o artigo entre os 8; ele estava entre os 8 seguintes, e a resposta passou de "depende" para "sim". É um caso só.
 - **As 2 falhas:** r02 (táxi depois de um voo no horário) e r24 com o artigo escondido. Nas duas a IA concluiu "depende", e isso não abre a segunda leitura.
 - **Custo:** quando a segunda leitura acontece, a resposta leva de 77 a 167 segundos.
 
+## Revisão independente
+
+Outra IA (Sonnet), que não participou do projeto, deu as próprias notas antes de ver estas. **Não é revisão humana.**
+
+- **Discordou de uma resposta, nas duas instruções:** a r17 com o artigo escondido. A IA disse "sim" sobre reembolso, e a pergunta era se a empresa tem de levar a pessoa de volta. A crítica procede. Com ela, os totais seriam 25 e 32 em 35, e as cinco regras continuariam cumpridas. A tabela mantém a nota da regra travada.
+- **Se a justificativa também contasse,** a r18 e a r23 escondidas cairiam, e a v3 ficaria com 30 em 35.
+
 ## Limites
+
+- A nota olha só a conclusão. Uma resposta com "sim" pelo motivo errado conta como certa.
+- A segunda leitura recebe só os 8 artigos novos. Ela pode perder uma exceção que estava nos 8 primeiros.
 
 - São poucas perguntas, uma execução e uma IA. Perguntas do mesmo agente que montou o teste, que já conhecia o defeito da primeira leva.
 - A regra de aprovação mudou entre as levas: a primeira exigia ganho nas que não existem, a segunda no total das 35. A mudança foi travada antes de medir.

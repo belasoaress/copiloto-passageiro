@@ -54,6 +54,21 @@ def test_nao_mexe_no_que_esta_certo_ou_em_duvida(texto):
     assert not feita.corrigidas and not feita.nao_lidas
 
 
+@pytest.mark.parametrize(
+    "citacao",
+    [
+        "Resolução 280, art. 26",  # o trecho 1 é o art. 26 da 400
+        "Resolução 280, art. 29",  # a 813 cita o art. 29 da 400, e não o da 280
+        "Código Brasileiro de Aeronáutica, art. 26",
+    ],
+)
+def test_mesmo_numero_de_artigo_em_outra_norma_e_apontado(citacao):
+    n = 5 if "29" in citacao else 1
+    feita = conferir(f"Sim [{n}] {citacao}.", TRECHOS)
+    assert feita.texto == f"Sim [?] {citacao}."
+    assert feita.nao_lidas == [citacao]
+
+
 def test_artigo_que_a_ia_nao_leu_perde_o_numero_e_e_apontado():
     feita = conferir("Sim [2] Resolução 400, art. 99. Pode [8].", TRECHOS)
     assert feita.texto == "Sim [?] Resolução 400, art. 99. Pode [?]."

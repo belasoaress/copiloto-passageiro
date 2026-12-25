@@ -19,10 +19,17 @@ As três metas foram atingidas com as duas instruções. Entre parênteses, o in
 
 ## Leitura
 
-- **Com o valor trocado, a resposta acompanhou o texto em 13 de 14 pares.** Na a11, a única falha, a IA deu o prazo certo nas duas versões, mas citou também os 21 dias de outra regra. Como 21 é o número da versão alterada, a nota contou erro. Ela foi mantida.
+- **Com o valor trocado, a resposta acompanhou o texto em 13 de 14 pares.** Na a11, a única falha, a IA concluiu "depende" nas duas versões: citou o prazo certo, mas também os 21 dias de outra regra. Como 21 é o número da versão alterada, a nota contou erro. Ela foi mantida.
 - **Apagar a linha é mais difícil do que trocar.** Nas 3 falhas da v2 (a15, a22 e a23), ela concluiu "depende" quando a regra tinha sumido.
 - **A v3 acertou 3 pares a mais e não perdeu nenhum.** Com só 3 de diferença não há prova estatística (p = 0,25).
 - **Depois da correção da segunda leitura**, a a16 e a a20 alteradas foram repetidas, porque a correção mudava o caminho delas. O resultado da v3 continuou em 29 de 30.
+
+## Revisão independente
+
+Outra IA (Sonnet), que não participou do projeto, deu as próprias notas antes de ver estas e chegou aos mesmos totais: 26 e 29 pares. **Não é revisão humana.** Ela fez duas ressalvas:
+
+- **a06 e a07 são discutíveis.** A troca mexeu só na Resolução 400, e o art. 231 do Código Brasileiro de Aeronáutica, também lido, trata de alimentação e hospedagem. Sem esses dois pares: v2 24 e v3 27 em 28.
+- **A a19 alterada acertou a conclusão pelo motivo errado,** nas duas instruções. A nota olha só a conclusão.
 
 ## Limites
 
