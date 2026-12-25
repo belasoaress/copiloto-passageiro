@@ -236,6 +236,21 @@ def test_padroniza_so_a_recusa_sem_afirmacao_a_mais():
         assert padronizar(texto) == texto
 
 
+def test_tela_corrige_a_citacao_e_avisa_do_artigo_nao_lido():
+    class Trocada(ModeloFixo):
+        def conversar(self, sistema, mensagem):
+            texto = "Pode [1] Resolução 400, art. 2. E [2] Resolução 400, art. 9."
+            return Resposta(texto, Uso(1, 1), "stop")
+
+    normas = {"res400": {"url": "https://exemplo"}}
+    saida = app_local.responder(
+        "posso?", local.BuscadorAmplo(Lista(*TRECHOS), 2), Trocada(), normas
+    )
+    assert saida["resposta"].startswith("Pode [2] Resolução 400, art. 2.")
+    assert [f["citado"] for f in saida["fontes"]] == [False, True]
+    assert saida["nao_lidas"] == ["Resolução 400, art. 9"]
+
+
 def test_tela_nao_mostra_fontes_na_recusa():
     class Recusa(ModeloFixo):
         def conversar(self, sistema, mensagem):

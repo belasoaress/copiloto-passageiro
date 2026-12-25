@@ -178,6 +178,8 @@ function mostrarResposta(item) {
   const mudadas = citadas.filter(f => f.mudanca), paineis = [];
   const vencidas = citadas.filter(f => VIGIA?.mudaram.includes(f.chave)).map(f => lerTopo(f.topo).artigo);
   if (vencidas.length) partes.push(cria("p", `Atenção: ${vencidas.join(", ")} mudou no site oficial depois da minha leitura. Abra a norma antes de usar esta resposta.`, "alerta"));
+  // O programa confere cada citação. Artigo que a IA não leu é o sinal mais forte de invenção.
+  if (item.dados.nao_lidas?.length) partes.push(cria("p", `Atenção: a IA citou ${item.dados.nao_lidas.join("; ")}, que não estava entre os artigos lidos. Não use essa parte sem conferir na norma.`, "alerta"));
   if (mudadas.length) paineis.push(["O que mudou", () => {
     const bloco = cria("div"), oferecidas = new Set();
     bloco.append(...mudadas.map(f => cartaoDeMudanca(item, f, oferecidas)));

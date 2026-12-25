@@ -22,7 +22,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
 
-from copiloto import generate, local, raio_x, retrieve  # noqa: E402
+from copiloto import citacoes, generate, local, raio_x, retrieve  # noqa: E402
 from copiloto.recusa import RESPONDEU, classificar  # noqa: E402
 from corpus import versoes as vs  # noqa: E402
 from scripts import vitrine  # noqa: E402
@@ -69,6 +69,8 @@ def responder(
         texto = triagem.conferir(pergunta, texto)
     if classificar(texto) != RESPONDEU:
         return {"resposta": texto, "fontes": []}
+    conferida = citacoes.conferir(texto, trechos)
+    texto = conferida.texto
     citados = trechos_citados(texto, trechos)
     fontes = []
     for n, t in enumerate(trechos, 1):
@@ -82,7 +84,7 @@ def responder(
             if antiga:
                 fonte["url"] = vs.URL.replace("id_/", "/")
         fontes.append(fonte)
-    saida = {"resposta": texto, "fontes": fontes}
+    saida = {"resposta": texto, "fontes": fontes, "nao_lidas": conferida.nao_lidas}
     return saida | {"posicoes": raio_x.posicoes(ordem)} if ordem else saida
 
 
