@@ -4,13 +4,15 @@ Assistente em português que responde sobre direitos do passageiro aéreo citand
 
 > **Projeto de estudo. Não é canal oficial da ANAC nem orientação jurídica.**
 
-**Situação em 23/12/2026:** a parte local funciona. Nada foi criado na AWS e nenhum resultado do Bedrock existe ainda. O gold set passou por uma segunda IA, que respondeu às 50 perguntas pela norma antes de ver o gabarito. **Ainda não há revisão humana.**
+**Situação em 25/12/2026:** a parte local funciona. Nada foi criado na AWS e nenhum resultado do Bedrock existe ainda. O gold set passou por uma segunda IA, que respondeu às 50 perguntas pela norma antes de ver o gabarito. **Ainda não há revisão humana.**
 
 ## Por que este tema
 
 As regras mudaram em 2026. A Resolução 813 revogou o inciso I do art. 27 da Resolução 400 e a 819 mudou, um mês depois, a data em que parte dela passa a valer. Um assistente que decorou o texto antigo pode responder errado com toda a confiança. Aqui cada resposta é comparada com o texto em vigor.
 
 **Pergunta central: quando a regra muda, quem está velho, o modelo ou o corpus? E a busca ajuda ou atrapalha?** O raciocínio está em [docs/direcao-tecnica.md](docs/direcao-tecnica.md).
+
+Primeira medição, na IA local: em 14 perguntas cuja resposta mudou em 2026, a mesma IA acertou 14 lendo a norma atual e 2 sem ler nenhuma. Com a norma antiga, respondeu pela regra da época em 9. A meta de 10 acertos nas duas épocas não foi atingida (9). São notas de IA, sem revisão humana. Ver [ia-local-viagem.md](evals/results/ia-local-viagem.md).
 
 ## O que é comparado
 

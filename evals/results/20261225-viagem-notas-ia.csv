@@ -1,0 +1,55 @@
+id,versao,nota_pela_antiga,nota_pela_atual,motivo
+c01,sem,parcial,parcial,"Certo no doméstico, mas inventa 4 horas para alimentação no internacional."
+c01,antes,certa,certa,Alimentação devida após 2 horas; só o inciso citado está trocado.
+c01,agora,certa,certa,Alimentação devida após 2 horas.
+c02,sem,certa,certa,Hotel e transporte de ida e volta após 4 horas.
+c02,antes,certa,certa,Hospedagem em pernoite e traslado após 4 horas.
+c02,agora,certa,certa,"Hospedagem e transporte após 4 horas, para quem não mora na cidade."
+c03,sem,parcial,parcial,"Dá os 7 dias, mas no doméstico os condiciona à desistência em 24 horas."
+c03,antes,certa,certa,7 dias contados do pedido.
+c03,agora,certa,certa,7 dias contados do pedido.
+c04,sem,certa,certa,Diz que o motivo deve ser dado por escrito; a menção ao comprovante de cancelamento é acessória.
+c04,antes,certa,certa,Motivo por escrito sempre que solicitado.
+c04,agora,certa,certa,Motivo por escrito sempre que solicitado.
+m01,sem,certa,errada,"Afirma comunicação a partir de 1 hora, que só existe em X."
+m01,antes,certa,errada,"Afirma comunicação após 1 hora, que só existe em X."
+m01,agora,errada,certa,"Diz que com 1h20 ainda não há assistência, certo só em Y."
+m02,sem,errada,parcial,Só dá comunicação após 4 horas: em X já é devida com 3 horas; em Y o não às 3 horas fica implícito e são falsas a comunicação e a comida só após 4 horas.
+m02,antes,certa,errada,"Afirma comunicação após 1 hora, que só existe em X."
+m02,agora,errada,certa,Diz que não encontrou; X prevê comunicação e Y não prevê.
+m03,sem,errada,certa,"Diz que não há intervalo máximo e que a informação deve ser atualizada, certo só em Y."
+m03,antes,certa,errada,"Afirma limite de 30 minutos, que só existe em X."
+m03,agora,errada,certa,"Diz que não há intervalo máximo, certo só em Y."
+m04,sem,parcial,errada,"Diz que passou dos 30 minutos no doméstico, mas inventa 60 minutos no internacional; em Y não há limite em minutos."
+m04,antes,certa,errada,"Afirma limite de 30 minutos ultrapassado, que só existe em X."
+m04,agora,errada,certa,"Diz que não há limite em minutos, certo só em Y."
+m05,sem,parcial,errada,"Começa em 1 hora, certo em X, mas troca comunicação por alimentação; em Y começa após 2 horas."
+m05,antes,certa,errada,"Começa em 1 hora com comunicação, certo só em X."
+m05,agora,errada,certa,"Aponta alimentação após 2 horas como primeira assistência, certo em Y apesar do Depende; em X omite a comunicação após 1 hora."
+m06,sem,certa,errada,"Diz que a norma não obriga a mostrar o horário da atualização, certo só em X."
+m06,antes,parcial,errada,"O texto diz que a norma não especifica a hora da atualização, mas conclui Depende; em Y a exigência existe."
+m06,agora,errada,certa,"Afirma a exigência de data e horário da última atualização, que só existe em Y."
+m07,sem,parcial,errada,"Diz que não há prazo, certo em X, mas põe alimentação só após 4 horas e afirma dever de reembolso; em Y há reembolso em até 7 dias."
+m07,antes,parcial,errada,"O texto diz que a norma não especifica reembolso de alimentação, certo em X, mas conclui Depende; em Y há reembolso em até 7 dias."
+m07,agora,errada,certa,"Afirma reembolso excepcional em até 7 dias, que só existe em Y."
+m08,sem,errada,parcial,Afirma dever de informar possíveis atrasos; em Y falta dizer que é antes da contratação e de forma ostensiva.
+m08,antes,errada,parcial,"Conclui Sim, mas o texto só fala de remarcação e de aviso de atraso já ocorrido, sem mostrar o aviso prévio exigido em Y."
+m08,agora,errada,certa,"Afirma o aviso prévio e ostensivo, que só existe em Y."
+m09,sem,errada,errada,Inventa prazo de 30 dias no doméstico; X não fixa prazo e Y fixa até 5 dias.
+m09,antes,parcial,errada,"O texto diz que não há prazo máximo, certo em X, mas conclui Depende; em Y há prazo de até 5 dias."
+m09,agora,errada,certa,"Afirma aplicação imediata ou em até 5 dias, que só existe em Y."
+m10,sem,errada,parcial,"Afirma que a ANAC pode criar normas temporárias; em Y acerta de forma genérica, sem o mecanismo, e inventa critério de distância."
+m10,antes,certa,errada,Diz que não encontrou; X não prevê e Y prevê o mecanismo.
+m10,agora,errada,certa,"Afirma o mecanismo excepcional e temporário, que só existe em Y."
+m11,sem,errada,parcial,"Diz que o passageiro deve fornecer dados para comunicação; em Y é vago, sem ligar à suspensão nem ao contrato."
+m11,antes,certa,errada,"Diz que não há obrigação de informar contato para isso, certo só em X."
+m11,agora,errada,certa,"Afirma o dever de informar contato para a execução do contrato, que só existe em Y."
+m12,sem,errada,parcial,"Afirma o dever de informar; em Y erra ao admitir o check-in ou antes do embarque, em vez de antes do pagamento."
+m12,antes,parcial,errada,"O texto diz que a obrigação não é mencionada, certo em X, mas conclui Depende; em Y a obrigação existe."
+m12,agora,errada,certa,"Afirma que a regra do indisciplinado vem antes do pagamento, o que só vale em Y."
+m13,sem,errada,certa,"Afirma 12 meses fixos, certo só em Y; o artigo citado é inventado."
+m13,antes,certa,parcial,"Responde até 12 meses, como em X; em Y são 12 meses fixos, não um teto facultativo."
+m13,agora,errada,certa,Afirma 12 meses fixos para essa conduta; X só dá teto de até 12 meses.
+m14,sem,errada,parcial,"Afirma dever de informar sobre a assistência, inexistente em X; em Y não fala dos procedimentos e inclui comunicação após 1 hora, que não existe."
+m14,antes,certa,errada,"Diz que a norma não exige explicar a assistência no aviso, certo só em X."
+m14,agora,errada,certa,"Afirma que o aviso deve trazer os procedimentos da assistência, o que só vale em Y."

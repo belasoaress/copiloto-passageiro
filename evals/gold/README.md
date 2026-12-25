@@ -78,3 +78,5 @@ Fixado antes de medir, com uma execução só, na configuração da tela (Gemma 
 - **Sem normas:** quantas das 14 saem certas pela regra atual e em quantas das 5 `caiu` a IA afirma a regra antiga.
 - Quando a norma não prevê o assunto, dizer que não encontrou ou que a norma não prevê conta como certo.
 - As notas são de outra IA, que recebe as respostas embaralhadas e sem saber de qual versão vieram.
+
+Resultado: principal em 9 de 14, **abaixo da meta de 10**; controle em 4 de 4; sem normas, 2 de 14. Ver [ia-local-viagem.md](../results/ia-local-viagem.md).
