@@ -64,7 +64,9 @@ A medição aceita `--busca sentido` (padrão), `ampla`, `palavras`, `hibrida` o
 
 ### A data do voo escolhe a regra
 
-A tela pergunta a data do voo e usa a redação que valia nesse dia. Quem escolhe é o código em [corpus/versoes.py](corpus/versoes.py), com as datas de [corpus/vigencias.csv](corpus/vigencias.csv); a IA só recebe a redação certa. Se a resposta cita um artigo que mudou em 2026, a tela mostra o que saiu riscado, o que entrou marcado, qual resolução mudou e um botão para refazer a pergunta com a outra regra. A comparação também é feita por código.
+A tela pergunta a data do voo e usa a redação que valia nesse dia. Quem escolhe é o código em [corpus/versoes.py](corpus/versoes.py), com as datas de [corpus/vigencias.csv](corpus/vigencias.csv); a IA só recebe a redação certa. Se a resposta cita um artigo que mudou em 2026, a aba "O que mudou" troca entre o texto de antes e o de depois, com as mudanças marcadas, diz qual resolução mudou e traz um botão para refazer a pergunta com a outra regra. A comparação também é feita por código.
+
+As duas imagens abaixo são da versão anterior da tela.
 
 | Voo em 25/10/2026: sim | Voo em 26/10/2026: não |
 |---|---|
@@ -102,7 +104,7 @@ As respostas são as gravadas na [medição](evals/results/ia-local-viagem.md): 
 
 ![Mapa de lugares com os artigos lidos e o citado](docs/tela-raio-x.png)
 
-Cada quadrado é um artigo. O mapa marca os que a IA leu e o que ela citou, e a cor mostra o quanto a busca achou o artigo parecido com a pergunta. Ele mostra a busca, não o raciocínio da IA.
+Fica na aba "Onde procurou". Cada quadrado é um artigo. O mapa marca os que a IA leu e o que ela citou, e a cor mostra o quanto a busca achou o artigo parecido com a pergunta. Ele mostra a busca, não o raciocínio da IA.
 
 Nas 18 perguntas da viagem no tempo, o artigo certo ficou entre os 8 lidos em 13 com a busca por palavras e em 18 com a busca por sentido. São poucas perguntas, escritas por quem já conhecia a busca. Para medir de novo: `uv run python evals/raio_x.py`.
 

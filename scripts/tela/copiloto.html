@@ -8,12 +8,22 @@
 <link rel="icon" href="data:,">
 <style>
 {{base.css}}
-.convite { display:flex; flex-direction:column; gap:2px; margin:0 0 22px; padding:16px 20px; border-radius:16px; background:var(--leve); text-decoration:none; line-height:1.45 }
-.convite:hover strong { text-decoration:underline; text-underline-offset:3px }
-.convite span { font-size:15px }
-.vigia { font-size:13.5px; line-height:1.5 }
-.bloco { margin-top:36px }
-.alerta { padding:12px 16px; border-left:4px solid var(--placa); background:var(--leve) }
+.convite { display:flex; align-items:center; gap:20px; margin:0 0 22px; padding:18px 20px; border-radius:16px; background:var(--leve); text-decoration:none; line-height:1.45 }
+.convite strong { display:block; font-size:17px }
+.leque { flex:none; display:flex; padding-left:10px }
+.leque i { display:grid; place-items:center; width:32px; height:42px; margin-left:-10px; border:1px solid var(--linha); border-radius:7px; background:var(--fundo); font-style:normal; font-weight:600; font-size:15px; transition:transform .35s cubic-bezier(.3,1.5,.5,1) }
+.leque i:nth-child(1) { transform:rotate(-9deg) }
+.leque i:nth-child(2) { z-index:1; background:var(--placa); color:var(--na-placa) }
+.leque i:nth-child(3) { transform:rotate(9deg) }
+.convite:hover .leque i:nth-child(1) { transform:rotate(-14deg) translateX(-6px) }
+.convite:hover .leque i:nth-child(2) { transform:translateY(-6px) }
+.convite:hover .leque i:nth-child(3) { transform:rotate(14deg) translateX(6px) }
+.vigia { margin:0; color:var(--suave); font-size:14px }
+.vigia summary { font-size:14px; list-style:none; text-decoration:underline; text-decoration-color:var(--linha); text-underline-offset:4px }
+.vigia summary::before { content:""; display:inline-block; width:9px; height:9px; margin-right:8px; border-radius:50%; border:2px solid var(--suave) }
+.vigia.mudou summary::before { background:var(--placa); border-color:var(--placa) }
+.outros { margin-top:26px }
+.alerta { margin:26px 0 0; padding:12px 16px; border-left:4px solid var(--placa); background:var(--leve) }
 </style>
 </head>
 <body>
@@ -26,7 +36,7 @@
     <div class="abertura">
       <div>
         <h1>Copiloto do Passageiro</h1>
-        <p class="suave" style="margin:10px 0 0">Conte o que aconteceu no seu voo. A resposta mostra o artigo da norma.</p>
+        <p class="suave" style="margin:10px 0 0">O que aconteceu no seu voo?</p>
       </div>
       <div class="janela" id="janela" aria-hidden="true">
         <div class="vista">
@@ -51,8 +61,8 @@
     </form>
     <h2 id="lista-nome">Exemplos</h2>
     <ul id="ideias" aria-labelledby="lista-nome"></ul>
-    <a class="convite" href="/viagem" {{sem_viagem}}><strong>Desafio: qual resposta vale hoje?</strong><span class="suave">A IA respondeu às mesmas perguntas com a norma antiga, com a atual e sem nenhuma. Descubra qual é qual.</span></a>
-    <p class="suave vigia" id="vigia" hidden></p>
+    <a class="convite" href="/viagem" {{sem_viagem}}><span class="leque" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span><span><strong>Qual resposta vale hoje?</strong><span class="suave">Três respostas da mesma IA. Dê o seu palpite.</span></span></a>
+    <details class="vigia" id="vigia" hidden></details>
   </section>
   <section id="conversa" hidden>
     <h1 class="pergunta" id="pergunta" tabindex="-1"></h1>
@@ -61,7 +71,10 @@
   </section>
   <div class="oculto" role="status" id="aviso"></div>
 </main>
-<footer>Projeto de estudo, não é canal oficial da ANAC. A IA pode errar: confira o artigo citado. A data escolhe o texto em vigor no dia do voo; compra feita antes pode ter outra regra. Não escreva dados pessoais.</footer>
+<footer>
+  Projeto de estudo, não é canal oficial da ANAC. A IA pode errar. Não escreva dados pessoais.
+  <details><summary>Antes de usar uma resposta</summary><p>Confira o artigo citado. A data escolhe o texto em vigor no dia do voo; compra feita antes pode ter outra regra.</p></details>
+</footer>
 <dialog id="fonte" aria-labelledby="f-nome">
   <div class="topo">
     <h2 id="f-nome"></h2>
@@ -97,25 +110,15 @@ function abrirFonte(f) {
   $("fonte").scrollTop = 0;
 }
 
-// Só vira botão o número que existe entre os trechos; qualquer outro fica como a IA escreveu.
-function comCitacoes(alvo, texto, fontes) {
-  let fim = 0;
-  for (const m of texto.matchAll(/\[(\d+(?: ?(?:,|e) ?\d+)*)\]/g)) {
-    const achadas = m[1].match(/\d+/g).map(n => fontes.find(f => f.n === Number(n)));
-    if (achadas.includes(undefined)) continue;
-    alvo.append(texto.slice(fim, m.index));
-    achadas.forEach((f, i) => {
-      if (i) alvo.append(" ");
-      const b = botao(String(f.n), "cita", () => abrirFonte(f));
-      const { norma, artigo } = lerTopo(f.topo);
-      b.title = `Ler ${norma}, ${artigo}`;
-      b.setAttribute("aria-label", `Trecho ${f.n}: ler ${norma}, ${artigo}`);
-      alvo.append(b);
-    });
-    fim = m.index + m[0].length;
-  }
-  alvo.append(texto.slice(fim));
-  return alvo;
+// Só vira etiqueta o número que existe entre os trechos; qualquer outro fica como a IA escreveu.
+function comFontes(alvo, texto, fontes) {
+  const achar = n => { const f = fontes.find(x => x.n === n); return f && { ...lerTopo(f.topo), f }; };
+  return comCitacoes(alvo, texto, achar, ({ f, norma, artigo }, nome) => {
+    const b = botao(nome || norma, "cita", () => abrirFonte(f));
+    b.title = `Ler ${norma}, ${artigo}`;
+    b.setAttribute("aria-label", `Ler ${norma}, ${nome}`);
+    return b;
+  });
 }
 
 function listaDeFontes(fontes) {
@@ -136,15 +139,14 @@ function listaDeFontes(fontes) {
 function cartaoDeMudanca(item, f, oferecidas) {
   const { desde, por, linhas, antiga } = f.mudanca;
   const { norma, artigo } = lerTopo(f.topo);
-  const caixa = cria("article", "", "muda");
-  const nome = `${artigo} da ${norma}`;
+  const caixa = cria("details", "", "muda");
+  caixa.open = !oferecidas.size;  // só o primeiro artigo abre sozinho
   if (linhas.length) {
-    caixa.append(cria("h3", `${nome} ${desde > hoje() ? "muda" : "mudou"} em ${br(desde)}`),
-                 cria("p", `Quem mudou: ${por}. Riscado é o que saiu; marcado é o que entrou.`, "suave"));
-    caixa.append(...linhasDaMudanca(linhas));
+    caixa.append(cria("summary", `${artigo} ${desde > hoje() ? "muda" : "mudou"} em ${br(desde)}`),
+                 cria("p", `${norma}. Quem mudou: ${por}.`, "suave"), duasEpocas(linhas, desde, antiga));
   } else {
-    caixa.append(cria("h3", `${nome} só vale desde ${br(desde)}`),
-                 cria("p", "Antes desta data, este artigo não valia.", "suave"));
+    caixa.append(cria("summary", `${artigo} só vale desde ${br(desde)}`),
+                 cria("p", `${norma}. Antes desta data, este artigo não valia.`, "suave"));
   }
   const outra = antiga ? desde : vespera(desde);
   const pronta = feitas.find(i => i.pergunta === item.pergunta && (i.data < desde) !== antiga);
@@ -174,51 +176,48 @@ function mostrarResposta(item) {
   const { conclusao, blocos } = separar(resposta);
   const partes = [];
   if (conclusao) {
-    partes.push(cria("h2", "Conclusão", "suave"));
-    const frase = comCitacoes(cria("p", "", "conclusao" + (conclusao.length < 25 ? " curta" : "")), conclusao, fontes);
+    const frase = comFontes(cria("p", "", "conclusao" + (conclusao.length < 25 ? " curta" : "")), conclusao, fontes);
     partes.push(comPlaca(frase, conclusao.toLowerCase().match(/^(sim|não|depende)(?=[\s.,;:!]|$)/)?.[1]));
   }
   const corpo = cria("div", "", "corpo");
   // Sem fontes é recusa: a frase fixa aparece sozinha, com a placa de informação.
   if (!fontes.length) partes.push(comPlaca(cria("p", blocos.shift(), "conclusao"), "info"));
-  for (const t of blocos) corpo.append(comCitacoes(cria("p"), t, fontes));
+  for (const t of blocos) corpo.append(comFontes(cria("p"), t, fontes));
   partes.push(corpo, acoes(item));
   const citadas = fontes.filter(f => f.citado), outras = fontes.filter(f => !f.citado);
-  const mudadas = citadas.filter(f => f.mudanca);
-  if (mudadas.length) {
-    const bloco = cria("section", "", "mudancas"), oferecidas = new Set();
-    bloco.append(cria("h2", "Antes e agora"), ...mudadas.map(f => cartaoDeMudanca(item, f, oferecidas)));
-    partes.push(bloco);
-  }
+  const mudadas = citadas.filter(f => f.mudanca), paineis = [];
   const vencidas = citadas.filter(f => VIGIA?.mudaram.includes(f.chave)).map(f => lerTopo(f.topo).artigo);
   if (vencidas.length) partes.push(cria("p", `Atenção: ${vencidas.join(", ")} mudou no site oficial depois da minha leitura. Abra a norma antes de usar esta resposta.`, "alerta"));
-  if (citadas.length) partes.push(cria("h2", "Artigos citados"), listaDeFontes(citadas));
-  if (outras.length) {
-    const d = cria("details");
-    d.append(cria("summary", citadas.length ? `Também consultados (${outras.length})` : `Artigos consultados (${outras.length})`), listaDeFontes(outras));
-    partes.push(d);
-  }
-  if (item.dados.posicoes && LUGARES.length) partes.push(raioX(item.dados));
+  if (mudadas.length) paineis.push(["O que mudou", () => {
+    const bloco = cria("div"), oferecidas = new Set();
+    bloco.append(...mudadas.map(f => cartaoDeMudanca(item, f, oferecidas)));
+    return bloco;
+  }]);
+  if (fontes.length) paineis.push([`Artigos (${fontes.length})`, () => {
+    const bloco = cria("div");
+    if (citadas.length) bloco.append(cria("h2", "Citados na resposta"), listaDeFontes(citadas));
+    if (outras.length) bloco.append(cria("h2", citadas.length ? "Também lidos" : "Lidos pela IA", "outros"), listaDeFontes(outras));
+    return bloco;
+  }]);
+  if (item.dados.posicoes && LUGARES.length) paineis.push(["Onde procurou", () => raioX(item.dados)]);
+  if (paineis.length) partes.push(abas(paineis, "Detalhes da resposta"));
   $("saida").replaceChildren(...partes);
 }
 
 function raioX({ fontes, posicoes }) {
   const chaves = lista => lista.map(f => f.chave), citados = chaves(fontes.filter(f => f.citado));
-  const bloco = cria("section", "", "bloco");
-  const resumo = `A IA leu ${fontes.length} dos ${NOMES.size} artigos` + (citados.length ? ` e citou ${citados.length}.` : ".") +
-    " Quanto mais forte a cor, mais parecido com a pergunta. Tracejado não valia na data do voo.";
-  bloco.append(cria("h2", "Onde a IA procurou"), mapaDeLugares(posicoes,
-    { lidos: chaves(fontes), citados, resumo, abrir: chave => abrirFonte(fontes.find(f => f.chave === chave)) }));
-  return bloco;
+  const resumo = `A IA leu ${fontes.length} dos ${NOMES.size} artigos` + (citados.length ? ` e citou ${citados.length}. ` : ". ") + "Toque em um lugar para ver qual é.";
+  return mapaDeLugares(posicoes,
+    { lidos: chaves(fontes), citados, resumo, abrir: chave => abrirFonte(fontes.find(f => f.chave === chave)) });
 }
 
 function mostrarVigia() {
   if (!VIGIA) return;
   const { em, conferidas, sem_resposta: faltam, mudaram } = VIGIA;
-  const partes = [`${conferidas} de ${conferidas + faltam.length} normas conferidas no site oficial em ${br(em)}: ` +
-    (mudaram.length ? `${mudaram.length} artigo(s) mudaram desde a minha leitura.` : "nenhum artigo mudou.")];
+  const partes = [mudaram.length ? `${mudaram.length} artigo(s) mudaram no site oficial desde a minha leitura.` : "Nenhum artigo mudou nas normas conferidas."];
   if (faltam.length) partes.push(`Sem conferência, porque o site não respondeu: ${faltam.join("; ")}.`);
-  $("vigia").textContent = partes.join(" ");
+  $("vigia").classList.toggle("mudou", mudaram.length > 0);
+  $("vigia").replaceChildren(cria("summary", `${conferidas} de ${conferidas + faltam.length} normas conferidas em ${br(em)}` + (mudaram.length ? `, ${mudaram.length} artigo(s) com mudança` : "")), cria("p", partes.join(" ")));
   $("vigia").hidden = false;
 }
 
@@ -230,7 +229,7 @@ function rever(item) {
 }
 
 function verConversa(pergunta, data) {
-  $("vigor").textContent = `Voo em ${br(data)}. Regras em vigor nessa data` +
+  $("vigor").textContent = `Voo em ${br(data)}` +
     (data > hoje() && LIDA ? `, pelo texto lido em ${br(LIDA)}. Mudança publicada depois disso não aparece.` : ".");
   $("inicio").hidden = true;
   $("conversa").hidden = $("marca").hidden = false;
@@ -270,14 +269,17 @@ function ajustar() {
 function esperar() {
   const inicio = Date.now(), tempo = cria("span", "", "tempo");
   tempo.setAttribute("aria-hidden", "true");
-  const texto = cria("p", "Lendo as normas e escrevendo a resposta. Costuma levar de 1 a 2 minutos.", "suave");
-  texto.append(tempo);
+  const texto = cria("p", "Costuma levar de 1 a 2 minutos.", "suave");
+  const viagem = cria("div", "", "viagem"), rota = cria("div", "", "rota");
+  rota.append(figura("aviao"));
+  viagem.append(rota, tempo, texto);
   const janela = $("janela").cloneNode(true), caixa = cria("div", "", "espera");
   janela.removeAttribute("id");
-  caixa.append(janela, texto);
+  caixa.append(janela, viagem);
   $("saida").replaceChildren(caixa);
   const passo = () => {
     const s = Math.floor((Date.now() - inicio) / 1000);
+    rota.style.setProperty("--ja", 1 - Math.exp(-s / 60));  // só tempo passado: nunca chega ao fim sozinho
     tempo.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   };
   passo();

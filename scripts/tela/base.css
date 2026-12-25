@@ -16,6 +16,9 @@ body {
 header, main, footer { width:100%; max-width:720px; margin:0 auto; padding:0 24px }
 header { display:flex; align-items:center; justify-content:space-between; min-height:76px }
 main { flex:1 }
+footer details { margin:0 }
+footer summary { padding:2px 0; font-size:inherit }
+footer p { margin:4px 0 0 }
 footer { padding-top:40px; padding-bottom:24px; color:var(--suave); font-size:13.5px; line-height:1.5 }
 h1, .conclusao { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; letter-spacing:-.02em; text-wrap:balance }
 h1 { margin:0; font-size:clamp(30px,6vw,42px); line-height:1.15; font-weight:600 }
@@ -47,16 +50,27 @@ input[type=date] { font:inherit; color:var(--tinta); background:none; border:1px
 input[type=date]:hover { border-color:var(--tinta) }
 .vigor { margin:-22px 0 30px; font-size:14.5px }
 .muda { margin:0 0 14px; border:1px solid var(--linha); border-radius:16px; padding:18px 20px }
-.muda h3 { margin:0; font-size:17px; line-height:1.4 }
 .muda > .suave { margin:2px 0 14px; font-size:14.5px }
 .muda > .suave:last-child { margin-bottom:0 }
-.muda .linha { margin:0 0 8px; padding-left:12px; border-left:3px solid var(--linha); font-size:15px; line-height:1.55; overflow-wrap:anywhere }
-.muda .linha.nova { border-color:var(--placa) }
-.muda del { color:var(--suave); text-decoration-thickness:1.5px }
-.muda ins { text-decoration:none; background:color-mix(in srgb,var(--placa) 28%,transparent); border-radius:3px; box-decoration-break:clone }
-.muda details { margin:0 }
+.epocas .linha { margin:0 0 10px; font-size:16px; line-height:1.6; overflow-wrap:anywhere }
+.epocas mark { color:inherit; border-radius:3px; box-decoration-break:clone; background:color-mix(in srgb,var(--placa) 32%,transparent) }
+.epocas mark.saiu { background:var(--linha) }
+.epocas .toda { padding-left:14px; border-left:3px solid var(--linha) }
+.epocas .toda.entrou { border-color:var(--placa) }
+.epocas .toda mark { background:none }
+.muda > summary { padding:0; color:var(--tinta); font-weight:600 }
+.muda[open] > summary { margin-bottom:10px }
+.epocas .linha { animation:entra .3s ease-out backwards }
 .muda .contorno { margin-top:8px }
-.mudancas { margin:0 0 36px }
+.abas { margin-top:36px }
+.painel { min-height:180px }
+.painel > * { animation:entra .3s ease-out backwards }
+.troca { display:inline-flex; flex-wrap:wrap; gap:4px; max-width:100%; margin:0 0 16px; padding:4px; border-radius:12px; background:var(--leve) }
+.troca button { padding:6px 14px; border-radius:9px; font-size:15px; transition:background .2s }
+.troca button:not([aria-selected=true],[aria-pressed=true]):hover { background:var(--linha) }
+.troca [aria-selected=true], .troca [aria-pressed=true] { background:var(--placa); color:var(--na-placa); font-weight:600 }
+.muda .troca { margin-bottom:14px }
+.muda .troca button { font-size:14px; padding:5px 12px }
 .lista { list-style:none; margin:0 0 30px; padding:0 }
 .lista li { border-top:1px solid var(--linha) }
 .lista li:last-child { border-bottom:1px solid var(--linha) }
@@ -68,11 +82,11 @@ input[type=date]:hover { border-color:var(--tinta) }
 .frase::first-letter, .conclusao::first-letter { text-transform:uppercase }
 .conclusao { margin:0 0 24px; font-size:21px; font-weight:600; line-height:1.4; text-wrap:pretty }
 .conclusao.curta { font-size:40px; line-height:1.15 }
-.corpo { overflow-wrap:anywhere }
+.corpo { overflow-wrap:anywhere; font-size:18px; line-height:1.7 }
 .corpo p { white-space:pre-wrap }
 .cita { min-width:21px; padding:0 6px; border-radius:6px; background:var(--placa); color:var(--na-placa); font-size:13px; line-height:20px; font-weight:600; vertical-align:1px }
 .cita:hover { filter:brightness(.92) }
-.acoes { display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 40px }
+.acoes { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 0 }
 .fontes .n { flex:none; width:24px; color:var(--suave); font-variant-numeric:tabular-nums }
 .fontes .nome { flex:1 }
 .fontes .artigo { font-weight:600 }
@@ -80,6 +94,9 @@ input[type=date]:hover { border-color:var(--tinta) }
 details { margin-top:14px }
 summary { cursor:pointer; padding:6px 0; color:var(--suave); font-size:15px }
 .espera { display:flex; align-items:center; gap:28px; padding:12px 0 }
+.espera .viagem { flex:1; min-width:0 }
+.rota { position:relative; height:34px; margin:4px 10px 10px 0; border-bottom:2px dashed var(--linha) }
+.rota svg { position:absolute; left:calc(var(--ja,0) * (100% - 30px)); bottom:-15px; width:30px; height:30px; color:var(--tinta); transition:left 1s linear }
 .espera p { margin:0 }
 .espera .tempo { display:block; margin-top:6px; color:var(--tinta); font-size:28px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums }
 
@@ -145,12 +162,21 @@ dialog::backdrop { background:var(--veu) }
 .grade .lido { background:color-mix(in srgb,var(--placa) 50%,var(--fundo)); box-shadow:0 0 0 1px var(--placa); animation:surge .4s calc(.3s + var(--vez)*.08s) backwards }
 .grade .citado { background:var(--placa); box-shadow:0 0 0 1.5px var(--tinta) }
 .grade .certo { position:relative; z-index:1; outline:2.5px solid var(--tinta); outline-offset:2px; border-radius:3px }
-.raiox figcaption { min-height:3em; margin-top:10px; color:var(--suave); font-size:14.5px; line-height:1.5 }
+.cores { display:flex; flex-wrap:wrap; gap:4px 18px; margin:12px 0 0; font-size:14px; color:var(--suave) }
+.cores span { display:inline-flex; align-items:center; gap:7px }
+.cores i { width:12px; height:12px; border-radius:3px; background:var(--linha) }
+.cores .perto { background:linear-gradient(90deg,var(--linha),color-mix(in srgb,var(--tinta) 55%,var(--linha))); width:30px }
+.cores .lido { background:color-mix(in srgb,var(--placa) 50%,var(--fundo)); box-shadow:0 0 0 1px var(--placa) }
+.cores .citado { background:var(--placa); box-shadow:0 0 0 1.5px var(--tinta) }
+.cores .certo { background:none; box-shadow:0 0 0 2px var(--tinta) }
+.cores .fora { background:none; border:1px dashed var(--suave) }
+.raiox figcaption { min-height:3em; margin-top:8px; color:var(--suave); font-size:14.5px; line-height:1.5 }
 @media (max-width:640px) {
   .aviao { gap:3px; padding:24px 8px 9px 22px; border-radius:64px 18px 18px 64px }
   .norma { flex-grow:var(--c12) }
   .norma:last-child .sigla { left:auto; right:0 }
   .sigla { font-size:10px }
+  .abas > .troca button { padding:6px 11px; font-size:14.5px }
   .grade { grid-template:repeat(12,auto) / repeat(var(--c12),minmax(0,1fr)) }
   .grade i { margin:.5px }
   .grade i:nth-child(8n+5) { margin-top:.5px }

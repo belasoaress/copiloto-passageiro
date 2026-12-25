@@ -22,10 +22,20 @@ header, main, footer { max-width:1080px }
 .opcoes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:stretch }
 .opcao { position:relative; display:flex; flex-direction:column; padding:20px; border:1px solid var(--linha); border-radius:16px; animation:entra .4s calc(var(--i)*.07s) ease-out backwards }
 .opcao .letra { margin:0 0 10px; color:var(--suave); font-size:14px; font-weight:600 }
-.opcao .frase { margin:0 0 12px; font-size:18px; font-weight:600; line-height:1.4 }
+.opcao .frase { margin:0 0 12px; font-size:19px; font-weight:600; line-height:1.4 }
+.opcao .veredito { gap:12px; margin-bottom:14px }
+.opcao .veredito .frase { margin:0 }
+.opcao .sinal { width:42px; height:42px; border-radius:10px; background:var(--leve); color:var(--tinta) }
+.opcao.vale .sinal { background:var(--placa); color:var(--na-placa) }
+.opcao .sinal svg { width:26px; height:26px }
+.opcoes:not(.vistas) .opcao { transition:transform .2s, border-color .2s }
+.opcoes:not(.vistas) .opcao:hover { transform:translateY(-4px); border-color:var(--tinta) }
+.vistas .opcao { animation:vira .5s calc(var(--i)*.12s) ease-out backwards }
+.vistas .opcao:not(.vale) .texto, .vistas .opcao:not(.vale) .veredito { opacity:.72 }
+@keyframes vira { from { transform:perspective(900px) rotateY(80deg); opacity:0 } }
 .opcao .texto { overflow:hidden; font-size:15px; line-height:1.55; overflow-wrap:anywhere }
 .opcao .texto p { margin:0 0 10px }
-.opcao .texto.curto { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:9 }
+.opcao .texto.curto { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4 }
 .opcao .texto.curto p { display:inline }
 .opcao .mais { align-self:flex-start; margin:8px 0 0; color:var(--suave); font-size:14px; text-decoration:underline; text-underline-offset:3px }
 .opcao .placa { margin-top:auto }
@@ -36,15 +46,15 @@ header, main, footer { max-width:1080px }
 .nota { margin:0; color:var(--suave); font-size:14px }
 .veio { margin:30px 0 0; font-size:21px; font-weight:600; line-height:1.4 }
 .explica { max-width:760px; margin-top:26px }
-.explica > section { margin-top:34px }
-.par { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.lances { display:flex; align-items:center; flex-wrap:wrap; gap:10px 20px; margin-bottom:26px }
+.lances .passos { margin:0 }
+.pontos { margin:0; font-weight:600; font-size:15px }
+.par { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:22px }
 .par div { padding:14px 18px; border-left:3px solid var(--linha) }
 .par .novo { border-color:var(--placa) }
-.par p { margin:0; font-size:15.5px; line-height:1.5 }
-.troca { display:inline-flex; gap:4px; margin:0 0 14px; padding:4px; border-radius:12px; background:var(--leve) }
-.troca button { padding:6px 14px; border-radius:9px; font-size:15px }
-.troca [aria-pressed=true] { background:var(--placa); color:var(--na-placa); font-weight:600 }
-.placar { max-width:760px; margin-top:52px; padding-top:30px; border-top:1px solid var(--linha) }
+.par p { margin:0; font-size:18px; line-height:1.45 }
+.par .suave { font-size:14px }
+.placar { max-width:760px }
 .placar table { width:100%; margin:14px 0 18px; border-collapse:collapse; font-size:16px }
 .placar td { padding:9px 0; border-bottom:1px solid var(--linha) }
 .placar td:last-child { width:45%; font-weight:600; white-space:nowrap }
@@ -60,16 +70,18 @@ header, main, footer { max-width:1080px }
 <main>
   <div class="abre">
     <h1>Qual destas respostas vale hoje?</h1>
-    <p class="suave">Em 2026 a ANAC mudou regras de atraso e de passageiro indisciplinado. A mesma IA respondeu três vezes a cada pergunta: com a norma atual, com a de fevereiro e sem ler nenhuma.</p>
+    <p class="suave">A mesma IA respondeu três vezes: lendo a regra atual, lendo a antiga e sem ler nada.</p>
   </div>
-  <ol class="passos" id="passos" aria-label="Perguntas"></ol>
+  <div class="lances"><ol class="passos" id="passos" aria-label="Perguntas"></ol><p class="pontos" id="pontos"></p></div>
   <h2 class="questao" id="questao" tabindex="-1"></h2>
   <div class="opcoes" id="opcoes"></div>
   <div id="depois"></div>
-  <section class="placar" id="placar" hidden></section>
   <div class="oculto" role="status" id="aviso"></div>
 </main>
-<footer>Projeto de estudo, não é canal oficial da ANAC. Respostas gravadas em 25/12/2026, com uma IA aberta em um computador comum. As notas são de outra IA, sem revisão humana. "Hoje" é o texto lido em <span id="lida">{{lida}}</span>.</footer>
+<footer>
+  Projeto de estudo, não é canal oficial da ANAC. Notas dadas por outra IA, sem revisão humana.
+  <details><summary>Como foi feito</summary><p>Respostas gravadas em 25/12/2026, com uma IA aberta em um computador comum. "Hoje" é o texto lido em <span id="lida">{{lida}}</span>. São poucas perguntas, uma execução e uma IA.</p></details>
+</footer>
 {{figuras.html}}
 <script type="application/json" id="lugares">{{lugares}}</script>
 <script type="application/json" id="dados">{{dados}}</script>
@@ -84,22 +96,9 @@ let atual = 0;
 const acertou = q => q.opcoes[palpites.get(q.id)]?.nota === "certa";
 const nomeDo = chave => { const { artigo, norma } = NOMES.get(chave); return `${artigo} da ${norma}`; };
 
-function comArtigos(alvo, texto, trechos) {
-  let fim = 0;
-  for (const m of texto.matchAll(/\[(\d+(?: ?(?:,|e) ?\d+)*)\]/g)) {
-    const chaves = m[1].match(/\d+/g).map(n => trechos[n - 1]);
-    if (chaves.includes(undefined)) continue;
-    alvo.append(texto.slice(fim, m.index));
-    chaves.forEach((c, i) => {
-      const marca = cria("span", NOMES.get(c).artigo, "cita");
-      marca.title = nomeDo(c);
-      alvo.append(i ? " " : "", marca);
-    });
-    fim = m.index + m[0].length;
-  }
-  alvo.append(texto.slice(fim));
-  return alvo;
-}
+const comArtigos = (alvo, texto, trechos) => comCitacoes(alvo, texto,
+  n => trechos[n - 1] && NOMES.get(trechos[n - 1]),
+  ({ artigo, norma }, nome) => { const marca = cria("span", nome, "cita"); marca.title = `${artigo} da ${norma}`; return marca; });
 
 function cartao(q, opcao, i) {
   const visto = palpites.has(q.id), caixa = cria("article", "", "opcao");
@@ -107,7 +106,10 @@ function cartao(q, opcao, i) {
   const letra = "ABC"[i], trechos = visto ? opcao.trechos : [];
   const { conclusao, blocos } = separar(visto ? opcao.resposta : opcao.cega);
   caixa.append(cria("p", `Resposta ${letra}` + (palpites.get(q.id) === i ? ", seu palpite" : ""), "letra"));
-  if (conclusao) caixa.append(comArtigos(cria("p", "", "frase"), conclusao, trechos));
+  // Sem conclusão, a primeira frase sobe: assim a falta dela não entrega quem respondeu de memória.
+  const [, primeira, resto] = conclusao ? [, conclusao, ""] : (blocos.shift() ?? "").match(/^(.+?[.!?])(?=\s+\p{Lu}|$)\s*(.*)$/su) ?? [, "", ""];
+  if (resto) blocos.unshift(resto);
+  caixa.append(comPlaca(comArtigos(cria("p", "", "frase"), primeira, trechos), primeira.toLowerCase().match(/^(sim|não|depende)(?=[\s.,;:!]|$)/)?.[1]));
   const texto = cria("div", "", "texto curto");
   texto.append(...blocos.flatMap(b => [comArtigos(cria("p"), b, trechos), " "]));
   const mais = botao("Ler tudo", "mais", () => { texto.classList.remove("curto"); mais.remove(); });
@@ -136,8 +138,7 @@ function escolher(q, i) {
 }
 
 function oQueMudou(q) {
-  const bloco = cria("section"), par = cria("div", "", "par"), m = q.mudanca;
-  bloco.append(cria("h2", "A resposta esperada, antes e agora"));
+  const bloco = cria("div"), par = cria("div", "", "par"), m = q.mudanca;
   for (const [classe, nome, texto] of [["", "Em fevereiro de 2026", q.antes], ["novo", "Hoje", q.agora]]) {
     const lado = cria("div", "", classe);
     lado.append(cria("p", nome, "suave"), cria("p", texto));
@@ -145,32 +146,27 @@ function oQueMudou(q) {
   }
   bloco.append(par);
   if (!m) return bloco;
-  const caixa = cria("article", "", "muda");
-  caixa.style.marginTop = "18px";
-  caixa.append(cria("h3", `${nomeDo(q.artigo)} ${m.linhas.length ? "mudou em" : "só vale desde"} ${br(m.desde)}`),
-    cria("p", m.linhas.length ? `Quem mudou: ${m.por}. Riscado é o que saiu; marcado é o que entrou.` : "Antes desta data, este artigo não valia.", "suave"),
-    ...linhasDaMudanca(m.linhas));
-  bloco.append(caixa);
+  if (!m.linhas.length) {
+    bloco.append(cria("p", `${nomeDo(q.artigo)} só vale desde ${br(m.desde)}. Antes, este artigo não valia.`, "suave"));
+    return bloco;
+  }
+  const texto = cria("details", "", "muda");
+  texto.append(cria("summary", `Ver o texto: ${nomeDo(q.artigo)}`), duasEpocas(m.linhas, m.desde), cria("p", `Quem mudou: ${m.por}.`, "suave"));
+  bloco.append(texto);
   return bloco;
 }
 
 function ondeEstava(q) {
-  const bloco = cria("section"), troca = cria("div", "", "troca"), lugar = cria("div");
-  const jeitos = [["palavras", "Por palavras"], ["sentido", "Por sentido"]];
+  const bloco = cria("div"), lugar = cria("div");
   const ver = jeito => {
     const lista = q.posicoes[jeito], posicoes = Object.fromEntries(ARTIGOS.map((a, i) => [a, lista[i]]));
     const p = posicoes[q.artigo];
     const lidos = ARTIGOS.filter(a => posicoes[a] && posicoes[a] <= LEEM).sort((a, b) => posicoes[a] - posicoes[b]);
-    const resumo = `${jeito === "palavras" ? "Procurando as mesmas palavras" : "Procurando o mesmo sentido"}, o artigo certo (${nomeDo(q.artigo)}, com contorno) ` +
-      (p ? `ficou em ${p}º de ${NOMES.size}. ` : "não apareceu. ") +
-      (p && p <= LEEM ? `Entrou nos ${LEEM} primeiros, em amarelo, que são os que a IA lê.` : `A IA lê só os ${LEEM} primeiros, em amarelo, e não teria visto a regra.`);
+    const resumo = `O artigo certo ${p ? `ficou em ${p}º de ${NOMES.size}` : "não apareceu"}. ` +
+      (p && p <= LEEM ? `A IA lê os ${LEEM} primeiros, então viu a regra.` : `A IA só lê os ${LEEM} primeiros, então não veria a regra.`);
     lugar.replaceChildren(mapaDeLugares(posicoes, { lidos, certo: q.artigo, resumo }));
-    [...troca.children].forEach((b, i) => b.setAttribute("aria-pressed", jeitos[i][0] === jeito));
   };
-  troca.append(...jeitos.map(([jeito, nome]) => botao(nome, "", () => ver(jeito))));
-  bloco.append(cria("h2", `Como achar 1 artigo entre ${NOMES.size}`),
-    cria("p", "Cada lugar do avião é um artigo. Quanto mais forte a cor, mais perto da pergunta a busca o colocou.", "suave"), troca, lugar);
-  ver("sentido");
+  bloco.append(chaveador([["palavras", "Mesmas palavras"], ["sentido", "Mesmo sentido"]], "sentido", ver), lugar);
   return bloco;
 }
 
@@ -183,17 +179,15 @@ function depoisDoPalpite(q) {
   const linha = cria("div", "", "acoes"), livre = PERGUNTAS.findIndex(p => !palpites.has(p.id));
   linha.style.margin = "18px 0 0";
   linha.append(livre < 0
-    ? botao("Ver o resultado", "placa", () => $("placar").scrollIntoView({ block: "start" }))
+    ? botao("Ver o resultado", "placa", () => { const b = document.querySelector("[role=tab]:last-child"); b.click(); b.scrollIntoView({ block: "center" }); })
     : botao("Próxima pergunta", "placa", () => ir(livre)));
   const explica = cria("div", "", "explica");
-  explica.append(oQueMudou(q), ondeEstava(q));
+  explica.append(abas([["O que mudou", () => oQueMudou(q)], ["Onde estava", () => ondeEstava(q)], ["Placar", placar]], "Detalhes da pergunta"));
   return [frase, linha, explica];
 }
 
 function placar() {
-  const feitas = PERGUNTAS.filter(q => palpites.has(q.id)), total = PERGUNTAS.length;
-  $("placar").hidden = !feitas.length;
-  if (!feitas.length) return;
+  const total = PERGUNTAS.length, bloco = cria("div", "", "placar");
   const certas = v => PERGUNTAS.filter(q => q.opcoes.find(o => o.versao === v).nota === "certa").length;
   const tabela = cria("table"), corpo = cria("tbody");
   for (const [nome, n] of [["IA que leu a norma atual", certas("agora")], ["IA que não leu nenhuma", certas("sem")], ["IA que leu a de fevereiro", certas("antes")]]) {
@@ -204,11 +198,10 @@ function placar() {
     corpo.append(linha);
   }
   tabela.append(corpo);
-  $("placar").replaceChildren(
-    cria("h2", `Você acertou ${feitas.filter(acertou).length} de ${feitas.length}`),
-    cria("p", "Respostas certas pela regra de hoje, nas 14 perguntas em que a regra mudou:", "suave"), tabela,
-    cria("p", "O zero é esperado: as perguntas foram escolhidas porque a resposta mudou. Pela regra da época, a IA que leu a norma de fevereiro acertou 9 de 14. A meta era 10, então o teste não passou: ela tem dificuldade em dizer que uma regra não existe.", "suave"),
-    cria("p", "São poucas perguntas, uma execução e uma IA. Perguntas e notas também foram feitas por IA.", "suave"));
+  const ler = cria("details");
+  ler.append(cria("summary", "Por que zero?"), cria("p", "As perguntas foram escolhidas porque a resposta mudou. Pela regra da época, a IA que leu a norma de fevereiro acertou 9 de 14. A meta era 10, então o teste não passou: ela tem dificuldade em dizer que uma regra não existe.", "suave"));
+  bloco.append(cria("p", "Respostas certas pela regra de hoje", "suave"), tabela, ler);
+  return bloco;
 }
 
 function mostrar() {
@@ -222,10 +215,12 @@ function mostrar() {
     return li;
   }));
   $("questao").textContent = q.pergunta.replace(/(^|[.?] )(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+  const feitas = PERGUNTAS.filter(p => palpites.has(p.id));
+  $("pontos").textContent = feitas.length ? `Você acertou ${feitas.filter(acertou).length} de ${feitas.length}` : "";
+  $("opcoes").classList.toggle("vistas", palpites.has(q.id));
   $("opcoes").replaceChildren(...q.opcoes.map((o, i) => cartao(q, o, i)));
   $("depois").replaceChildren(...palpites.has(q.id) ? depoisDoPalpite(q) : []);
   for (const t of document.querySelectorAll(".texto.curto")) if (t.scrollHeight <= t.clientHeight + 2) t.nextSibling.remove();
-  placar();
 }
 
 function ir(i) {
