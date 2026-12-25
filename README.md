@@ -86,6 +86,36 @@ Quando a resposta recusa ou conclui "depende", uma chamada curta (cerca de 3 seg
 
 A primeira abertura calcula os vetores das normas. Com a busca `sentido` levou perto de 5 minutos. Com a `ampla`, só no processador, a estimativa é de 25 minutos a 1h40 (3 a 12 segundos por artigo); depois fica salvo. Com a Gemma e a `ampla` ligadas, um computador de 16 GB fica com menos de 400 MB livres: feche os outros programas. Em uma GTX 1650 de 4 GB cada resposta da Gemma leva de 1 a 2 minutos, e a da IA de 4B, cerca de 20 segundos. A tela só atende o próprio computador e não guarda perguntas.
 
+### Desafio: qual resposta vale hoje?
+
+![Desafio com três respostas embaralhadas da mesma IA](docs/vitrine.png)
+
+Em 14 perguntas cuja resposta mudou em 2026, a página mostra três respostas da mesma IA: sem norma, com a norma antiga e com a atual. Depois do palpite, ela revela a origem, a nota, o que mudou no artigo e em que posição cada busca o achou.
+
+```bash
+uv run python scripts/vitrine.py      # grava vitrine/index.html, que abre sem internet e sem IA
+```
+
+As respostas são as gravadas na [medição](evals/results/ia-local-viagem.md): nada é gerado na hora, e as notas são de IA, sem revisão humana. Para o palpite não ficar óbvio, as citações só aparecem depois. A página tem trechos das normas e por isso não é versionada; as respostas gravadas precisam estar no computador.
+
+### Onde a IA procurou
+
+![Mapa de lugares com os artigos lidos e o citado](docs/tela-raio-x.png)
+
+Cada quadrado é um artigo. O mapa marca os que a IA leu e o que ela citou, e a cor mostra o quanto a busca achou o artigo parecido com a pergunta. Ele mostra a busca, não o raciocínio da IA.
+
+Nas 18 perguntas da viagem no tempo, o artigo certo ficou entre os 8 lidos em 13 com a busca por palavras e em 18 com a busca por sentido. São poucas perguntas, escritas por quem já conhecia a busca. Para medir de novo: `uv run python evals/raio_x.py`.
+
+### Vigia das normas
+
+```bash
+uv run python corpus/vigia.py         # não usa IA
+```
+
+Compara cada artigo com o site oficial e lista o que mudou e quais perguntas do gold set são afetadas. A tela mostra a data da última conferência e avisa quando a resposta cita um artigo que mudou. O vigia não troca o corpus sozinho e só roda por comando.
+
+Em 25/12/2026, 6 das 8 normas foram conferidas, sem mudança. O site do Planalto não respondeu, e o Código Brasileiro de Aeronáutica e a Convenção de Montreal ficaram sem conferência.
+
 ## Rodar na AWS (gasta crédito)
 
 **Só comece com o crédito visível em Billing → Credits.** Estimativa do projeto inteiro: cerca de US$ 6, com teto de US$ 20. É conta de planejamento, ainda não medida.

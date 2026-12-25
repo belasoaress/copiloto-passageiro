@@ -17,3 +17,5 @@ __pycache__/
 .env
 .env.*
 .cache/
+# A vitrine leva trechos das normas e respostas gravadas
+vitrine/

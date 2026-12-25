@@ -184,7 +184,14 @@ class BuscadorAmplo:
         self.buscador, self.top_k, self.max_letras = buscador, top_k, max_letras
 
     def buscar(self, pergunta: str) -> list[Trecho]:
+        return self.com_ordem(pergunta)[0]
+
+    def com_ordem(self, pergunta: str) -> tuple[list[Trecho], list[Trecho]]:
+        """O que a IA lê e a lista inteira de onde saiu, para o raio-X."""
         achados = self.buscador.buscar(pergunta)
+        return self._escolher(pergunta, achados), achados
+
+    def _escolher(self, pergunta: str, achados: list[Trecho]) -> list[Trecho]:
         pedidos = {f"art{n}{letra.upper()}" for n, letra in NUMERO_ARTIGO.findall(pergunta)}
         # O mesmo número existe em várias normas: ficam as duas mais parecidas com a pergunta.
         na_frente = [t for t in achados if t.artigo in pedidos][: 2 * len(pedidos)]
@@ -314,12 +321,14 @@ def _no_ar(porta: int) -> bool:
 
 
 @contextlib.contextmanager
-def servidores(config: dict, raiz: Path) -> Iterator[None]:
+def servidores(
+    config: dict, raiz: Path, papeis: tuple[str, ...] = ("gerador", "embedding")
+) -> Iterator[None]:
     """Liga o que ainda não estiver no ar e desliga no fim só o que ligou."""
     pasta = Path(os.environ.get("COPILOTO_IA_LOCAL", raiz.parent / "ia-local"))
     ligados: list[subprocess.Popen] = []
     try:
-        for papel in ("gerador", "embedding"):
+        for papel in papeis:
             c = config[papel]
             if _no_ar(c["porta"]):
                 continue

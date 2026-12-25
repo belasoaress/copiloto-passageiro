@@ -22,11 +22,13 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
 
-from copiloto import generate, local, retrieve  # noqa: E402
+from copiloto import generate, local, raio_x, retrieve  # noqa: E402
 from copiloto.recusa import RESPONDEU, classificar  # noqa: E402
 from corpus import versoes as vs  # noqa: E402
+from scripts import vitrine  # noqa: E402
+from scripts.paginas import em_json, pagina  # noqa: E402
 
-PAGINA = Path(__file__).with_name("app_local.html")
+VIGIA = RAIZ / ".cache/vigia.json"
 MAXIMO = 500
 ARTIGO = re.compile(r"\bart(?:igo|\.)? ?(\d+)(?: ?[ºo°])?(-[A-Z]\b)?", re.IGNORECASE)
 
@@ -57,7 +59,8 @@ def responder(
     data: dt.date | None = None,
 ) -> dict:
     """O buscador já traz só a redação da data. A IA não sabe que existe outra."""
-    trechos = buscador.buscar(pergunta)
+    com_ordem = getattr(buscador, "com_ordem", None)
+    trechos, ordem = com_ordem(pergunta) if com_ordem else (buscador.buscar(pergunta), None)
     if versoes and not versoes.tudo_atual(data):
         trechos = vs.sem_selo(trechos)
     sistema = generate.PROMPT_EXCECOES.read_text(encoding="utf-8")
@@ -71,7 +74,7 @@ def responder(
     for n, t in enumerate(trechos, 1):
         topo, _, corpo = t.texto.partition("\n\n")
         fonte = {"n": n, "topo": topo, "texto": corpo, "url": normas[t.doc_id]["url"]}
-        fonte["citado"] = n in citados
+        fonte |= {"citado": n in citados, "chave": raio_x.chave(t)}
         mudanca = versoes.mudanca(t.doc_id, t.artigo) if versoes else None
         if mudanca:
             antiga = data < dt.date.fromisoformat(mudanca["desde"])
@@ -79,7 +82,8 @@ def responder(
             if antiga:
                 fonte["url"] = vs.URL.replace("id_/", "/")
         fontes.append(fonte)
-    return {"resposta": texto, "fontes": fontes}
+    saida = {"resposta": texto, "fontes": fontes}
+    return saida | {"posicoes": raio_x.posicoes(ordem)} if ordem else saida
 
 
 def ler_data(valor: str | None) -> dt.date:
@@ -94,10 +98,29 @@ class ForaDoPeriodo(Exception):
     pass
 
 
-def criar_servidor(porta: int, atender, lida_em: str = "") -> ThreadingHTTPServer:
-    pagina = PAGINA.read_text(encoding="utf-8")
-    pagina = pagina.replace("{{desde}}", vs.DIA_DA_COPIA.isoformat()).replace("{{lida}}", lida_em)
+def ler_vigia() -> dict | None:
+    """O último resumo de corpus/vigia.py. Relido a cada abertura da página."""
+    return json.loads(VIGIA.read_text(encoding="utf-8")) if VIGIA.exists() else None
+
+
+def criar_servidor(
+    porta: int,
+    atender,
+    lida_em: str = "",
+    lugares: list[dict] | None = None,
+    viagem: str | None = None,
+) -> ThreadingHTTPServer:
     fila = threading.Lock()
+
+    def inicio() -> str:
+        return pagina(
+            "copiloto.html",
+            desde=vs.DIA_DA_COPIA.isoformat(),
+            lida=lida_em,
+            lugares=em_json(lugares or []),
+            vigia=em_json(ler_vigia()),
+            sem_viagem="" if viagem else "hidden",
+        )
 
     class Tela(BaseHTTPRequestHandler):
         def _enviar(self, codigo: int, tipo: str, corpo: bytes) -> None:
@@ -111,9 +134,11 @@ def criar_servidor(porta: int, atender, lida_em: str = "") -> ThreadingHTTPServe
             self._enviar(codigo, "application/json", json.dumps(dados, ensure_ascii=False).encode())
 
         def do_GET(self) -> None:
-            if self.path != "/":
-                return self._json(404, {"erro": "página não encontrada"})
-            self._enviar(200, "text/html", pagina.encode())
+            if self.path == "/":
+                return self._enviar(200, "text/html", inicio().encode())
+            if self.path == "/viagem" and viagem:
+                return self._enviar(200, "text/html", viagem.encode())
+            self._json(404, {"erro": "página não encontrada"})
 
         def do_POST(self) -> None:
             # Exigir JSON impede que outro site aberto no navegador mande perguntas para cá.
@@ -169,6 +194,8 @@ def main() -> int:
                 args.porta,
                 lambda p, d: responder(p, na_data(d), modelo, normas, triagem, versoes, d),
                 lida_em,
+                raio_x.lugares(corpus, list(normas)),
+                vitrine.montar(versoes, normas, no_app=True),
             )
             print(f"Pronto: abra http://127.0.0.1:{args.porta} (Ctrl+C para fechar)", flush=True)
             tela.serve_forever()
