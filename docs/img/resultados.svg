@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="564" viewBox="0 0 1000 564" role="img" aria-labelledby="t d" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+<title id="t">Resultados na IA local</title>
+<desc id="d">A regra mudou em 2026. A IA acerta? Lendo a norma atual: 14 de 14; De memória, sem ler nada: 2 de 14. E se a norma for alterada de propósito? Instrução atual (v3): 29 de 30; Instrução anterior (v2): 26 de 30. O tamanho do modelo pesa? Gemma 4 12B: 25 de 32; Qwen3 4B: 5 de 32</desc>
+<rect width="1000" height="564" rx="20" fill="#ffffff" stroke="#dbe4ed"/>
+<text x="40" y="48" font-size="21" fill="#12202f" font-weight="700">A regra mudou em 2026. A IA acerta?</text>
+<text x="40" y="72" font-size="15" fill="#566577">14 perguntas cuja resposta mudou, notas pela regra atual</text>
+<text x="344" y="109" font-size="16" fill="#12202f" text-anchor="end">Lendo a norma atual</text>
+<rect x="360" y="90" width="500" height="26" rx="6" fill="#eff6fc"/>
+<rect x="360" y="90" width="500" height="26" rx="6" fill="#1668c1"/>
+<path d="M752.3 103H860M752.3 97v12M860 97v12" stroke="#12202f" stroke-width="2" fill="none"/>
+<text x="878" y="109" font-size="17" fill="#12202f" font-weight="700">14 de 14</text>
+<text x="344" y="149" font-size="16" fill="#12202f" text-anchor="end">De memória, sem ler nada</text>
+<rect x="360" y="130" width="500" height="26" rx="6" fill="#eff6fc"/>
+<rect x="360" y="130" width="71.4" height="26" rx="6" fill="#93a7ba"/>
+<path d="M380 143H559.7M380 137v12M559.7 137v12" stroke="#12202f" stroke-width="2" fill="none"/>
+<text x="878" y="149" font-size="17" fill="#12202f" font-weight="700">2 de 14</text>
+<text x="40" y="208" font-size="21" fill="#12202f" font-weight="700">E se a norma for alterada de propósito?</text>
+<text x="40" y="232" font-size="15" fill="#566577">30 pares: a resposta tem de seguir o texto original e o alterado</text>
+<text x="344" y="269" font-size="16" fill="#12202f" text-anchor="end">Instrução atual (v3)</text>
+<rect x="360" y="250" width="500" height="26" rx="6" fill="#eff6fc"/>
+<rect x="360" y="250" width="483.3" height="26" rx="6" fill="#1668c1"/>
+<path d="M776.6 263H857M776.6 257v12M857 257v12" stroke="#12202f" stroke-width="2" fill="none"/>
+<text x="878" y="269" font-size="17" fill="#12202f" font-weight="700">29 de 30</text>
+<text x="344" y="309" font-size="16" fill="#12202f" text-anchor="end">Instrução anterior (v2)</text>
+<rect x="360" y="290" width="500" height="26" rx="6" fill="#eff6fc"/>
+<rect x="360" y="290" width="433.3" height="26" rx="6" fill="#93a7ba"/>
+<path d="M711.6 303H833.5M711.6 297v12M833.5 297v12" stroke="#12202f" stroke-width="2" fill="none"/>
+<text x="878" y="309" font-size="17" fill="#12202f" font-weight="700">26 de 30</text>
+<text x="40" y="368" font-size="21" fill="#12202f" font-weight="700">O tamanho do modelo pesa?</text>
+<text x="40" y="392" font-size="15" fill="#566577">32 perguntas inéditas, com a mesma busca e a mesma instrução</text>
+<text x="344" y="429" font-size="16" fill="#12202f" text-anchor="end">Gemma 4 12B</text>
+<rect x="360" y="410" width="500" height="26" rx="6" fill="#eff6fc"/>
+<rect x="360" y="410" width="390.6" height="26" rx="6" fill="#1668c1"/>
+<path d="M666.2 423H804.9M666.2 417v12M804.9 417v12" stroke="#12202f" stroke-width="2" fill="none"/>
+<text x="878" y="429" font-size="17" fill="#12202f" font-weight="700">25 de 32</text>
+<text x="344" y="469" font-size="16" fill="#12202f" text-anchor="end">Qwen3 4B</text>
+<rect x="360" y="450" width="500" height="26" rx="6" fill="#eff6fc"/>
+<rect x="360" y="450" width="78.1" height="26" rx="6" fill="#93a7ba"/>
+<path d="M394.3 463H518.8M394.3 457v12M518.8 457v12" stroke="#12202f" stroke-width="2" fill="none"/>
+<text x="878" y="469" font-size="17" fill="#12202f" font-weight="700">5 de 32</text>
+<text x="40" y="538" font-size="14" fill="#566577">Traço preto: intervalo de 95% (Wilson). Uma execução, IA local, sem revisão humana.</text>
+</svg>
